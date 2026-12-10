@@ -1,0 +1,14 @@
+{
+  "name": "incarnation-plugins",
+  "owner": { "name": "1ncarnati0n" },
+  "metadata": { "description": "개인 Claude Code 플러그인 모음", "version": "0.1.0" },
+  "plugins": [
+    {
+      "name": "orchestra",
+      "description": "오케스트레이터 키트: 본 세션이 서브에이전트에 일을 맡기며 모델 · 추론 강도를 고르게 돕는다.",
+      "version": "0.1.0",
+      "author": { "name": "1ncarnati0n" },
+      "source": "./orchestra"
+    }
+  ]
+}
