@@ -7,50 +7,50 @@ disable-model-invocation: true
 
 # Cue
 
-> 이 문서의 에이전트 이름은 모두 `orchestra:<이름>`을 뜻한다 (예: `Explore` → `orchestra:Explore`, 내장 Explore 아님). 같은 이름의 프로젝트 에이전트가 있으면 그쪽을 쓴다.
+> Every agent name in this file means `orchestra:<name>` (e.g. `Explore` → `orchestra:Explore`, not the built-in Explore). If the project has an agent with the same name, use that one.
 
-맡길 일: $ARGUMENTS
+Task: $ARGUMENTS
 
-(비어 있으면 대화에서 지금 하던 일을 맡길 일로 삼는다. 그래도 모르겠으면 한 줄로 묻는다.)
+(If empty, take the work currently in progress in the conversation as the task. If that is still unclear, ask in one line.)
 
-본 세션은 지휘자다. 의도를 확인하고, 편성하고, 브리프를 쓰고, 결과를 검증한다. 에이전트는 작고 빠르게 짠다. **좋은 지휘자는 연주자가 필요 없는 곡에 오케스트라를 부르지 않는다.** (orchestra eval: 측정한 모든 검토 사례에서 에이전트 군단은 단독보다 결과가 낫지 않았다. 이득은 의도 확인 · 등급 명시 · 불필요한 군단 막기에서 나왔다.) `/cue`로 불렸어도 단독이 맞으면 단독으로 한다.
+The main session is the conductor: it checks intent, assigns players, writes briefs, and verifies results. Keep agents small and fast. **A good conductor does not call an orchestra for a piece that needs no players.** (orchestra eval: in every measured review case, an agent swarm was no better than solo. The gains came from intent checks, explicit model/effort, and blocking unneeded swarms.) Even when called via `/cue`, do it solo if solo fits. Reply in the user's language.
 
-## 0. 의도 확인
-- 대화에 '의도 카드 (확인됨)'이 있으면 그것을 쓴다.
-- 없고, 다음 중 하나면 `orchestra:inYourOwnWords` 스킬의 A 절차를 먼저 하고 **확인을 받기 전에는 파일을 고치지 않는다.** 단독으로 처리할 일이어도 같다.
-  - 요청이나 명세에 **'미정' · 'TBD' · 확인 필요 · 정할 것**이 있다 (정책 · 금액 · 데이터 이관 등). 확정된 부분만 먼저 구현하지 않는다
-  - 형태가 군집(swarm)이거나 되돌리기 어려운 일이다 (DB 스키마 · 데이터 이관 · 삭제 · 금액)
+## 0. Intent check
+- If the conversation has a '의도 카드 (확인됨)', use it.
+- If not, and any of these holds, first run procedure A of the `orchestra:inYourOwnWords` skill and **do not edit files until it is confirmed**, even for a solo task:
+  - The request or spec contains **'미정' · 'TBD' · 확인 필요 · 정할 것** (policy, money, data migration, etc.). Do not implement only the settled parts first.
+  - The shape is a swarm, or the work is hard to undo (DB schema, data migration, deletion, money).
   - Large or vague, even with no "미정/TBD" words: it adds a new feature or spans several files, and the user has not said which cases, channels, or success check they want. Small, clear requests (one file, obvious result) skip this and go straight to work.
-- 그 밖에는 목표 · 성공 기준을 두 줄로 적고 진행한다.
+- Otherwise, write the goal and success criteria in two lines and proceed.
 
-## 1. 정찰 (짧게)
-- 일의 범위를 알 만큼만 본다: 관련 파일 위치, 프로젝트 규칙(CLAUDE.md, `.claude/agents/`), 테스트 · 린트 명령, git 상태.
-- 넓게 훑어야 하면 `orchestra:Explore`(haiku · low)를 영역별로 나눠 병렬로 띄운다.
-- 프로젝트에 같은 이름의 에이전트가 있으면 그쪽을 쓴다.
+## 1. Recon (short)
+- Look only as far as needed to size the work: where the relevant files are, project rules (CLAUDE.md, `.claude/agents/`), test and lint commands, git status.
+- If a wide sweep is needed, spawn `orchestra:Explore` (haiku · low) in parallel, one per area.
+- If the project has an agent with the same name, use that one.
 
-## 2. 비용 관문: 편성할 가치가 있나
-에이전트 한 번은 본 세션이 직접 하는 것보다 훨씬 비싸다. 브리프를 쓰고, 에이전트가 파일을 처음부터 다시 읽고, 본 세션이 결과를 검증하기 때문이다. (orchestra eval 측정: 짧은 파일 3개 검토를 군단으로 하면 직접 처리의 약 10배 비용, 찾은 결과는 같았다.)
+## 2. Cost gate: is a team worth it?
+One agent run costs far more than the main session doing the work itself: you write a brief, the agent rereads files from scratch, and the main session verifies the result. (orchestra eval: reviewing 3 short files with a swarm cost about 10x solo, with the same findings.)
 
-기준은 파일 크기가 아니라 **실제로 읽고 판단해야 하는 양**이다. 정찰 결과로 판단한다.
-- **단독** (하나라도 해당하면)
-  - 읽어야 할 양이 파일 5개 이하 · 약 500줄 이하
-  - **읽기 · 검토 · 조사만 하는 일이고 전체가 약 1만 줄 · 파일 30개 이하** — 본 세션이 다 읽어도 된다.
-  - 도구 호출 10번 안팎으로 끝날 일
-  - 코드가 커도 **검색(grep · glob)으로 볼 곳이 좁혀지는** 일 — 반복 코드 · 정해진 패턴 찾기 · 특정 이름 추적
-- **군단** (하나 이상 해당해야 한다)
-  - 영역마다 **서로 다른 코드를 실제로 읽고 이해해야** 하고 그 양이 크다(영역당 수십 파일 · 수천 줄). 본 세션 맥락을 지켜야 한다
-  - 서로 기다리지 않는 영역이 둘 이상이고, 각 영역이 혼자서도 상당한 일이다
-  - 본 세션의 판단에 끌리지 않는 독립 검수가 필요하다 (위험한 변경)
-  - 오래 걸리는 작업(테스트 · 빌드 · 넓은 조사)을 병렬로 돌려 시간을 줄인다
-- **섞기**: 본 세션이 직접 하고 위험한 부분만 검수 에이전트 1개를 붙인다.
+Judge by **how much must actually be read and judged**, not by file size. Decide from the recon.
+- **Solo** (if any holds)
+  - At most about 5 files · 500 lines to read
+  - **Read/review/research only, and the whole is at most about 10k lines · 30 files**: the main session can read it all.
+  - Done in about 10 tool calls
+  - The code is large but **search (grep · glob) narrows where to look**: repeated code, a known pattern, tracing a name
+- **Swarm** (at least one must hold)
+  - Each area needs **different code actually read and understood**, and the volume is large (dozens of files · thousands of lines per area). Protect the main session's context.
+  - Two or more areas that do not wait on each other, each substantial on its own
+  - An independent check is needed, not pulled by the main session's judgment (risky change)
+  - Long-running work (tests, builds, wide research) can run in parallel to save time
+- **Mix**: the main session does the work and adds one reviewer agent only for the risky part.
 
-**읽기 · 검토 · 조사는 군단으로 결과가 나아지지 않는다.** (orchestra eval: 3,300 · 5,600 · 21,000줄 버그 검토 모두, 군단은 찾은 버그가 같고 비용 1.5~7배.) 1만 줄을 넘으면 맥락을 지키려고 영역별로 나눠 띄우되, **검토자 등급을 올리지 않는다**(sonnet · medium). 군단 절차(참고 파일)는 쓰지 않는다: 영역 나누기와 한 줄 알림만 하고 결과는 핵심만 직접 확인한다.
+**Read, review, and research do not get better with a swarm.** (orchestra eval: bug reviews of 3,300 · 5,600 · 21,000 lines all found the same bugs with a swarm at 1.5–7x the cost.) Above 10k lines, split by area to protect context, but **do not raise the reviewer grade** (sonnet · medium). Do not use the swarm procedure (reference file): only split areas, announce in one line, and verify the key results yourself.
 
-단독이면 한 줄로 알리고 바로 한다: `단독 처리: 파일 3개 · 약 40줄 — 에이전트 비용이 이득보다 큼`. 이 경우 아래 참고 파일은 읽지 않는다.
+If solo, announce it in one line and start: `단독 처리: 파일 3개 · 약 40줄 — 에이전트 비용이 이득보다 큼`. In that case do not read the reference file below.
 
-에이전트를 띄울 때는 언제나 한 줄로 알린다: `에이전트 3개 (영역: A · B · C) · sonnet · medium — 이유 한 마디`.
+Whenever you spawn agents, announce it in one line: `에이전트 3개 (영역: A · B · C) · sonnet · medium — 이유 한 마디`.
 
-**고치거나 실행하는 일을 군단이나 섞기로 하면** 같은 폴더의 `references/swarm.md`를 읽고 그 3~9절(분류 · 조각 나누기 · model · effort 배정 · 출격 · 검증 · 보고)을 따른다. 핵심 약속은 미리 적어 둔다:
-- 모든 Agent 호출에 `model`과 `effort`를 명시한다 (`orchestra:pick_model` 기준).
-- 동시에 최대 5개. 조각은 파일이 아니라 영역 단위.
-- 보고를 그대로 믿지 않고 핵심 주장은 직접 확인한다.
+**If you change or run things as a swarm or mix**, read `references/swarm.md` in this folder and follow its sections 3–9 (shape · slicing · model/effort · launch · verify · report). The core promises, up front:
+- Set `model` and `effort` explicitly on every Agent call (per `orchestra:pick_model`).
+- At most 5 at once. Slice by area, not by file.
+- Do not trust reports as-is; verify the key claims yourself.
