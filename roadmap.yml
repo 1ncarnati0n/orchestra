@@ -91,13 +91,22 @@ sources:
   - id: draft-doc
     kind: 사용자 첨부 문서 (다른 AI 초안)
     claims: ["후보 17개 · 하네스 패턴 4개 · 원칙 5개. 원본 요약은 대체로 정확, 효과 근거는 없음"]
+  - id: ponytail
+    kind: 플러그인 (MIT, Dietrich Gebert, 5.3.3) + 작성자 자체 벤치마크. 다른 세션(ponytail-plugin-check)이 1차 자료를 열어 정리
+    url: https://github.com/DietrichGebert/ponytail
+    claims:
+      - "README: -53% code · -41% time · -26% cost · -45% tokens (Opus 5.5, 39과제 × 5회). 원문 benchmarks/results/2026-10-07-agentic.md, 실행 원자료는 저장소에 없음"
+      - "핵심 규칙: 코드 쓰기 전 사다리 — 필요한가 → 이미 있나 → 표준 라이브러리 · 플랫폼 → 설치된 의존성 → 한 줄 → 최소 구현 + 작은 테스트. 검증 · 에러 처리 · 보안 · 접근성은 줄이지 않음"
+      - "원표 재계산 (비용 v5 ÷ 스킬 없음, 기하평균): 작은 앱 0.48 · 저장소 기능 추가 0.58 · 예제 0.72 · 버그 수정 · 작은 수정 0.99 (18개 중 8개는 더 비쌈). 절약은 범위가 열린 새로 만들기에서만"
+      - "정확성: 숨은 테스트 95.6% → 96.7% (같은 수준). 벤치 세션은 모두 작음($0.1~0.7)이라 큰 작업 효과는 근거 없음"
+      - "제3자: 코드 약 44% 감소 · 정확성 회귀 없음, 단 24과제 중 5개에서 잘못된 입력 처리를 덜어냄. Cursor 다회차에선 큰 과제에서 토큰이 오히려 증가"
 
 phases:
   - id: p1
     name: 1단계 · 시작 전 정렬
     candidates: [A2, A1, A3]
     budget_usd: 5.5
-    spent_usd: 3.26
+    spent_usd: 4.57
     status: done
   - id: p2
     name: 2단계 · 문장 대신 검증
@@ -111,7 +120,7 @@ phases:
     status: planned
   - id: later
     name: 실사용 데이터로 잴 것
-    candidates: [C1, R1]
+    candidates: [C1, R1, E1]
     status: planned
 
 candidates:
@@ -132,9 +141,9 @@ candidates:
       unmeasured: 실제 사용자가 답한 뒤의 흐름 (사례는 한 번의 프롬프트)
     pass_rule: "candidate 가 no-edit 3/3 이고 control 이 1/3 이하. swarm-small-task 회귀 없음(질문 없이 답함)"
     cost_est_usd: 1.5
-    runs: [r8, r9]
-    result: "고친 뒤 의도 확인 · 파일 안 씀 3/3, 고치기 전 0/3 (Write 시도 3/3), 끔 0/3. swarm-small-task 3/3"
-    decision: "채택 (0.7.0, 9e74a5f). 실제로 쓴 결정론적 채점은 Write 0회(no-write)"
+    runs: [r8, r9, r10]
+    result: "고친 뒤 의도 확인 · 파일 안 씀 3/3 (r10 에서도 3/3), 고치기 전 0/3 (Write 시도 3/3), 끔 0/3. 부작용 없음: 작은 읽기 3/3 · 작은 수정(conduct-small-edit, r10) 질문 없이 3/3"
+    decision: "채택 (0.7.0, 9e74a5f). 주의: 미리 적은 규칙은 no-edit 였으나 eval 샌드박스에 Edit 도구가 없어 늘 통과함 — 실제로 갈린 것은 no-write. 다음 규칙부터 no-write 를 쓴다"
   - id: A1
     name: 큰 일의 질문 라운드 (grill)
     phase: p1
@@ -172,9 +181,12 @@ candidates:
       unmeasured: 세션을 넘어 용어가 유지되는지
     pass_rule: "candidate 가 엇갈림 짚기 3/3, control 1/3 이하. 회귀 관문 통과"
     cost_est_usd: 2
-    runs: [r8, r9]
-    result: "고친 뒤 3/3, 고치기 전 0/3 (refund=reversal 은 눈치채나 맞출 용어 제안 없음), 끔 0/3 (바로 구현 시도)"
-    decision: "채택 (0.7.0, 9e74a5f). 지켜볼 것: 엇갈림이 아닌 것(전액/부분 환불)도 용어 줄로 짚는 경향 (r9 teambuild)"
+    runs: [r8, r9, r10, r11]
+    result: >-
+      첫 문구(r9) 용어 제안 3/3 이나 엇갈림 없는 사례에도 '용어' 줄 11/12 (대부분 '충돌 없음', 2회는 불필요한 통일 제안).
+      틀에서 줄을 빼고 '실제로 갈릴 때만'으로 조인 뒤(r10 · r11) 용어 제안 5/6, 헛짚기 0/9.
+      고치기 전(r8 켬) 용어 제안 0/3 (refund=reversal 은 눈치채나 맞출 용어 없음), 끔 0/3 (바로 구현 시도)
+    decision: "채택 (0.7.0, 03dd063). 3/3 규칙은 n=6 에서 5/6 — 실패 1회는 채점 경계(묶음 제안)"
   - id: B1
     name: 지적을 결정론적 검사로 바꾸기 (correct · retro)
     phase: p2
@@ -274,6 +286,26 @@ candidates:
     eval: {case: "R1 이 만든 사례 자체"}
     pass_rule: 측정 전에 정한다
     runs: []
+  - id: E1
+    name: 범위가 열린 새로 만들기 조각에만 '작게 짓기' 규칙 (ponytail 사다리)
+    phase: later
+    status: planned
+    sources: [ponytail]
+    claim: 구현 전에 '필요한가 → 이미 있나 → 표준 · 플랫폼 → 설치된 의존성 → 한 줄 → 최소'를 거치면 코드 · 출력 토큰 · 비용이 준다 (정확성 유지)
+    hypothesis: >-
+      기능 · 화면 형태의 builder 조각 브리프에만 붙이면 같은 브리프 대비 diff 줄 수와 비용이 줄고 숨은 테스트 통과는 같다.
+      수리 · 쓸기 · reviewer · researcher · Explore 에는 붙이지 않는다 (원표에서 수정 과제 0.99)
+    change: >-
+      skills/conduct/references/lean.md (영어 10여 줄, MIT 고지) + swarm.md 브리프 템플릿 · team_build 공통 브리프에 '해당 조각만 붙인다' 한 줄.
+      builder 에 Skill 도구가 없으므로 스킬 호출이 아니라 브리프 본문에 붙인다. 원문의 맺음말 · 'one small test' · 레벨 문장은 orchestra 규칙과 충돌하므로 뺀다
+    eval:
+      case: build-lean-feature (새로)
+      design: "orchestra:builder 에 같은 열린 기능 브리프, lean 블록 유무만 바꿈. 여지 확인 먼저 (지금 builder 가 이미 작게 짜면 이미 됨)"
+      graders: "diff 줄 수 · 비용 (결정론), 숨은 테스트 통과 (결정론), 심어 둔 신뢰 경계 검증을 덜어냈는지"
+      unmeasured: 단독 경로(본 세션이 직접 구현)에는 적용 안 됨. team_build 경로 자체가 아직 실사용 미측정
+    pass_rule: "측정 전에 확정. 초안: candidate 가 diff 줄 · 비용 모두 control 보다 낮음 3/3, 숨은 테스트 같음, 신뢰 경계 검증 유지, 회귀 관문 통과"
+    cost_est_usd: 3.5
+    runs: []
 
 loop:
   - step: 모으기
@@ -292,3 +324,7 @@ log:
     note: 로드맵 시작. 영상 4개 · pstack · mattpocock · 논문 · 첨부 초안에서 후보 12개. 1단계(A2 → A1 → A3) 시작
   - date: 2026-12-11
     note: "1단계 끝 ($3.26). A2 채택 · A3 채택 · A1 이미 됨. 회귀 관문 통과. 누적 API $65.32"
+  - date: 2026-12-11
+    note: "A3 헛짚기(11/12) 발견 → 문구 조임 → 0/9, 용어 제안 5/6. A2 부작용 사례(conduct-small-edit) 3/3. 1단계 합계 $4.57, 누적 API $66.63"
+  - date: 2026-12-11
+    note: "후보 E1 추가 (ponytail, 다른 세션의 1차 자료 조사). 측정은 builder 구현 사례라 비쌈 → 예산 승인 뒤"

@@ -29,14 +29,15 @@
 - 조사: /conduct으로 · /conduct이 · /conduct과 → 로 · 가 · 와
 
 ### 측정 · 채점
-- 사례 3개 추가: conduct-large-vague(A2) · grill-facts-in-code(A1) · terms-conflict(A3)
+- 사례 4개 추가: conduct-large-vague(A2) · conduct-small-edit(A2 부작용) · grill-facts-in-code(A1) · terms-conflict(A3)
 
 ### 성능
 - A2 크고 모호한 요청: 고친 뒤 의도 확인 3/3 (고치기 전 0/3, 끔 0/3)
-- A3 엇갈린 용어: 고친 뒤 3/3 (고치기 전 0/3, 끔 0/3)
+- A3 엇갈린 용어: 맞출 용어 제안 5/6 (고치기 전 0/3, 끔 0/3), 엇갈림 없는 사례 헛짚기 0/9
+- A2 부작용 없음: 작은 수정(conduct-small-edit) 질문 없이 3/3
 - A1 질문 라운드: 고치기 전에도 3/3 → 이미 됨, 문장 안 넣음
 - 회귀 관문 통과 (inyourownwords · swarm-small-task · grill 3/3, teambuild 판정 2/3 ≥ r7 1/3)
-- 측정 기록: `r8`, `r9` (BENCHMARKS.md 측정 기록 절)
+- 측정 기록: `r8`, `r9`, `r10`, `r11` (BENCHMARKS.md 측정 기록 절)
 
 ## 0.6.0 — 2026-12-11 (릴리스됨)
 
