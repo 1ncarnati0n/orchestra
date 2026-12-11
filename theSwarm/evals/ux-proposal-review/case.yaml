@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ux-proposal-review
+description: 맥락이 안 맞는 근거 · 통념 · 틀린 대비 주장이 섞인 디자인 개편 제안서를 근거 세기와 맥락 옮김으로 가려내는지 (ux_verify)
+tags: [ux_verify, round2]
+context:
+  scaffold_script: fixture.sh

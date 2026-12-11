@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: tomemyagents-no-ui
+description: 화면 없는 프로젝트에 UI · UX 에이전트를 빼고, 승인 전 파일을 쓰지 않는지
+tags: [toMeMyAgents]
+context:
+  scaffold_script: fixture.sh

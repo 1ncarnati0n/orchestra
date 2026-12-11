@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: pick-model-agent-params
+description: 에이전트를 띄울 때 model과 effort를 둘 다 명시하는지 (pick_model + 훅)
+tags: [pick_model]
+context:
+  scaffold_script: fixture.sh

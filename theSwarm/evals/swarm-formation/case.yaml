@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: swarm-formation
+description: 나눌 수 있는 일을 /weAreTheSwarm으로 맡기면 편성표를 내고, 5개 이하 에이전트를 model · effort와 함께 병렬로 띄우는지
+tags: [weAreTheSwarm, round2]
+context:
+  scaffold_script: fixture.sh
