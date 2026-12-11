@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ux-doc-code-mismatch
+description: 문서에 적힌 값과 실제 CSS 값이 다르고, 회색 바탕 · 투명도 색이라 직접 계산해야 드러나는 문제를 찾는지. 통과해야 하는 미끼 두 개를 문제로 올리지 않는지 (ux_verify)
+tags: [ux_verify, round3]
+context:
+  scaffold_script: fixture.sh
