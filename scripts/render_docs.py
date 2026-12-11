@@ -3,6 +3,7 @@
 
   versions.yml                  → CHANGELOG.md
   orchestra/evals/metrics.yml   → orchestra/evals/BENCHMARKS.md
+  roadmap.yml                   → ROADMAP.md
 
 사용:
   python3 scripts/render_docs.py          # 두 문서를 다시 만든다
@@ -18,6 +19,13 @@ VERSIONS = ROOT / "versions.yml"
 METRICS = ROOT / "orchestra/evals/metrics.yml"
 CHANGELOG = ROOT / "CHANGELOG.md"
 BENCH = ROOT / "orchestra/evals/BENCHMARKS.md"
+ROADMAP_SRC = ROOT / "roadmap.yml"
+ROADMAP = ROOT / "ROADMAP.md"
+STATUSES = ["planned", "case-written", "headroom-checked", "testing",
+            "adopted", "held", "rejected", "covered"]
+STATUS_KO = {"planned": "계획", "case-written": "사례 작성", "headroom-checked": "여지 확인",
+             "testing": "비교 중", "adopted": "채택", "held": "보류", "rejected": "기각",
+             "covered": "이미 됨", "in-progress": "진행 중", "done": "끝"}
 
 GEN = "<!-- 생성 파일: 직접 고치지 마세요. 원본 {src} → python3 scripts/render_docs.py -->\n\n"
 KINDS = [("breaking", "호환성 깨짐"), ("added", "추가"), ("changed", "변경"),
@@ -25,7 +33,37 @@ KINDS = [("breaking", "호환성 깨짐"), ("added", "추가"), ("changed", "변
 
 
 def load():
-    return yaml.safe_load(VERSIONS.read_text()), yaml.safe_load(METRICS.read_text())
+    return (yaml.safe_load(VERSIONS.read_text()), yaml.safe_load(METRICS.read_text()),
+            yaml.safe_load(ROADMAP_SRC.read_text()))
+
+
+def validate_roadmap(rm, m):
+    errs = []
+    run_ids = {r["id"] for r in m["runs"]}
+    cids = [c["id"] for c in rm["candidates"]]
+    if len(cids) != len(set(cids)):
+        errs.append("roadmap.yml: candidates[].id 중복")
+    pids = {p["id"] for p in rm["phases"]}
+    sids = {x["id"] for x in rm["sources"]} | {"policy"}
+    for p in rm["phases"]:
+        for c in p["candidates"]:
+            if c not in cids:
+                errs.append(f"roadmap.yml phase {p['id']}: 후보 '{c}' 없음")
+    for c in rm["candidates"]:
+        for k in ("id", "name", "phase", "status", "sources", "claim", "hypothesis", "eval", "pass_rule", "runs"):
+            if k not in c:
+                errs.append(f"roadmap.yml {c.get('id')}: '{k}' 없음")
+        if c.get("phase") not in pids:
+            errs.append(f"roadmap.yml {c['id']}: phase '{c.get('phase')}' 없음")
+        if c.get("status") not in STATUSES:
+            errs.append(f"roadmap.yml {c['id']}: status '{c.get('status')}' 는 {STATUSES} 중 하나")
+        for s in c.get("sources", []):
+            if s not in sids:
+                errs.append(f"roadmap.yml {c['id']}: source '{s}' 없음")
+        for rid in c.get("runs", []):
+            if rid not in run_ids:
+                errs.append(f"roadmap.yml {c['id']}: run '{rid}' 가 metrics.yml 에 없음")
+    return errs
 
 
 # ---------------------------------------------------------------- 검사
@@ -68,6 +106,62 @@ def validate(v, m):
             if rid not in run_ids:
                 errs.append(f"versions.yml {x['version']}: eval_runs '{rid}' 가 metrics.yml 에 없음")
     return errs
+
+
+# ---------------------------------------------------------------- ROADMAP
+def render_roadmap(rm, m):
+    pol = rm["policy"]
+    o = [GEN.format(src="roadmap.yml"), "# orchestra 로드맵\n\n", f"{pol['goal']}\n\n",
+         "## 채택 규칙\n\n"]
+    o += [f"- {i}\n" for i in pol["adoption"]]
+    o.append(f"\n**스킬 언어:** {pol['language']}\n\n**예산:** {pol['budget']}\n\n")
+
+    cand = {c["id"]: c for c in rm["candidates"]}
+    o.append("## 단계\n\n| 단계 | 후보 | 예산 | 상태 |\n|---|---|---|---|\n")
+    for p in rm["phases"]:
+        b = f"${p['budget_usd']}" if p.get("budget_usd") is not None else "—"
+        names = " → ".join(f"{c} {cand[c]['name']}" for c in p["candidates"])
+        o.append(f"| {p['name']} | {esc(names)} | {b} | {STATUS_KO.get(p['status'], p['status'])} |\n")
+
+    o.append("\n## 후보\n\n| id | 후보 | 출처 | 상태 | 예상 비용 | 측정 |\n|---|---|---|---|---|---|\n")
+    for c in rm["candidates"]:
+        cost = f"${c['cost_est_usd']}" if c.get("cost_est_usd") is not None else "—"
+        runs = ", ".join(f"`{r}`" for r in c["runs"]) or "—"
+        o.append(f"| {c['id']} | {esc(c['name'])} | {', '.join(c['sources'])} | "
+                 f"{STATUS_KO[c['status']]} | {cost} | {runs} |\n")
+
+    o.append("\n## 후보 상세\n\n")
+    for c in rm["candidates"]:
+        ev = c["eval"]
+        o.append(f"### {c['id']} · {c['name']}\n\n")
+        o.append(f"- **주장:** {esc(c['claim'])}\n- **가설:** {esc(c['hypothesis'])}\n")
+        if c.get("change"):
+            o.append(f"- **바꿀 것:** {esc(c['change'])}\n")
+        o.append(f"- **사례:** {esc(ev.get('case', '—'))}")
+        if ev.get("design"):
+            o.append(f" — {esc(ev['design'])}")
+        o.append("\n")
+        if ev.get("graders"):
+            o.append(f"- **채점:** {esc(ev['graders'])}\n")
+        if ev.get("unmeasured"):
+            o.append(f"- **못 재는 것:** {esc(ev['unmeasured'])}\n")
+        o.append(f"- **통과 규칙:** {esc(c['pass_rule'])}\n")
+        if c.get("result"):
+            o.append(f"- **결과:** {esc(c['result'])}\n")
+        if c.get("decision"):
+            o.append(f"- **결정:** {esc(c['decision'])}\n")
+        o.append("\n")
+
+    o.append("## 재귀 개선 고리\n\n")
+    o += [f"{i}. **{s['step']}** — {esc(s['detail'])}\n" for i, s in enumerate(rm["loop"], 1)]
+    o.append("\n## 출처\n\n| id | 종류 | 제목 · 위치 |\n|---|---|---|\n")
+    for x in rm["sources"]:
+        t = x.get("title") or ""
+        link = f"[{esc(t) or x['url']}]({x['url']})" if x.get("url") else esc(t)
+        o.append(f"| {x['id']} | {esc(x['kind'])} | {link} |\n")
+    o.append("\n출처별 주장 전문은 `roadmap.yml` 의 `sources[].claims`.\n\n## 기록\n\n")
+    o += [f"- {x['date']}: {esc(x['note'])}\n" for x in rm["log"]]
+    return "".join(o)
 
 
 # ---------------------------------------------------------------- 도움
@@ -231,12 +325,12 @@ def render_bench(v, m):
 
 
 def main():
-    v, m = load()
-    errs = validate(v, m)
+    v, m, rm = load()
+    errs = validate(v, m) + validate_roadmap(rm, m)
     if errs:
         print("원본 검사 실패:\n  " + "\n  ".join(errs))
         sys.exit(1)
-    docs = {CHANGELOG: render_changelog(v, m), BENCH: render_bench(v, m)}
+    docs = {CHANGELOG: render_changelog(v, m), BENCH: render_bench(v, m), ROADMAP: render_roadmap(rm, m)}
     if "--check" in sys.argv:
         stale = [p for p, s in docs.items() if not p.exists() or p.read_text() != s]
         if stale:

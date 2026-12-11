@@ -145,8 +145,9 @@ flowchart LR
 |---|---|
 | [`CHANGELOG.md`](CHANGELOG.md) | 버전별 변경과 그 버전의 성능 |
 | [`orchestra/evals/BENCHMARKS.md`](orchestra/evals/BENCHMARKS.md) | 현재 성능 상세 표 · 기능별 판정 · 측정 기록 · 측정 방법 · 다음 버전 기록 절차 |
+| [`ROADMAP.md`](ROADMAP.md) | 검증할 후보(외부 주장 → 가설 → eval → 채택/기각) · 단계 · 재귀 개선 고리 · 스킬 언어 원칙 |
 
-두 문서는 원본 YAML에서 만든다: [`versions.yml`](versions.yml) → CHANGELOG, [`orchestra/evals/metrics.yml`](orchestra/evals/metrics.yml) → BENCHMARKS. 원본을 고친 뒤 `python3 scripts/render_docs.py` (검사만: `--check`).
+세 문서는 원본 YAML에서 만든다: [`versions.yml`](versions.yml) → CHANGELOG, [`orchestra/evals/metrics.yml`](orchestra/evals/metrics.yml) → BENCHMARKS, [`roadmap.yml`](roadmap.yml) → ROADMAP. 원본을 고친 뒤 `python3 scripts/render_docs.py` (검사만: `--check`).
 
 ## 훅
 
@@ -158,6 +159,8 @@ SessionStart 훅이 "에이전트를 띄울 때 model · effort를 명시한다"
 .claude-plugin/marketplace.json
 versions.yml           # 버전 기록 원본 → CHANGELOG.md
 CHANGELOG.md           # 생성 파일
+roadmap.yml            # 검증 후보 · 단계 원본 → ROADMAP.md
+ROADMAP.md             # 생성 파일
 scripts/render_docs.py # YAML → md 렌더 · 검사
 orchestra/
 ├── .claude-plugin/plugin.json
