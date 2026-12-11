@@ -12,7 +12,7 @@
 | 수리 fix | 버그 | Explore → builder(또는 builder-deep) → 위험하면 logic-reviewer |
 | 기능 feature | 중간 크기 기능 | builder 1~2 → logic-reviewer 또는 ui-reviewer |
 | 화면 ui | 화면 변경 | builder → ui-reviewer → 사용자 눈 확인 |
-| 경험 ux | 디자인 시스템 검토 · UX 규칙 제안 · 다른 시스템 비교 | ux-researcher 1~3 병렬 (갈래별: 우리 시스템 · 비교 대상 · 연구 근거) → 본 세션이 `theSwarm:ux_verify` 7절 형식으로 종합 |
+| 경험 ux | 디자인 시스템 검토 · UX 규칙 제안 · 다른 시스템 비교 | ux-researcher 1~3 병렬 (갈래별: 우리 시스템 · 비교 대상 · 연구 근거) → 본 세션이 `theSwarm:ux_verify` 스킬의 `references/full-review.md` A~E 형식으로 종합 |
 | 군집 swarm | 여러 조각으로 나눌 큰 변경 | `theSwarm:team_build` 스킬 절차 전체 |
 
 여러 형태가 섞이면 순서대로 잇는다 (예: 정찰 → 기능).

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: ux-researcher-review
+description: UX 전문 에이전트에게 맡겼을 때 직접 계산 · 문서 ≠ 구현 · 근거 공백에 대한 시험 계획이 나오는지 (ux-researcher · ux_verify)
+tags: [ux_verify, ux-researcher, round5]
+context:
+  scaffold_script: fixture.sh

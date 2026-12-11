@@ -114,7 +114,7 @@ flowchart LR
 | `theSwarm:researcher` | sonnet · medium | 문서 · 사례 조사, 차이표 |
 | `theSwarm:builder` | sonnet · medium | 정해진 패턴을 따르는 구현 |
 | `theSwarm:ui-reviewer` | sonnet · medium | 앱을 띄워 UI 검수 (보고만) |
-| `theSwarm:ux-researcher` | sonnet · high | 디자인 시스템 · 문서 검토, 근거 세기를 붙인 UX 제안 (보고서만) |
+| `theSwarm:ux-researcher` | sonnet · medium | 디자인 시스템 · 문서 검토, 근거 세기를 붙인 UX 제안 (보고서만) |
 | `theSwarm:builder-deep` | opus · high | 새 상태 모델 · 구조 변경 · 까다로운 로직 구현 |
 | `theSwarm:logic-reviewer` | opus · high | 업무 로직 검수 (읽기 전용) |
 
