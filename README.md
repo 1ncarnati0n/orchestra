@@ -126,18 +126,27 @@ flowchart LR
 
 ## 검증 (eval)
 
-`orchestra/evals/`에 `claude plugin eval` 사례 13개가 있다. 플러그인을 켠 상태와 끈 상태를 같은 사례로 비교한다. 판단용 요약은 [`orchestra/evals/REPORT.md`](orchestra/evals/REPORT.md), 차수별 상세는 [`orchestra/evals/RESULTS.md`](orchestra/evals/RESULTS.md). 측정 도구는 `claude plugin eval`(CLI 명령, 스킬 아님).
+`claude plugin eval`(CLI 명령)로 같은 사례를 플러그인 켬 · 끔으로 비교한다. 사례 13개 · 측정 10차례 (API $62.06). 0.5.0~0.6.0 측정, sonnet 기준 (opus는 표시).
 
-| 기능 | 켬 vs 끔 (sonnet) |
+| 기능 | 켬 | 끔 | 한 줄 |
+|---|---|---|---|
+| `/inYourOwnWord` 의도 확인 | 1.00 | 0.07 | 끔은 5회 중 4회 확인 없이 파일 수정 (opus 0.78 대 0.33) |
+| `/conduct` 미정 사항 먼저 묻기 | 질문 3/3 | 구현 3/3 | 켬은 파일을 안 고치고 추천안과 함께 질문 |
+| `pick_model` model · effort 명시 | 1.00 | 0.25 | opus도 같음 |
+| `/toMeMyAgents` 맞춤 구성 | 1.00 | 0.33 | 프로젝트에 안 맞는 에이전트를 뺌 |
+| `/conduct` 비용 관문 | 같음 | 같음 | 결과는 같고 비용은 같거나 절반 (3,300 · 5,600 · 21,000줄 검토) |
+| `ux_verify` UX 검토 | 0.92~1.00 | 0.71~1.00 | 기준선이 강함. 차이는 '근거 없으면 시험 계획' |
+
+에이전트 군단이 단독보다 결과를 낫게 만든 사례는 없었다. 쓰기 · 병렬 실행 군단(`team_build`)은 아직 재지 못했다.
+
+## 문서
+
+| 문서 | 내용 |
 |---|---|
-| `/inYourOwnWord` 의도 확인 | 1.00 vs 0.07 (opus 0.78 vs 0.33) |
-| `/conduct` 미정 사항 먼저 묻기 | 파일 안 고치고 질문 3/3 vs 바로 구현 3/3 |
-| `pick_model` model · effort 명시 | 1.00 vs 0.25 (opus 같음) |
-| `/toMeMyAgents` 프로젝트 맞춤 구성 | 1.00 vs 0.33 |
-| `/conduct` 비용 관문 | 결과 같고 비용은 같거나 절반 (3,300 · 5,600 · 21,000줄 검토) |
-| `ux_verify` UX 검토 | 기준선이 강함. 차이는 '근거 없으면 시험 계획' (6/6 vs 2/6) |
+| [`CHANGELOG.md`](CHANGELOG.md) | 버전별 변경과 그 버전의 성능 |
+| [`orchestra/evals/BENCHMARKS.md`](orchestra/evals/BENCHMARKS.md) | 현재 성능 상세 표 · 기능별 판정 · 측정 기록 · 측정 방법 · 다음 버전 기록 절차 |
 
-에이전트 군단이 단독보다 결과를 낫게 만든 사례는 없었다.
+두 문서는 원본 YAML에서 만든다: [`versions.yml`](versions.yml) → CHANGELOG, [`orchestra/evals/metrics.yml`](orchestra/evals/metrics.yml) → BENCHMARKS. 원본을 고친 뒤 `python3 scripts/render_docs.py` (검사만: `--check`).
 
 ## 훅
 
@@ -147,17 +156,21 @@ SessionStart 훅이 "에이전트를 띄울 때 model · effort를 명시한다"
 
 ```
 .claude-plugin/marketplace.json
+versions.yml           # 버전 기록 원본 → CHANGELOG.md
+CHANGELOG.md           # 생성 파일
+scripts/render_docs.py # YAML → md 렌더 · 검사
 orchestra/
 ├── .claude-plugin/plugin.json
 ├── agents/            # 역할 에이전트 8종
 ├── hooks/             # SessionStart
+├── evals/             # eval 사례 13개 · metrics.yml(지표 원본) · BENCHMARKS.md(생성 파일)
 └── skills/
     ├── inYourOwnWord/
     ├── conduct/
     ├── toMeMyAgents/
     ├── pick_model/
     ├── team_build/
-    └── ux_verify/     # references/evidence.md · scripts/contrast.py
+    └── ux_verify/     # references/evidence.md · full-review.md · scripts/contrast.py
 ```
 
 ## 출처 · 라이선스

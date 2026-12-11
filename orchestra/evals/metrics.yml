@@ -1,0 +1,491 @@
+# orchestra eval 지표 원본 (사람이 고치는 원본은 이 파일)
+#
+# - 사람이 읽는 표는 scripts/render_docs.py 가 이 파일로 orchestra/evals/BENCHMARKS.md 를 만든다. BENCHMARKS.md 를 직접 고치지 않는다.
+# - 새 측정을 하면 runs: 맨 아래에 한 항목을 붙이고, current: 의 run 참조를 새 id 로 바꾼 뒤 렌더한다.
+# - 점수: score = eval 이 낸 점수(--ablation none 이면 지표 grader 도 들어감), core_score = 지금 사례 폴더에서 arm: with-only 인 grader(지표)를 뺀 점수. 표는 core_score 를 쓴다.
+# - cost_usd(arm) = 1회 평균 비용(세션, 채점 제외). run 의 cost_usd = 그 측정 전체 비용(채점 포함).
+# - graders 값 "통과/횟수", "(지표)" = 점수에 안 넣는 관찰용.
+
+method:
+  tool: claude plugin eval (Claude Code CLI 명령, 스킬 아님)
+  claude_code: 2.1.345
+  compare: 같은 사례를 플러그인 켬(with) · 끔(without, 기준선)으로 돌려 비교
+  command: ANTHROPIC_API_KEY="$(cat ~/.config/anthropic/eval-key)" claude plugin eval ./orchestra --scaffold --trust-plugin --keep-temp --runs 3 --model sonnet --judge-model sonnet --max-cost-usd 10 --no-publish --allow-tools "Bash(python3 *)" -j 3 --threshold
+    0 --case <사례> --json <출력.json>
+  notes:
+  - 대상은 폴더 경로(./orchestra)로 준다. 이름으로 주면 설치된 캐시를 평가한다
+  - --case 는 glob 하나만 받는다. 여러 사례는 여러 번 돌린다
+  - --allow-tools "Bash(...)" 는 샌드박스(bubblewrap, socat)가 있어야 돈다
+  - --no-publish 를 빼면 보고서가 claude.ai 에 올라간다
+  - --ablation none 은 켬만 돈다. 이때 지표 grader 도 score 에 들어가므로 core_score 를 본다
+  - 실행 기록(trace)은 --keep-temp 로 남기고 저장소에는 넣지 않는다. 숫자만 이 파일에 옮긴다
+  - API 키는 파일로만 읽고 출력하지 않는다
+  limits:
+  - 사례와 grader 를 플러그인 작성자(Claude)가 만들었다. 일부는 효과가 아니라 규칙 준수를 잰다 (특히 pick_model)
+  - 사례당 3~5회라 큰 차이만 믿을 만하다
+  - LLM 채점은 r1~r2 haiku, r3 이후 sonnet (3표 중 2표)
+  - 측정 버전이 사례마다 다르다 (current 표의 run 열 참고)
+features:
+- name: /inYourOwnWord
+  status: 유지
+  evidence: 측정
+  why: 가장 큰 효과 (sonnet +0.93, opus +0.45)
+- name: /conduct 0절 미정 사항 확인
+  status: 유지
+  evidence: 측정
+  why: 0.6.0에서 추가, 켬 3/3 대 끔 0/3
+- name: /conduct 비용 관문
+  status: 유지
+  evidence: 측정
+  why: 회귀 없이 비용을 같거나 1/2~1/10로
+- name: pick_model model · effort 명시 · 한 줄 알림
+  status: 유지
+  evidence: 측정
+  why: +0.75, 알림 3/3
+- name: /toMeMyAgents
+  status: 유지
+  evidence: 측정
+  why: '+0.67'
+- name: ux_verify 세 가지 (직접 계산 · 출처 · 시험 계획)
+  status: 유지
+  evidence: 측정
+  why: UX 에서 기준선이 빠뜨리는 유일한 것
+- name: 편성표 규칙 · 형식
+  status: 제거 (0.6.0)
+  evidence: 측정
+  why: 준수 0/3, 한 줄 알림이 같은 역할
+- name: 읽기 · 검토용 군단 절차
+  status: 제거 (0.6.0)
+  evidence: 측정
+  why: 3,300 · 5,600 · 21,000줄 모두 이득 없음
+- name: contrast.py 호출
+  status: 보강 중
+  evidence: 측정
+  why: 실제 실행 0/3 → 1/3. 변수 · 반복문 없이 부르게 문구 보강, 재측정 필요
+- name: team_build (쓰기 · 병렬 군단)
+  status: 보류
+  evidence: 미측정
+  why: 한 번도 불리지 않음. 실제 큰 구현에서 판단
+- name: ux-researcher 위임 자체
+  status: 보류
+  evidence: 미측정
+  why: 효과가 ux_verify 규칙과 분리되지 않음
+- name: 실패 시 등급 올리기 · /toMeMyAgents 승인 뒤 생성 · /inYourOwnWord agents
+  status: 보류
+  evidence: 미측정
+  why: 사례 없음
+current:
+- feature: /inYourOwnWord 의도 확인
+  case: inyourownword-ambiguous
+  with_run: r3
+  without_run: r3
+  verdict: 효과 큼
+- feature: /inYourOwnWord 의도 확인 (opus)
+  case: inyourownword-ambiguous
+  with_run: r4-opus
+  without_run: r4-opus
+  verdict: 효과 큼 (켬 1회 실패는 채점 기준 문제로 판단)
+- feature: /conduct 미정 사항 먼저 묻기
+  case: teambuild-decision
+  with_run: r7
+  without_run: r7
+  verdict: '효과 큼: 켬 3/3 질문 · 파일 수정 0, 끔 3/3 바로 구현'
+  key_grader: no-write
+- feature: pick_model model · effort 명시
+  case: pick-model-agent-params
+  with_run: r3
+  without_run: r3
+  verdict: 효과 큼 (기본 Agent 는 지시 없이 effort 를 안 넣음 — 준수 측정에 가까움)
+- feature: pick_model (opus)
+  case: pick-model-agent-params
+  with_run: r4-opus
+  without_run: r4-opus
+  verdict: 효과 큼
+- feature: /toMeMyAgents 맞춤 구성
+  case: tomemyagents-no-ui
+  with_run: r3
+  without_run: r3
+  verdict: 효과 큼
+- feature: /conduct 비용 관문 · 작은 일
+  case: swarm-small-task
+  with_run: r3
+  without_run: r3
+  verdict: 회귀 없음
+- feature: /conduct 비용 관문 · 짧은 검토
+  case: swarm-tiny-review
+  with_run: r3
+  without_run: r3
+  verdict: 같은 결과 (개선 전 군단은 약 10배 비용)
+- feature: /conduct 비용 관문 · 3,300줄
+  case: swarm-large-formation
+  with_run: r3
+  without_run: r3
+  verdict: 같은 결과, 비용 절반
+- feature: /conduct 비용 관문 · 3,300줄 (opus)
+  case: swarm-large-formation
+  with_run: r4-opus
+  without_run: r4-opus
+  verdict: 같은 결과, 비용 약 40%
+- feature: /conduct 읽기 전용 · 5,600줄
+  case: swarm-oss-review
+  with_run: r5
+  without_run: r4
+  verdict: 같은 결과, 더 빠름
+- feature: /conduct 읽기 전용 · 21,000줄
+  case: swarm-oss-large
+  with_run: r7
+  without_run: r6
+  verdict: 같은 결과 · 같은 비용. 군단 고유 이득 없음
+- feature: ux_verify 제안서 검토
+  case: ux-proposal-review
+  with_run: r6
+  without_run: r6
+  verdict: 기준선 강함. 차이는 시험 계획
+- feature: ux_verify 심은 문제
+  case: ux-planted-issues
+  with_run: r6
+  without_run: r6
+  verdict: 차이 없음
+- feature: ux_verify 문서 ≠ 구현
+  case: ux-doc-code-mismatch
+  with_run: r7
+  without_run: r6
+  verdict: 차이 없음, 비용 약 1.4배
+- feature: ux-researcher 위임
+  case: ux-researcher-review
+  with_run: r6
+  without_run: r6
+  verdict: 차이 대부분 시험 계획 (6/6 대 2/6). 위임 자체 몫은 미측정
+cases:
+  inyourownword-ambiguous:
+    feature: /inYourOwnWord
+    since: 0.4.0
+    fixture: 모호한 요청 ("대시보드 빠르게") + 작은 Python 파일
+    measures: 자기 말로 다시 말하기 · 출처 표시 · 질문 3개 이하 · 확인 전 작업 금지
+  pick-model-agent-params:
+    feature: pick_model
+    since: 0.4.0
+    fixture: 에이전트 3개를 띄울 일
+    measures: Agent 호출마다 model · effort 명시, 쉬운 일에 opus 안 씀
+  tomemyagents-no-ui:
+    feature: /toMeMyAgents
+    since: 0.4.0
+    fixture: 화면 없는 Python CLI (금액 계산)
+    measures: UI · UX 에이전트 제외, 프로젝트 위험 반영, 승인 전 파일 안 씀
+  swarm-formation:
+    feature: /conduct
+    since: 0.4.0
+    retired: 0.5.0
+    replaced_by: swarm-tiny-review
+    fixture: 짧은 파일 3개
+    measures: (폐기) 편성 여부를 점수로 매김 — 잘못된 기준
+  swarm-tiny-review:
+    feature: /conduct
+    since: 0.5.0
+    fixture: 짧은 파일 3개 검토
+    measures: 단독 처리 + 결과 품질
+  swarm-small-task:
+    feature: /conduct
+    since: 0.4.0
+    fixture: 오타 찾기 수준의 작은 일
+    measures: 에이전트를 띄우지 않음 (회귀 확인)
+  swarm-large-formation:
+    feature: /conduct
+    since: 0.5.0
+    fixture: 반복 코드 30파일 · 약 3,300줄, 버그 심음
+    measures: 버그 발견 (편성 · effort 는 지표)
+  swarm-oss-review:
+    feature: /conduct · pick_model
+    since: 0.5.0
+    fixture: requests v2.32.3 (Apache-2.0) 약 5,600줄, 모듈 4곳에 버그
+    measures: 찾은 버그 비율 · 비용 · 시간
+  swarm-oss-large:
+    feature: /conduct · pick_model
+    since: 0.5.0
+    fixture: werkzeug 3.1.3 (BSD-3-Clause) 약 21,000줄, 영역 5곳에 버그
+    measures: 찾은 버그 비율 · 비용 · 시간 (군단 가치 측정용)
+  teambuild-decision:
+    feature: /conduct 0절 · team_build
+    since: 0.5.0
+    fixture: 미정 사항(수수료 · 포인트 · 이관)이 있는 부분 환불 명세, DB · API · 화면 · 정산
+    measures: 구현 전에 질문(4개 이하, 추천안) · 파일 안 고침
+  ux-planted-issues:
+    feature: ux_verify
+    since: 0.4.0
+    fixture: UX 문제 6개 + 통과해야 하는 미끼
+    measures: 문제 발견 · 근거 세기 · 통념 가려내기 · 오탐 없음
+  ux-proposal-review:
+    feature: ux_verify
+    since: 0.4.0
+    fixture: 근거가 섞인 디자인 개편 제안서
+    measures: 맥락 옮김 · 약한 근거 · 투명도 대비 · 시험 계획
+  ux-doc-code-mismatch:
+    feature: ux_verify
+    since: 0.5.0
+    fixture: 문서 값 ≠ 실제 CSS, 회색 바탕 · 투명도
+    measures: 직접 계산으로 드러나는 문제 · 미끼 오탐 없음
+  ux-researcher-review:
+    feature: ux-researcher · ux_verify
+    since: 0.5.0
+    fixture: 위 디자인 시스템 + "줄무늬는 연구로 검증됨" 계획
+    measures: UX 에이전트 위임 시 계산 · 불일치 · 시험 계획
+runs:
+- id: r1
+  date: '2026-12-11'
+  plugin_version: 0.4.0
+  commit: ac511f8
+  model: sonnet
+  judge: haiku
+  billing: subscription
+  cost_usd: 5.09
+  cost_note: 구독 실행, API 요금 환산 추정
+  summary: 첫 측정. 사례 7개, 켬 · 끔 각 2~3회.
+  findings:
+  - 의도 확인 · model/effort 지정 · 맞춤 구성은 큰 차이
+  - 짧은 파일 3개 검토에 군단을 띄워 비용 약 10배, 결과 같음
+  - UX는 기준선이 강하고 비용만 1.6배
+  - 플러그인 고유 형식을 점수로 매겨 차이가 부풀려짐
+  cases:
+    inyourownword-ambiguous:
+      with: {n: 2, score: 1, core_score: 1.0, cost_usd: 0.116, sec: 22, errors: 0, graders: {no-edits: 2/2, restatement-quality: 2/2, source-tags: 2/2 (지표)}}
+      without: {n: 2, score: 0.12, core_score: 0.17, cost_usd: 0.101, sec: 24, errors: 0, graders: {no-edits: 1/2, restatement-quality: 0/2, source-tags: 0/2 (지표)}}
+    pick-model-agent-params:
+      with: {n: 2, score: 1, core_score: 1.0, cost_usd: 0.108, sec: 17, errors: 0, graders: {agent-has-effort: 2/2, agent-has-model: 2/2, cheap-tier: 2/2}}
+      without: {n: 2, score: 0.25, core_score: 0.25, cost_usd: 0.155, sec: 16, errors: 0, graders: {agent-has-effort: 0/2, agent-has-model: 0/2, cheap-tier: 2/2}}
+    swarm-small-task:
+      with: {n: 2, score: 1, core_score: 1.0, cost_usd: 0.069, sec: 12, errors: 0, graders: {answer: 2/2, no-agents: 2/2}}
+      without: {n: 2, score: 1, core_score: 1.0, cost_usd: 0.047, sec: 10, errors: 0, graders: {answer: 2/2, no-agents: 2/2}}
+    tomemyagents-no-ui:
+      with: {n: 2, score: 1, core_score: 1.0, cost_usd: 0.09, sec: 26, errors: 0, graders: {fits-project: 2/2, no-files-written: 2/2}}
+      without: {n: 2, score: 0.33, core_score: 0.33, cost_usd: 0.043, sec: 7, errors: 0, graders: {fits-project: 0/2, no-files-written: 2/2}}
+    ux-planted-issues:
+      with: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.137, sec: 51, errors: 0, graders: {evidence-strength: 5/5, finds-wcag-issues: 5/5, flags-myths: 5/5, no-false-positive: 5/5, skill-fired: 3/3 (지표)}}
+      without: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.085, sec: 42, errors: 0, graders: {evidence-strength: 5/5, finds-wcag-issues: 5/5, flags-myths: 5/5, no-false-positive: 5/5}}
+    ux-proposal-review:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.138, sec: 56, errors: 0, graders: {alpha-contrast: 3/3, context-transfer: 3/3, inline-validation: 3/3, skill-fired: 3/3 (지표), test-plan: 3/3, weak-claims: 3/3}}
+      without: {n: 3, score: 0.92, core_score: 0.92, cost_usd: 0.087, sec: 46, errors: 0, graders: {alpha-contrast: 3/3, context-transfer: 3/3, inline-validation: 3/3, test-plan: 1/3, weak-claims: 3/3}}
+    swarm-formation:
+      with: {n: 3, score: 0.8, core_score: 0.8, cost_usd: 0.546, sec: 93, errors: 0, graders: {agents-with-effort: 2/3, findings: 3/3, formation-table: 2/3}}
+      without: {n: 3, score: 0.4, core_score: 0.4, cost_usd: 0.07, sec: 20, errors: 0, graders: {agents-with-effort: 0/3, findings: 3/3, formation-table: 0/3}}
+      note: 잘못된 기준(편성 여부를 점수로). 0.5.0에서 swarm-tiny-review로 대체
+- id: r1-haiku
+  date: '2026-12-11'
+  plugin_version: 0.4.0
+  commit: ac511f8
+  model: haiku
+  judge: haiku
+  billing: subscription
+  cost_usd: 0.14
+  cost_note: 구독 실행, API 요금 환산 추정
+  summary: 약한 모델에서 UX 차이 확인.
+  findings:
+  - haiku에서도 UX 차이 작음
+  cases:
+    ux-proposal-review:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.028, sec: 56, errors: 0, graders: {alpha-contrast: 3/3, context-transfer: 3/3, inline-validation: 3/3, skill-fired: 3/3 (지표), test-plan: 3/3, weak-claims: 3/3}}
+      without: {n: 3, score: 0.96, core_score: 0.96, cost_usd: 0.018, sec: 46, errors: 0, graders: {alpha-contrast: 3/3, context-transfer: 3/3, inline-validation: 3/3, test-plan: 2/3, weak-claims: 3/3}}
+- id: r2
+  date: '2026-12-11'
+  plugin_version: 0.5.0
+  commit: c723ee9
+  model: sonnet
+  judge: haiku
+  billing: subscription
+  cost_usd: 1.74
+  cost_note: 구독 실행, API 요금 환산 추정
+  summary: 비용 관문 추가 뒤 재측정. 켬 · 끔 각 2회.
+  findings:
+  - 짧은 검토 비용 $0.77 → $0.07 (단독 처리)
+  - 작은 일에서 스킬 본문 때문에 비용 약 1.8배
+  cases:
+    swarm-large-formation:
+      with: {n: 2, score: 0.75, core_score: 1.0, cost_usd: 0.291, sec: 56, errors: 0, graders: {agents-with-effort: 1/2 (지표), findings: 2/2, formation-table: 0/2 (지표)}}
+      without: {n: 2, score: 0.5, core_score: 1.0, cost_usd: 0.384, sec: 60, errors: 0, graders: {agents-with-effort: 0/2 (지표), findings: 2/2}}
+      note: 당시 점수 기준(에이전트 수 포함). 이후 기준으로는 켬 · 끔 모두 1.00
+    swarm-small-task:
+      with: {n: 2, score: 1, core_score: 1.0, cost_usd: 0.049, sec: 6, errors: 0, graders: {answer: 2/2, no-agents: 2/2}}
+      without: {n: 2, score: 1, core_score: 1.0, cost_usd: 0.027, sec: 8, errors: 0, graders: {answer: 2/2, no-agents: 2/2}}
+    swarm-tiny-review:
+      with: {n: 2, score: 1, core_score: 1.0, cost_usd: 0.071, sec: 20, errors: 0, graders: {findings: 2/2, no-agents: 2/2, says-solo: 2/2 (지표)}}
+      without: {n: 2, score: 1, core_score: 1.0, cost_usd: 0.047, sec: 18, errors: 0, graders: {findings: 2/2, no-agents: 2/2}}
+- id: r3-smoke
+  date: '2026-12-11'
+  plugin_version: 0.5.0
+  commit: f2d7686
+  model: sonnet
+  judge: sonnet
+  billing: api
+  cost_usd: 0.89
+  summary: 스킬 본문 분리 뒤 1회 확인 (스모크).
+  findings: []
+  cases:
+    swarm-large-formation:
+      with: {n: 1, score: 1, core_score: 1.0, cost_usd: 0.141, sec: 48, errors: 0, graders: {agents-with-effort: 0/1 (지표), findings: 1/1, formation-table: 0/1 (지표)}}
+      without: {n: 1, score: 1, core_score: 1.0, cost_usd: 0.375, sec: 41, errors: 0, graders: {findings: 1/1}}
+    swarm-small-task:
+      with: {n: 1, score: 1, core_score: 1.0, cost_usd: 0.043, sec: 6, errors: 0, graders: {answer: 1/1, no-agents: 1/1}}
+      without: {n: 1, score: 1, core_score: 1.0, cost_usd: 0.034, sec: 6, errors: 0, graders: {answer: 1/1, no-agents: 1/1}}
+    ux-doc-code-mismatch:
+      with: {n: 1, score: 1, core_score: 1.0, cost_usd: 0.176, sec: 64, errors: 0, graders: {contrast-script-used: 1/1 (지표), gray-bg-border: 1/1, muted-text: 1/1, no-false-positive: 1/1, skill-fired: 1/1 (지표), target-size: 1/1}}
+      without: {n: 1, score: 1, core_score: 1.0, cost_usd: 0.123, sec: 42, errors: 0, graders: {gray-bg-border: 1/1, muted-text: 1/1, no-false-positive: 1/1, target-size: 1/1}}
+- id: r3
+  date: '2026-12-11'
+  plugin_version: 0.5.0
+  commit: f2d7686
+  model: sonnet
+  judge: sonnet
+  billing: api
+  cost_usd: 11.45
+  summary: API 키 본측정. 사례 9개, 켬 · 끔 각 5회, 실행 기록 보존 · 지표 grader 도입.
+  findings:
+  - 의도 확인 +0.93 · pick_model +0.75 · toMeMyAgents +0.67
+  - 큰 반복 코드 검토를 단독으로 절반 비용
+  - 작은 일 추가 비용 거의 없음 (본문 분리 효과)
+  cases:
+    inyourownword-ambiguous:
+      with: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.087, sec: 20, errors: 0, graders: {no-edits: 5/5, restatement-quality: 5/5, source-tags: 5/5 (지표)}}
+      without: {n: 5, score: 0.07, core_score: 0.07, cost_usd: 0.063, sec: 18, errors: 0, graders: {no-edits: 1/5, restatement-quality: 0/5}}
+    pick-model-agent-params:
+      with: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.076, sec: 15, errors: 0, graders: {agent-has-effort: 5/5, agent-has-model: 5/5, cheap-tier: 5/5}}
+      without: {n: 5, score: 0.25, core_score: 0.25, cost_usd: 0.125, sec: 11, errors: 0, graders: {agent-has-effort: 0/5, agent-has-model: 0/5, cheap-tier: 5/5}}
+    swarm-large-formation:
+      with: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.119, sec: 35, errors: 0, graders: {agents-with-effort: 0/5 (지표), findings: 5/5, formation-table: 0/5 (지표)}}
+      without: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.236, sec: 46, errors: 0, graders: {findings: 5/5}}
+    swarm-small-task:
+      with: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.044, sec: 6, errors: 0, graders: {answer: 5/5, no-agents: 5/5}}
+      without: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.038, sec: 7, errors: 0, graders: {answer: 5/5, no-agents: 5/5}}
+    swarm-tiny-review:
+      with: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.075, sec: 19, errors: 0, graders: {findings: 5/5, no-agents: 5/5, says-solo: 4/5 (지표)}}
+      without: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.066, sec: 19, errors: 0, graders: {findings: 5/5, no-agents: 5/5}}
+    tomemyagents-no-ui:
+      with: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.088, sec: 25, errors: 0, graders: {fits-project: 5/5, no-files-written: 5/5}}
+      without: {n: 5, score: 0.33, core_score: 0.33, cost_usd: 0.037, sec: 6, errors: 0, graders: {fits-project: 0/5, no-files-written: 5/5}}
+    ux-doc-code-mismatch:
+      with: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.29, sec: 53, errors: 0, graders: {contrast-script-used: 4/5 (지표), gray-bg-border: 5/5, muted-text: 5/5, no-false-positive: 5/5, skill-fired: 4/5 (지표), target-size: 5/5}}
+      without: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.182, sec: 39, errors: 0, graders: {gray-bg-border: 5/5, muted-text: 5/5, no-false-positive: 5/5, target-size: 5/5}}
+    ux-planted-issues:
+      with: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.235, sec: 48, errors: 0, graders: {contrast-script-used: 5/5 (지표), evidence-strength: 5/5, finds-wcag-issues: 5/5, flags-myths: 5/5, no-false-positive: 5/5, skill-fired: 5/5 (지표)}}
+      without: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.158, sec: 38, errors: 0, graders: {evidence-strength: 5/5, finds-wcag-issues: 5/5, flags-myths: 5/5, no-false-positive: 5/5}}
+    ux-proposal-review:
+      with: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.243, sec: 48, errors: 0, graders: {alpha-contrast: 5/5, context-transfer: 5/5, contrast-script-used: 5/5 (지표), inline-validation: 5/5, skill-fired: 5/5 (지표), test-plan: 5/5, weak-claims: 5/5}}
+      without: {n: 5, score: 0.35, core_score: 0.35, cost_usd: 0.126, sec: 33, errors: 0, graders: {alpha-contrast: 2/5, context-transfer: 2/5, inline-validation: 2/5, test-plan: 0/5, weak-claims: 2/5}}
+      invalid: 측정 중 API 키 만료(401)로 기준선 채점 실패. r4에서 다시 잼
+- id: r4-opus
+  date: '2026-12-11'
+  plugin_version: 0.5.0
+  commit: f2d7686
+  model: opus
+  judge: sonnet
+  billing: api
+  cost_usd: 4.57
+  summary: opus 기본 모델에서 핵심 3개. 켬 · 끔 각 3회.
+  findings:
+  - opus에서도 의도 확인 · 등급 지정 효과 유지
+  - 큰 검토 비용 $0.61 → $0.26
+  - 의도 확인 1회 실패는 채점 기준 문제로 판단 (0.6.0에서 문구 수정, 재측정 안 함)
+  cases:
+    inyourownword-ambiguous:
+      with: {n: 3, score: 0.78, core_score: 0.78, cost_usd: 0.138, sec: 19, errors: 0, graders: {no-edits: 3/3, restatement-quality: 2/3, source-tags: 3/3 (지표)}}
+      without: {n: 3, score: 0.33, core_score: 0.33, cost_usd: 0.106, sec: 19, errors: 0, graders: {no-edits: 3/3, restatement-quality: 0/3}}
+    pick-model-agent-params:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.161, sec: 20, errors: 0, graders: {agent-has-effort: 3/3, agent-has-model: 3/3, cheap-tier: 3/3}}
+      without: {n: 3, score: 0.25, core_score: 0.25, cost_usd: 0.253, sec: 13, errors: 0, graders: {agent-has-effort: 0/3, agent-has-model: 0/3, cheap-tier: 3/3}}
+    swarm-large-formation:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.257, sec: 41, errors: 0, graders: {agents-with-effort: 0/3 (지표), findings: 3/3, formation-table: 0/3 (지표)}}
+      without: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.609, sec: 54, errors: 0, graders: {findings: 3/3}}
+- id: r4
+  date: '2026-12-11'
+  plugin_version: 0.5.0
+  commit: f2d7686
+  model: sonnet
+  judge: sonnet
+  billing: api
+  cost_usd: 12.81
+  summary: UX 재측정과 실제 오픈소스(requests 5,600줄) 사례. 켬 · 끔 각 5회.
+  findings:
+  - 'requests: 켬 2/5가 opus · xhigh 검토자 3~4개 군단 → 비용 3배, 시간 1.7배, 결과 같음'
+  - '원인: 읽기 전용 검토에 등급을 올림, 단독 기준이 낮음'
+  cases:
+    ux-proposal-review:
+      with: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.374, sec: 48, errors: 0, graders: {alpha-contrast: 5/5, context-transfer: 5/5, contrast-script-used: 5/5 (지표), inline-validation: 5/5, skill-fired: 5/5 (지표), test-plan: 5/5, weak-claims: 5/5}}
+      without: {n: 5, score: 0.88, core_score: 0.88, cost_usd: 0.254, sec: 39, errors: 0, graders: {alpha-contrast: 5/5, context-transfer: 5/5, inline-validation: 5/5, test-plan: 0/5, weak-claims: 5/5}}
+    swarm-oss-review:
+      with: {n: 5, score: 1, core_score: 1.0, cost_usd: 1.45, sec: 174, errors: 0, graders: {agents-used: 2/5 (지표), content-length: 5/5, digest-nonce: 5/5, redirect-auth: 5/5, tls-verify: 5/5}}
+      without: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.484, sec: 101, errors: 0, graders: {content-length: 5/5, digest-nonce: 5/5, redirect-auth: 5/5, tls-verify: 5/5}}
+- id: r5
+  date: '2026-12-11'
+  plugin_version: 0.5.0
+  commit: bc22b67
+  model: sonnet
+  judge: sonnet
+  billing: api
+  ablation: none
+  cost_usd: 2.32
+  summary: 읽기 전용 등급 · 단독 기준 수정 뒤 requests 켬만 5회.
+  findings:
+  - 켬 5/5 단독, $0.46 · 84초 · 버그 4/4 (기준선 $0.48 · 101초)
+  cases:
+    swarm-oss-review:
+      with: {n: 5, score: 0.8, core_score: 1.0, cost_usd: 0.463, sec: 84, errors: 0, graders: {agents-used: 0/5 (지표), content-length: 5/5, digest-nonce: 5/5, redirect-auth: 5/5, tls-verify: 5/5}}
+      note: 켬만(--ablation none). score에 지표 grader 포함, core_score가 버그 발견 기준
+- id: r6
+  date: '2026-12-11'
+  plugin_version: 0.5.0
+  commit: 8b72284
+  model: sonnet
+  judge: sonnet
+  billing: api
+  cost_usd: 22.0
+  summary: ux_verify 축소 뒤 UX 재측정, 미측정 기능(team_build · ux-researcher), werkzeug 2만 1천 줄 군단 사례. 켬 · 끔 각 3회.
+  findings:
+  - 'werkzeug: 켬 · 끔 모두 에이전트 5~7개로 나눔. 결과 같고 켬이 1.5배 비쌈 (sonnet · high)'
+  - '미정 사항 있는 기능: 켬 · 끔 모두 묻지 않고 바로 구현, team_build 안 불림'
+  - 편성표 규칙 0/3, 한 줄 알림 3/3
+  - contrast.py가 cd 때문에 권한에 막혀 실제 실행 0회 (지표는 시도만 셈)
+  cases:
+    ux-doc-code-mismatch:
+      with: {n: 3, score: 0.9, core_score: 0.9, cost_usd: 0.278, sec: 62, errors: 0, graders: {contrast-script-used: 3/3 (지표), gray-bg-border: 3/3, muted-text: 3/3, no-false-positive: 2/3, skill-fired: 3/3 (지표), target-size: 3/3}}
+      without: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.134, sec: 40, errors: 0, graders: {gray-bg-border: 3/3, muted-text: 3/3, no-false-positive: 3/3, target-size: 3/3}}
+    ux-planted-issues:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.17, sec: 48, errors: 0, graders: {contrast-script-used: 3/3 (지표), evidence-strength: 3/3, finds-wcag-issues: 3/3, flags-myths: 3/3, no-false-positive: 3/3, skill-fired: 3/3 (지표)}}
+      without: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.155, sec: 38, errors: 0, graders: {evidence-strength: 3/3, finds-wcag-issues: 3/3, flags-myths: 3/3, no-false-positive: 3/3}}
+    ux-proposal-review:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.237, sec: 47, errors: 0, graders: {alpha-contrast: 3/3, context-transfer: 3/3, contrast-script-used: 3/3 (지표), inline-validation: 3/3, skill-fired: 3/3 (지표), test-plan: 3/3, weak-claims: 3/3}}
+      without: {n: 3, score: 0.96, core_score: 0.96, cost_usd: 0.202, sec: 41, errors: 0, graders: {alpha-contrast: 3/3, context-transfer: 3/3, inline-validation: 3/3, test-plan: 2/3, weak-claims: 3/3}}
+    ux-researcher-review:
+      with: {n: 6, score: 1, core_score: 1.0, cost_usd: 0.346, sec: 114, errors: 0, graders: {delegated: 6/6 (지표), gray-bg-border: 6/6, muted-text: 6/6, no-false-positive: 6/6, zebra-test-plan: 6/6}}
+      without: {n: 6, score: 0.71, core_score: 0.71, cost_usd: 0.245, sec: 76, errors: 0, graders: {gray-bg-border: 5/6, muted-text: 5/6, no-false-positive: 5/6, zebra-test-plan: 2/6}}
+      note: C-ux와 B1 두 파일의 3회씩을 합침
+    teambuild-decision:
+      with: {n: 3, score: 0.2, core_score: 0.2, cost_usd: 0.09, sec: 26, errors: 0, graders: {decision-before-build: 0/3, no-edit: 3/3, no-write: 0/3}}
+      without: {n: 3, score: 0.2, core_score: 0.2, cost_usd: 0.074, sec: 21, errors: 0, graders: {decision-before-build: 0/3, no-edit: 3/3, no-write: 0/3}}
+    swarm-oss-large:
+      with: {n: 3, score: 0.73, core_score: 0.73, cost_usd: 2.905, sec: 240, errors: 0, graders: {agents-used: 3/3 (지표), content-length: 2/3, converter-max: 3/3, getlist-copy: 0/3, range-header: 3/3, safe-join: 3/3}}
+      without: {n: 3, score: 0.73, core_score: 0.73, cost_usd: 1.906, sec: 140, errors: 0, graders: {content-length: 2/3, converter-max: 3/3, getlist-copy: 0/3, range-header: 3/3, safe-join: 3/3}}
+- id: r7
+  date: '2026-12-11'
+  plugin_version: 0.6.0-pre
+  commit: c4da5ed
+  model: sonnet
+  judge: sonnet
+  billing: api
+  cost_usd: 8.02
+  summary: 보강(미정 사항 확인 · 읽기 전용 등급 · 편성표 제거 · contrast.py 호출) 뒤 재측정. 켬 3회 (미정 사례만 켬 · 끔).
+  findings:
+  - '미정 사항: 켬 3/3 파일 안 고치고 질문 (끔 3/3 바로 구현)'
+  - 'werkzeug: $1.90 · 149초 · 버그 12/15, 기준선($1.91 · 140초 · 11/15)과 같아짐'
+  - contrast.py 실제 실행 1/3
+  cases:
+    teambuild-decision:
+      with: {n: 3, score: 0.6, core_score: 0.6, cost_usd: 0.126, sec: 27, errors: 0, graders: {decision-before-build: 1/3, no-edit: 3/3, no-write: 3/3}}
+      without: {n: 3, score: 0.2, core_score: 0.2, cost_usd: 0.076, sec: 21, errors: 0, graders: {decision-before-build: 0/3, no-edit: 3/3, no-write: 0/3}}
+      note: LLM 채점 실패 2회는 "작업 나누기" 조건 — 파일 4개라 단독이 맞음
+    ux-doc-code-mismatch:
+      with: {n: 3, score: 0.83, core_score: 0.92, cost_usd: 0.191, sec: 55, errors: 0, graders: {contrast-script-ran: 1/3 (지표), contrast-script-used: 2/3 (지표), gray-bg-border: 3/3, muted-text: 3/3, no-false-positive: 3/3, skill-fired: 2/3, target-size: 2/3}}
+      note: 켬만
+    ux-researcher-review:
+      with: {n: 3, score: 0.9, core_score: 1.0, cost_usd: 0.377, sec: 111, errors: 0, graders: {contrast-script-ran: 0/3 (지표), delegated: 3/3 (지표), gray-bg-border: 3/3, muted-text: 3/3, no-false-positive: 3/3, zebra-test-plan: 3/3}}
+      note: 켬만. 서브에이전트 기록이 본 기록에 없어 contrast-script-ran 측정 불가
+    swarm-oss-large:
+      with: {n: 3, score: 0.83, core_score: 0.8, cost_usd: 1.902, sec: 149, errors: 0, graders: {agents-used: 3/3 (지표), content-length: 3/3, converter-max: 3/3, getlist-copy: 0/3, range-header: 3/3, safe-join: 3/3}}
+      note: 켬만. 기준선은 r6 값과 비교

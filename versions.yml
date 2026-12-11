@@ -1,0 +1,120 @@
+# orchestra 버전 기록 원본 (사람이 고치는 원본은 이 파일)
+#
+# - scripts/render_docs.py 가 이 파일로 CHANGELOG.md 를 만든다. CHANGELOG.md 를 직접 고치지 않는다.
+# - 새 버전: versions: 맨 위에 한 항목을 붙인다. released 는 GitHub 릴리스를 만든 뒤 true 로 바꾼다.
+# - eval_runs 는 orchestra/evals/metrics.yml 의 runs[].id. metrics 줄은 그 측정에서 나온 숫자를 짧게.
+# - 분류: added(추가) · changed(변경) · removed(제거) · fixed(수정) · eval(측정 · 채점 변경)
+
+versions:
+  - version: 0.6.0
+    date: 2026-12-11
+    released: false
+    commits: [c4da5ed, 3be96fb, e7e32bd]
+    summary: >-
+      이름을 theSwarm → orchestra, /weAreTheSwarm → /conduct 로 바꿨다. eval 에서 에이전트 군단 자체는
+      단독 · 기본 편성보다 결과가 낫지 않았고, 효과는 지휘(의도 확인 · 등급 명시 · 맞춤 구성 · 불필요한 군단 막기)에서 나왔다.
+    breaking:
+      - 설치 이름이 orchestra@orchestra 로 바뀜. 기존 theSwarm 은 지우고 다시 설치
+      - "명령 /weAreTheSwarm → /conduct, 에이전트 · 스킬 접두어 theSwarm: → orchestra:"
+    added:
+      - "/conduct 0절: 요청 · 명세에 '미정' · 정할 것이 있으면 단독 일이어도 먼저 묻고, 확인 전에는 파일을 고치지 않음"
+      - 에이전트를 띄울 때 한 줄 알림 (에이전트 수 · 영역 · model · effort · 이유)
+      - "문서 체계: 원본 YAML(versions.yml, orchestra/evals/metrics.yml) → scripts/render_docs.py → CHANGELOG.md · BENCHMARKS.md"
+    changed:
+      - "/conduct: 읽기 · 검토 · 조사는 군단 절차를 쓰지 않음. 1만 줄 초과는 영역만 나누고 검토자 등급은 sonnet · medium"
+      - "pick_model: 읽기 전용 보안 · 금액 검토 sonnet · high → sonnet · medium"
+      - "ux_verify: contrast.py 를 스킬 Base directory 절대경로로, cd · 변수 · 반복문 없이 부르도록 명시"
+      - README · 설명을 '지휘' 중심으로
+    removed:
+      - 편성표 규칙("편성표 없이 Agent 호출 금지")과 편성표 형식 — 준수 0/3
+      - evals/RESULTS.md · REPORT.md — 내용은 metrics.yml 로 옮김 (원문은 git 기록 3be96fb 에 있음)
+    eval:
+      - "contrast-script-ran 지표: 대비 스크립트가 실제로 돌았는지"
+      - "inyourownword 채점 문구: 측정 가능한 성공 기준 · 추천안 표현 범위를 명확히 (재측정 안 함)"
+    eval_runs: [r7]
+    metrics:
+      - "미정 사항 사례: 켬 질문 3/3 · 파일 수정 0/3 (끔 바로 구현 3/3)"
+      - "werkzeug 21,000줄: 켬 $2.91 · 240초 → $1.90 · 149초 (끔 $1.91 · 140초), 버그 12/15 대 11/15"
+
+  - version: 0.5.0
+    date: 2026-12-11
+    released: false
+    note: 버전 번호만 올렸고 태그 · 릴리스는 하지 않았다. 0.6.0 릴리스에 포함된다.
+    commits: [6e544f1, c723ee9, f2d7686, bc22b67, bd1eeea, 8b72284, 2f8b17b, 3d6de40]
+    summary: eval 을 만들고 돌려서 나온 결과로 비용 관문 · 등급 규칙 · UX 스킬을 고쳤다.
+    added:
+      - "eval 사례 13개 (evals/), 실제 오픈소스 사례 2개 (requests 5,600줄, werkzeug 21,000줄)"
+      - "weAreTheSwarm 비용 관문: 작은 일은 /weAreTheSwarm 으로 불려도 단독, 이유를 한 줄로 알림"
+      - "ux_verify 빠른 경로와 '빠뜨리지 않는 세 가지' (직접 계산 · 출처 직접 열기 · 시험 계획)"
+    changed:
+      - "weAreTheSwarm 본문을 나눔 (7.8KB → 4.0KB, 군단 절차는 references/swarm.md)"
+      - "pick_model: effort 는 바꾸거나 실행하는 일이 되돌리기 어려울 때만 올림. 읽기 전용 검토는 기본값"
+      - "weAreTheSwarm: 읽기 · 검토만 하는 일이고 약 1만 줄 · 30파일 이하면 단독"
+      - "ux_verify 본문 축소 (6.6KB → 2.5KB), 전체 절차는 references/full-review.md"
+      - "ux-researcher 기본 effort high → medium"
+      - "inYourOwnWord 를 다른 스킬이 열 수 있게 disable-model-invocation 제거"
+    eval:
+      - 플러그인 고유 형식(출처 표시 · 편성 글자 · 에이전트 수) grader 를 점수에서 빼고 지표로
+      - "swarm-formation → swarm-tiny-review (단독이 정답)"
+    eval_runs: [r2, r3-smoke, r3, r4-opus, r4, r5, r6]
+    metrics:
+      - "짧은 검토: 군단 $0.77 → 단독 $0.07, 같은 결과"
+      - "3,300줄 검토: 켬 $0.12 / 끔 $0.24 (sonnet), $0.26 / $0.61 (opus), 같은 결과"
+      - "requests 5,600줄: 켬 평균 $1.45 · 174초 → $0.46 · 84초 (끔 $0.48 · 101초), 버그 4/4"
+
+  - version: 0.4.0
+    date: 2026-12-11
+    released: true
+    tag: v0.4.0
+    commits: [ac511f8]
+    summary: UX 검증 스킬과 UX 전문 에이전트를 더했다.
+    added:
+      - "ux_verify 스킬: 근거 세기(규범 · 강함 · 보통 · 약함/통념 · 관행) · 맥락 옮김 · 판정 · 시험 계획, references/evidence.md, scripts/contrast.py (WCAG 대비)"
+      - "ux-researcher 에이전트 (sonnet · high)"
+    changed:
+      - "ui-reviewer 가 ux_verify 를 쓰도록"
+    eval_runs: [r1, r1-haiku]
+    metrics:
+      - "의도 확인 1.00 대 0.12, pick_model 1.00 대 0.25, toMeMyAgents 1.00 대 0.33 (sonnet, 2회)"
+      - "UX: 기준선 0.92~1.00, 비용 약 1.6배"
+
+  - version: 0.3.1
+    date: 2026-12-11
+    released: true
+    tag: v0.3.1
+    commits: [7728ab9]
+    summary: "이름 규칙: 사용자가 부르는 명령은 camelCase, 숨긴 스킬은 snake_case."
+    changed:
+      - "pick-model → pick_model, team-build → team_build"
+
+  - version: 0.3.0
+    date: 2026-12-11
+    released: true
+    tag: v0.3.0
+    commits: [062e97a]
+    summary: 모델 선택 · 팀 구성 스킬을 고치고 슬래시 메뉴에서 숨겼다.
+    changed:
+      - "pick-model: 띄울지 판단 · 세 축 · 표 · 애매한 경우 · 실패 원인별 조치"
+      - "team-build: 의도 카드 · 검토 팀 · 결정 문서 · 물결별 worktree · 재검수 · 눈으로 확인 관문"
+      - "두 스킬 user-invocable: false"
+
+  - version: 0.2.0
+    date: 2026-12-11
+    released: true
+    tag: v0.2.0
+    commits: [bd50b9c, 1ace7fc]
+    summary: orchestra 를 theSwarm 으로 바꾸고 명령어 3종을 더했다.
+    added:
+      - "/weAreTheSwarm (편성 · 실행), /toMeMyAgents (프로젝트 맞춤 에이전트 구성), /inYourOwnWord (의도 확인, Lauren Tan pstack /in-your-own-words 바탕, MIT)"
+      - MIT 라이선스
+    changed:
+      - 플러그인 · 마켓플레이스 이름 theSwarm
+
+  - version: 0.1.0
+    date: 2026-12-10
+    released: false
+    commits: [3d42c39, 69049b3, 257cc29, 69dd94f]
+    summary: incarnation-plugins 마켓플레이스의 orchestra 플러그인으로 시작했다.
+    added:
+      - "에이전트 7종: Explore, mechanic, researcher, builder, builder-deep, logic-reviewer, ui-reviewer"
+      - "스킬 pick-model, team-build, SessionStart 훅 (model · effort 명시 규칙)"

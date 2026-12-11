@@ -1,0 +1,132 @@
+<!-- 생성 파일: 직접 고치지 마세요. 원본 versions.yml → python3 scripts/render_docs.py -->
+
+# 변경 기록
+
+버전마다 바꾼 것과, 그 버전에서 잰 성능을 함께 적는다. 성능 숫자의 자세한 표는 [`orchestra/evals/BENCHMARKS.md`](orchestra/evals/BENCHMARKS.md).
+
+## 0.6.0 — 2026-12-11 (릴리스 전)
+
+이름을 theSwarm → orchestra, /weAreTheSwarm → /conduct 로 바꿨다. eval 에서 에이전트 군단 자체는 단독 · 기본 편성보다 결과가 낫지 않았고, 효과는 지휘(의도 확인 · 등급 명시 · 맞춤 구성 · 불필요한 군단 막기)에서 나왔다.
+
+### 호환성 깨짐
+- 설치 이름이 orchestra@orchestra 로 바뀜. 기존 theSwarm 은 지우고 다시 설치
+- 명령 /weAreTheSwarm → /conduct, 에이전트 · 스킬 접두어 theSwarm: → orchestra:
+
+### 추가
+- /conduct 0절: 요청 · 명세에 '미정' · 정할 것이 있으면 단독 일이어도 먼저 묻고, 확인 전에는 파일을 고치지 않음
+- 에이전트를 띄울 때 한 줄 알림 (에이전트 수 · 영역 · model · effort · 이유)
+- 문서 체계: 원본 YAML(versions.yml, orchestra/evals/metrics.yml) → scripts/render_docs.py → CHANGELOG.md · BENCHMARKS.md
+
+### 변경
+- /conduct: 읽기 · 검토 · 조사는 군단 절차를 쓰지 않음. 1만 줄 초과는 영역만 나누고 검토자 등급은 sonnet · medium
+- pick_model: 읽기 전용 보안 · 금액 검토 sonnet · high → sonnet · medium
+- ux_verify: contrast.py 를 스킬 Base directory 절대경로로, cd · 변수 · 반복문 없이 부르도록 명시
+- README · 설명을 '지휘' 중심으로
+
+### 제거
+- 편성표 규칙("편성표 없이 Agent 호출 금지")과 편성표 형식 — 준수 0/3
+- evals/RESULTS.md · REPORT.md — 내용은 metrics.yml 로 옮김 (원문은 git 기록 3be96fb 에 있음)
+
+### 측정 · 채점
+- contrast-script-ran 지표: 대비 스크립트가 실제로 돌았는지
+- inyourownword 채점 문구: 측정 가능한 성공 기준 · 추천안 표현 범위를 명확히 (재측정 안 함)
+
+### 성능
+- 미정 사항 사례: 켬 질문 3/3 · 파일 수정 0/3 (끔 바로 구현 3/3)
+- werkzeug 21,000줄: 켬 $2.91 · 240초 → $1.90 · 149초 (끔 $1.91 · 140초), 버그 12/15 대 11/15
+- 측정 기록: `r7` (BENCHMARKS.md 측정 기록 절)
+
+<sub>커밋: c4da5ed · 3be96fb · e7e32bd</sub>
+
+## 0.5.0 — 2026-12-11 (릴리스 전)
+
+> 버전 번호만 올렸고 태그 · 릴리스는 하지 않았다. 0.6.0 릴리스에 포함된다.
+
+eval 을 만들고 돌려서 나온 결과로 비용 관문 · 등급 규칙 · UX 스킬을 고쳤다.
+
+### 추가
+- eval 사례 13개 (evals/), 실제 오픈소스 사례 2개 (requests 5,600줄, werkzeug 21,000줄)
+- weAreTheSwarm 비용 관문: 작은 일은 /weAreTheSwarm 으로 불려도 단독, 이유를 한 줄로 알림
+- ux_verify 빠른 경로와 '빠뜨리지 않는 세 가지' (직접 계산 · 출처 직접 열기 · 시험 계획)
+
+### 변경
+- weAreTheSwarm 본문을 나눔 (7.8KB → 4.0KB, 군단 절차는 references/swarm.md)
+- pick_model: effort 는 바꾸거나 실행하는 일이 되돌리기 어려울 때만 올림. 읽기 전용 검토는 기본값
+- weAreTheSwarm: 읽기 · 검토만 하는 일이고 약 1만 줄 · 30파일 이하면 단독
+- ux_verify 본문 축소 (6.6KB → 2.5KB), 전체 절차는 references/full-review.md
+- ux-researcher 기본 effort high → medium
+- inYourOwnWord 를 다른 스킬이 열 수 있게 disable-model-invocation 제거
+
+### 측정 · 채점
+- 플러그인 고유 형식(출처 표시 · 편성 글자 · 에이전트 수) grader 를 점수에서 빼고 지표로
+- swarm-formation → swarm-tiny-review (단독이 정답)
+
+### 성능
+- 짧은 검토: 군단 $0.77 → 단독 $0.07, 같은 결과
+- 3,300줄 검토: 켬 $0.12 / 끔 $0.24 (sonnet), $0.26 / $0.61 (opus), 같은 결과
+- requests 5,600줄: 켬 평균 $1.45 · 174초 → $0.46 · 84초 (끔 $0.48 · 101초), 버그 4/4
+- 측정 기록: `r2`, `r3-smoke`, `r3`, `r4-opus`, `r4`, `r5`, `r6` (BENCHMARKS.md 측정 기록 절)
+
+<sub>커밋: 6e544f1 · c723ee9 · f2d7686 · bc22b67 · bd1eeea · 8b72284 · 2f8b17b · 3d6de40</sub>
+
+## 0.4.0 — 2026-12-11 (릴리스됨)
+
+UX 검증 스킬과 UX 전문 에이전트를 더했다.
+
+### 추가
+- ux_verify 스킬: 근거 세기(규범 · 강함 · 보통 · 약함/통념 · 관행) · 맥락 옮김 · 판정 · 시험 계획, references/evidence.md, scripts/contrast.py (WCAG 대비)
+- ux-researcher 에이전트 (sonnet · high)
+
+### 변경
+- ui-reviewer 가 ux_verify 를 쓰도록
+
+### 성능
+- 의도 확인 1.00 대 0.12, pick_model 1.00 대 0.25, toMeMyAgents 1.00 대 0.33 (sonnet, 2회)
+- UX: 기준선 0.92~1.00, 비용 약 1.6배
+- 측정 기록: `r1`, `r1-haiku` (BENCHMARKS.md 측정 기록 절)
+
+<sub>커밋: ac511f8</sub>
+
+## 0.3.1 — 2026-12-11 (릴리스됨)
+
+이름 규칙: 사용자가 부르는 명령은 camelCase, 숨긴 스킬은 snake_case.
+
+### 변경
+- pick-model → pick_model, team-build → team_build
+
+<sub>커밋: 7728ab9</sub>
+
+## 0.3.0 — 2026-12-11 (릴리스됨)
+
+모델 선택 · 팀 구성 스킬을 고치고 슬래시 메뉴에서 숨겼다.
+
+### 변경
+- pick-model: 띄울지 판단 · 세 축 · 표 · 애매한 경우 · 실패 원인별 조치
+- team-build: 의도 카드 · 검토 팀 · 결정 문서 · 물결별 worktree · 재검수 · 눈으로 확인 관문
+- 두 스킬 user-invocable: false
+
+<sub>커밋: 062e97a</sub>
+
+## 0.2.0 — 2026-12-11 (릴리스됨)
+
+orchestra 를 theSwarm 으로 바꾸고 명령어 3종을 더했다.
+
+### 추가
+- /weAreTheSwarm (편성 · 실행), /toMeMyAgents (프로젝트 맞춤 에이전트 구성), /inYourOwnWord (의도 확인, Lauren Tan pstack /in-your-own-words 바탕, MIT)
+- MIT 라이선스
+
+### 변경
+- 플러그인 · 마켓플레이스 이름 theSwarm
+
+<sub>커밋: bd50b9c · 1ace7fc</sub>
+
+## 0.1.0 — 2026-12-10 (릴리스 전)
+
+incarnation-plugins 마켓플레이스의 orchestra 플러그인으로 시작했다.
+
+### 추가
+- 에이전트 7종: Explore, mechanic, researcher, builder, builder-deep, logic-reviewer, ui-reviewer
+- 스킬 pick-model, team-build, SessionStart 훅 (model · effort 명시 규칙)
+
+<sub>커밋: 3d42c39 · 69049b3 · 257cc29 · 69dd94f</sub>
+

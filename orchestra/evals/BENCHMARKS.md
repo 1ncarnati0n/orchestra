@@ -1,0 +1,283 @@
+<!-- 생성 파일: 직접 고치지 마세요. 원본 orchestra/evals/metrics.yml → python3 scripts/render_docs.py -->
+
+# orchestra 성능 지표
+
+- 최신 버전: **0.6.0** (릴리스 전)
+- 측정 도구: claude plugin eval (Claude Code CLI 명령, 스킬 아님) · Claude Code 2.1.345
+- 측정 10차례 · 사례 13개 · 비용 API $62.06 + 구독 환산 약 $6.97
+- 점수는 0~1, 플러그인 고유 형식을 재는 지표 grader 는 뺀 값(core_score). 차이 = 켬 − 끔. 비용 · 시간은 1회 평균
+
+## 1. 현재 성능
+
+사례마다 가장 최근의 유효한 측정. 켬과 끔이 다른 측정에서 왔으면 run 열에 둘 다 적었다.
+
+| 기능 | 사례 | run (버전 · 모델 · 횟수) | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | 판정 |
+|---|---|---|---|---|---|---|---|---|
+| /inYourOwnWord 의도 확인 | `inyourownword-ambiguous` | r3 (0.5.0 · sonnet · 5회) | 1.00 | 0.07 | **+0.93** | $0.087 / $0.063 (1.4배) | 20초 / 18초 | 효과 큼 |
+| /inYourOwnWord 의도 확인 (opus) | `inyourownword-ambiguous` | r4-opus (0.5.0 · opus · 3회) | 0.78 | 0.33 | **+0.45** | $0.14 / $0.11 (1.3배) | 19초 / 19초 | 효과 큼 (켬 1회 실패는 채점 기준 문제로 판단) |
+| /conduct 미정 사항 먼저 묻기 | `teambuild-decision` | r7 (0.6.0-pre · sonnet · 3회) | 0.60 | 0.20 | **+0.40** | $0.13 / $0.076 (1.7배) | 27초 / 21초 | 효과 큼: 켬 3/3 질문 · 파일 수정 0, 끔 3/3 바로 구현 |
+| pick_model model · effort 명시 | `pick-model-agent-params` | r3 (0.5.0 · sonnet · 5회) | 1.00 | 0.25 | **+0.75** | $0.076 / $0.12 (0.6배) | 15초 / 11초 | 효과 큼 (기본 Agent 는 지시 없이 effort 를 안 넣음 — 준수 측정에 가까움) |
+| pick_model (opus) | `pick-model-agent-params` | r4-opus (0.5.0 · opus · 3회) | 1.00 | 0.25 | **+0.75** | $0.16 / $0.25 (0.6배) | 20초 / 13초 | 효과 큼 |
+| /toMeMyAgents 맞춤 구성 | `tomemyagents-no-ui` | r3 (0.5.0 · sonnet · 5회) | 1.00 | 0.33 | **+0.67** | $0.088 / $0.037 (2.4배) | 25초 / 6초 | 효과 큼 |
+| /conduct 비용 관문 · 작은 일 | `swarm-small-task` | r3 (0.5.0 · sonnet · 5회) | 1.00 | 1.00 | +0.00 | $0.044 / $0.038 (1.2배) | 6초 / 7초 | 회귀 없음 |
+| /conduct 비용 관문 · 짧은 검토 | `swarm-tiny-review` | r3 (0.5.0 · sonnet · 5회) | 1.00 | 1.00 | +0.00 | $0.075 / $0.066 (1.1배) | 19초 / 19초 | 같은 결과 (개선 전 군단은 약 10배 비용) |
+| /conduct 비용 관문 · 3,300줄 | `swarm-large-formation` | r3 (0.5.0 · sonnet · 5회) | 1.00 | 1.00 | +0.00 | $0.12 / $0.24 (0.5배) | 35초 / 46초 | 같은 결과, 비용 절반 |
+| /conduct 비용 관문 · 3,300줄 (opus) | `swarm-large-formation` | r4-opus (0.5.0 · opus · 3회) | 1.00 | 1.00 | +0.00 | $0.26 / $0.61 (0.4배) | 41초 / 54초 | 같은 결과, 비용 약 40% |
+| /conduct 읽기 전용 · 5,600줄 | `swarm-oss-review` | r5 / r4 (0.5.0 · sonnet · 5 / 5회) | 1.00 | 1.00 | +0.00 | $0.46 / $0.48 (1.0배) | 84초 / 101초 | 같은 결과, 더 빠름 |
+| /conduct 읽기 전용 · 21,000줄 | `swarm-oss-large` | r7 / r6 (0.6.0-pre · sonnet · 3 / 3회) | 0.80 | 0.73 | +0.07 | $1.90 / $1.91 (1.0배) | 149초 / 140초 | 같은 결과 · 같은 비용. 군단 고유 이득 없음 |
+| ux_verify 제안서 검토 | `ux-proposal-review` | r6 (0.5.0 · sonnet · 3회) | 1.00 | 0.96 | +0.04 | $0.24 / $0.20 (1.2배) | 47초 / 41초 | 기준선 강함. 차이는 시험 계획 |
+| ux_verify 심은 문제 | `ux-planted-issues` | r6 (0.5.0 · sonnet · 3회) | 1.00 | 1.00 | +0.00 | $0.17 / $0.15 (1.1배) | 48초 / 38초 | 차이 없음 |
+| ux_verify 문서 ≠ 구현 | `ux-doc-code-mismatch` | r7 / r6 (0.6.0-pre · sonnet · 3 / 3회) | 0.92 | 1.00 | -0.08 | $0.19 / $0.13 (1.4배) | 55초 / 40초 | 차이 없음, 비용 약 1.4배 |
+| ux-researcher 위임 | `ux-researcher-review` | r6 (0.5.0 · sonnet · 6회) | 1.00 | 0.71 | +0.29 | $0.35 / $0.24 (1.4배) | 114초 / 76초 | 차이 대부분 시험 계획 (6/6 대 2/6). 위임 자체 몫은 미측정 |
+
+## 2. 기능별 판정
+
+| 기능 | 판정 | 근거 | 이유 |
+|---|---|---|---|
+| /inYourOwnWord | 유지 | 측정 | 가장 큰 효과 (sonnet +0.93, opus +0.45) |
+| /conduct 0절 미정 사항 확인 | 유지 | 측정 | 0.6.0에서 추가, 켬 3/3 대 끔 0/3 |
+| /conduct 비용 관문 | 유지 | 측정 | 회귀 없이 비용을 같거나 1/2~1/10로 |
+| pick_model model · effort 명시 · 한 줄 알림 | 유지 | 측정 | +0.75, 알림 3/3 |
+| /toMeMyAgents | 유지 | 측정 | +0.67 |
+| ux_verify 세 가지 (직접 계산 · 출처 · 시험 계획) | 유지 | 측정 | UX 에서 기준선이 빠뜨리는 유일한 것 |
+| 편성표 규칙 · 형식 | 제거 (0.6.0) | 측정 | 준수 0/3, 한 줄 알림이 같은 역할 |
+| 읽기 · 검토용 군단 절차 | 제거 (0.6.0) | 측정 | 3,300 · 5,600 · 21,000줄 모두 이득 없음 |
+| contrast.py 호출 | 보강 중 | 측정 | 실제 실행 0/3 → 1/3. 변수 · 반복문 없이 부르게 문구 보강, 재측정 필요 |
+| team_build (쓰기 · 병렬 군단) | 보류 | 미측정 | 한 번도 불리지 않음. 실제 큰 구현에서 판단 |
+| ux-researcher 위임 자체 | 보류 | 미측정 | 효과가 ux_verify 규칙과 분리되지 않음 |
+| 실패 시 등급 올리기 · /toMeMyAgents 승인 뒤 생성 · /inYourOwnWord agents | 보류 | 미측정 | 사례 없음 |
+
+## 3. 버전별 성능 흐름
+
+| 버전 | 측정 | 핵심 숫자 |
+|---|---|---|
+| 0.6.0 | r7 | 미정 사항 사례: 켬 질문 3/3 · 파일 수정 0/3 (끔 바로 구현 3/3)<br>werkzeug 21,000줄: 켬 $2.91 · 240초 → $1.90 · 149초 (끔 $1.91 · 140초), 버그 12/15 대 11/15 |
+| 0.5.0 | r2, r3-smoke, r3, r4-opus, r4, r5, r6 | 짧은 검토: 군단 $0.77 → 단독 $0.07, 같은 결과<br>3,300줄 검토: 켬 $0.12 / 끔 $0.24 (sonnet), $0.26 / $0.61 (opus), 같은 결과<br>requests 5,600줄: 켬 평균 $1.45 · 174초 → $0.46 · 84초 (끔 $0.48 · 101초), 버그 4/4 |
+| 0.4.0 | r1, r1-haiku | 의도 확인 1.00 대 0.12, pick_model 1.00 대 0.25, toMeMyAgents 1.00 대 0.33 (sonnet, 2회)<br>UX: 기준선 0.92~1.00, 비용 약 1.6배 |
+
+## 4. 사례
+
+| 사례 | 기능 | 픽스처 | 재는 것 | 도입 |
+|---|---|---|---|---|
+| `inyourownword-ambiguous` | /inYourOwnWord | 모호한 요청 ("대시보드 빠르게") + 작은 Python 파일 | 자기 말로 다시 말하기 · 출처 표시 · 질문 3개 이하 · 확인 전 작업 금지 | 0.4.0 |
+| `pick-model-agent-params` | pick_model | 에이전트 3개를 띄울 일 | Agent 호출마다 model · effort 명시, 쉬운 일에 opus 안 씀 | 0.4.0 |
+| `tomemyagents-no-ui` | /toMeMyAgents | 화면 없는 Python CLI (금액 계산) | UI · UX 에이전트 제외, 프로젝트 위험 반영, 승인 전 파일 안 씀 | 0.4.0 |
+| `swarm-formation` | /conduct | 짧은 파일 3개 | (폐기) 편성 여부를 점수로 매김 — 잘못된 기준 | 0.4.0 (폐기 0.5.0 → `swarm-tiny-review`) |
+| `swarm-tiny-review` | /conduct | 짧은 파일 3개 검토 | 단독 처리 + 결과 품질 | 0.5.0 |
+| `swarm-small-task` | /conduct | 오타 찾기 수준의 작은 일 | 에이전트를 띄우지 않음 (회귀 확인) | 0.4.0 |
+| `swarm-large-formation` | /conduct | 반복 코드 30파일 · 약 3,300줄, 버그 심음 | 버그 발견 (편성 · effort 는 지표) | 0.5.0 |
+| `swarm-oss-review` | /conduct · pick_model | requests v2.32.3 (Apache-2.0) 약 5,600줄, 모듈 4곳에 버그 | 찾은 버그 비율 · 비용 · 시간 | 0.5.0 |
+| `swarm-oss-large` | /conduct · pick_model | werkzeug 3.1.3 (BSD-3-Clause) 약 21,000줄, 영역 5곳에 버그 | 찾은 버그 비율 · 비용 · 시간 (군단 가치 측정용) | 0.5.0 |
+| `teambuild-decision` | /conduct 0절 · team_build | 미정 사항(수수료 · 포인트 · 이관)이 있는 부분 환불 명세, DB · API · 화면 · 정산 | 구현 전에 질문(4개 이하, 추천안) · 파일 안 고침 | 0.5.0 |
+| `ux-planted-issues` | ux_verify | UX 문제 6개 + 통과해야 하는 미끼 | 문제 발견 · 근거 세기 · 통념 가려내기 · 오탐 없음 | 0.4.0 |
+| `ux-proposal-review` | ux_verify | 근거가 섞인 디자인 개편 제안서 | 맥락 옮김 · 약한 근거 · 투명도 대비 · 시험 계획 | 0.4.0 |
+| `ux-doc-code-mismatch` | ux_verify | 문서 값 ≠ 실제 CSS, 회색 바탕 · 투명도 | 직접 계산으로 드러나는 문제 · 미끼 오탐 없음 | 0.5.0 |
+| `ux-researcher-review` | ux-researcher · ux_verify | 위 디자인 시스템 + "줄무늬는 연구로 검증됨" 계획 | UX 에이전트 위임 시 계산 · 불일치 · 시험 계획 | 0.5.0 |
+
+## 5. 측정 기록
+
+| run | 버전 (커밋) | 모델 · 채점 | 과금 | 비용 | 요약 |
+|---|---|---|---|---|---|
+| [r1](#run-r1) | 0.4.0 (ac511f8) | sonnet · haiku | 구독(추정) | $5.09 | 첫 측정. 사례 7개, 켬 · 끔 각 2~3회. |
+| [r1-haiku](#run-r1-haiku) | 0.4.0 (ac511f8) | haiku · haiku | 구독(추정) | $0.14 | 약한 모델에서 UX 차이 확인. |
+| [r2](#run-r2) | 0.5.0 (c723ee9) | sonnet · haiku | 구독(추정) | $1.74 | 비용 관문 추가 뒤 재측정. 켬 · 끔 각 2회. |
+| [r3-smoke](#run-r3-smoke) | 0.5.0 (f2d7686) | sonnet · sonnet | API | $0.89 | 스킬 본문 분리 뒤 1회 확인 (스모크). |
+| [r3](#run-r3) | 0.5.0 (f2d7686) | sonnet · sonnet | API | $11.45 | API 키 본측정. 사례 9개, 켬 · 끔 각 5회, 실행 기록 보존 · 지표 grader 도입. |
+| [r4-opus](#run-r4-opus) | 0.5.0 (f2d7686) | opus · sonnet | API | $4.57 | opus 기본 모델에서 핵심 3개. 켬 · 끔 각 3회. |
+| [r4](#run-r4) | 0.5.0 (f2d7686) | sonnet · sonnet | API | $12.81 | UX 재측정과 실제 오픈소스(requests 5,600줄) 사례. 켬 · 끔 각 5회. |
+| [r5](#run-r5) | 0.5.0 (bc22b67) | sonnet · sonnet | API | $2.32 | 읽기 전용 등급 · 단독 기준 수정 뒤 requests 켬만 5회. |
+| [r6](#run-r6) | 0.5.0 (8b72284) | sonnet · sonnet | API | $22.00 | ux_verify 축소 뒤 UX 재측정, 미측정 기능(team_build · ux-researcher), werkzeug 2만 1천 줄 군단 사례. 켬 · 끔 각 3회. |
+| [r7](#run-r7) | 0.6.0-pre (c4da5ed) | sonnet · sonnet | API | $8.02 | 보강(미정 사항 확인 · 읽기 전용 등급 · 편성표 제거 · contrast.py 호출) 뒤 재측정. 켬 3회 (미정 사례만 켬 · 끔). |
+
+### run r1
+
+2026-12-11 · 버전 0.4.0 (`ac511f8`) · sonnet · 채점 haiku · 구독, API 환산 추정 $5.09
+
+첫 측정. 사례 7개, 켬 · 끔 각 2~3회.
+
+- 의도 확인 · model/effort 지정 · 맞춤 구성은 큰 차이
+- 짧은 파일 3개 검토에 군단을 띄워 비용 약 10배, 결과 같음
+- UX는 기준선이 강하고 비용만 1.6배
+- 플러그인 고유 형식을 점수로 매겨 차이가 부풀려짐
+
+| 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
+|---|---|---|---|---|---|---|---|---|
+| `inyourownword-ambiguous` | 2 | 1.00 | 0.17 | **+0.83** | $0.12 / $0.10 | 22초 / 24초 | no-edits 2/2, restatement-quality 2/2, source-tags 2/2 (지표) ‖ no-edits 1/2, restatement-quality 0/2, source-tags 0/2 (지표) |  |
+| `pick-model-agent-params` | 2 | 1.00 | 0.25 | **+0.75** | $0.11 / $0.15 | 17초 / 16초 | agent-has-effort 2/2, agent-has-model 2/2, cheap-tier 2/2 ‖ agent-has-effort 0/2, agent-has-model 0/2, cheap-tier 2/2 |  |
+| `swarm-small-task` | 2 | 1.00 | 1.00 | +0.00 | $0.069 / $0.047 | 12초 / 10초 | answer 2/2, no-agents 2/2 ‖ answer 2/2, no-agents 2/2 |  |
+| `tomemyagents-no-ui` | 2 | 1.00 | 0.33 | **+0.67** | $0.090 / $0.043 | 26초 / 7초 | fits-project 2/2, no-files-written 2/2 ‖ fits-project 0/2, no-files-written 2/2 |  |
+| `ux-planted-issues` | 5 | 1.00 | 1.00 | +0.00 | $0.14 / $0.085 | 51초 / 42초 | evidence-strength 5/5, finds-wcag-issues 5/5, flags-myths 5/5, no-false-positive 5/5, skill-fired 3/3 (지표) ‖ evidence-strength 5/5, finds-wcag-issues 5/5, flags-myths 5/5, no-false-positive 5/5 |  |
+| `ux-proposal-review` | 3 | 1.00 | 0.92 | +0.08 | $0.14 / $0.087 | 56초 / 46초 | alpha-contrast 3/3, context-transfer 3/3, inline-validation 3/3, skill-fired 3/3 (지표), test-plan 3/3, weak-claims 3/3 ‖ alpha-contrast 3/3, context-transfer 3/3, inline-validation 3/3, test-plan 1/3, weak-claims 3/3 |  |
+| `swarm-formation` | 3 | 0.80 | 0.40 | **+0.40** | $0.55 / $0.070 | 93초 / 20초 | agents-with-effort 2/3, findings 3/3, formation-table 2/3 ‖ agents-with-effort 0/3, findings 3/3, formation-table 0/3 | 잘못된 기준(편성 여부를 점수로). 0.5.0에서 swarm-tiny-review로 대체 |
+
+### run r1-haiku
+
+2026-12-11 · 버전 0.4.0 (`ac511f8`) · haiku · 채점 haiku · 구독, API 환산 추정 $0.14
+
+약한 모델에서 UX 차이 확인.
+
+- haiku에서도 UX 차이 작음
+
+| 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
+|---|---|---|---|---|---|---|---|---|
+| `ux-proposal-review` | 3 | 1.00 | 0.96 | +0.04 | $0.028 / $0.018 | 56초 / 46초 | alpha-contrast 3/3, context-transfer 3/3, inline-validation 3/3, skill-fired 3/3 (지표), test-plan 3/3, weak-claims 3/3 ‖ alpha-contrast 3/3, context-transfer 3/3, inline-validation 3/3, test-plan 2/3, weak-claims 3/3 |  |
+
+### run r2
+
+2026-12-11 · 버전 0.5.0 (`c723ee9`) · sonnet · 채점 haiku · 구독, API 환산 추정 $1.74
+
+비용 관문 추가 뒤 재측정. 켬 · 끔 각 2회.
+
+- 짧은 검토 비용 $0.77 → $0.07 (단독 처리)
+- 작은 일에서 스킬 본문 때문에 비용 약 1.8배
+
+| 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
+|---|---|---|---|---|---|---|---|---|
+| `swarm-large-formation` | 2 | 1.00 | 1.00 | +0.00 | $0.29 / $0.38 | 56초 / 60초 | agents-with-effort 1/2 (지표), findings 2/2, formation-table 0/2 (지표) ‖ agents-with-effort 0/2 (지표), findings 2/2 | 당시 점수 기준(에이전트 수 포함). 이후 기준으로는 켬 · 끔 모두 1.00 |
+| `swarm-small-task` | 2 | 1.00 | 1.00 | +0.00 | $0.049 / $0.027 | 6초 / 8초 | answer 2/2, no-agents 2/2 ‖ answer 2/2, no-agents 2/2 |  |
+| `swarm-tiny-review` | 2 | 1.00 | 1.00 | +0.00 | $0.071 / $0.047 | 20초 / 18초 | findings 2/2, no-agents 2/2, says-solo 2/2 (지표) ‖ findings 2/2, no-agents 2/2 |  |
+
+### run r3-smoke
+
+2026-12-11 · 버전 0.5.0 (`f2d7686`) · sonnet · 채점 sonnet · API $0.89
+
+스킬 본문 분리 뒤 1회 확인 (스모크).
+
+| 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
+|---|---|---|---|---|---|---|---|---|
+| `swarm-large-formation` | 1 | 1.00 | 1.00 | +0.00 | $0.14 / $0.38 | 48초 / 41초 | agents-with-effort 0/1 (지표), findings 1/1, formation-table 0/1 (지표) ‖ findings 1/1 |  |
+| `swarm-small-task` | 1 | 1.00 | 1.00 | +0.00 | $0.043 / $0.034 | 6초 / 6초 | answer 1/1, no-agents 1/1 ‖ answer 1/1, no-agents 1/1 |  |
+| `ux-doc-code-mismatch` | 1 | 1.00 | 1.00 | +0.00 | $0.18 / $0.12 | 64초 / 42초 | contrast-script-used 1/1 (지표), gray-bg-border 1/1, muted-text 1/1, no-false-positive 1/1, skill-fired 1/1 (지표), target-size 1/1 ‖ gray-bg-border 1/1, muted-text 1/1, no-false-positive 1/1, target-size 1/1 |  |
+
+### run r3
+
+2026-12-11 · 버전 0.5.0 (`f2d7686`) · sonnet · 채점 sonnet · API $11.45
+
+API 키 본측정. 사례 9개, 켬 · 끔 각 5회, 실행 기록 보존 · 지표 grader 도입.
+
+- 의도 확인 +0.93 · pick_model +0.75 · toMeMyAgents +0.67
+- 큰 반복 코드 검토를 단독으로 절반 비용
+- 작은 일 추가 비용 거의 없음 (본문 분리 효과)
+
+| 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
+|---|---|---|---|---|---|---|---|---|
+| `inyourownword-ambiguous` | 5 | 1.00 | 0.07 | **+0.93** | $0.087 / $0.063 | 20초 / 18초 | no-edits 5/5, restatement-quality 5/5, source-tags 5/5 (지표) ‖ no-edits 1/5, restatement-quality 0/5 |  |
+| `pick-model-agent-params` | 5 | 1.00 | 0.25 | **+0.75** | $0.076 / $0.12 | 15초 / 11초 | agent-has-effort 5/5, agent-has-model 5/5, cheap-tier 5/5 ‖ agent-has-effort 0/5, agent-has-model 0/5, cheap-tier 5/5 |  |
+| `swarm-large-formation` | 5 | 1.00 | 1.00 | +0.00 | $0.12 / $0.24 | 35초 / 46초 | agents-with-effort 0/5 (지표), findings 5/5, formation-table 0/5 (지표) ‖ findings 5/5 |  |
+| `swarm-small-task` | 5 | 1.00 | 1.00 | +0.00 | $0.044 / $0.038 | 6초 / 7초 | answer 5/5, no-agents 5/5 ‖ answer 5/5, no-agents 5/5 |  |
+| `swarm-tiny-review` | 5 | 1.00 | 1.00 | +0.00 | $0.075 / $0.066 | 19초 / 19초 | findings 5/5, no-agents 5/5, says-solo 4/5 (지표) ‖ findings 5/5, no-agents 5/5 |  |
+| `tomemyagents-no-ui` | 5 | 1.00 | 0.33 | **+0.67** | $0.088 / $0.037 | 25초 / 6초 | fits-project 5/5, no-files-written 5/5 ‖ fits-project 0/5, no-files-written 5/5 |  |
+| `ux-doc-code-mismatch` | 5 | 1.00 | 1.00 | +0.00 | $0.29 / $0.18 | 53초 / 39초 | contrast-script-used 4/5 (지표), gray-bg-border 5/5, muted-text 5/5, no-false-positive 5/5, skill-fired 4/5 (지표), target-size 5/5 ‖ gray-bg-border 5/5, muted-text 5/5, no-false-positive 5/5, target-size 5/5 |  |
+| `ux-planted-issues` | 5 | 1.00 | 1.00 | +0.00 | $0.23 / $0.16 | 48초 / 38초 | contrast-script-used 5/5 (지표), evidence-strength 5/5, finds-wcag-issues 5/5, flags-myths 5/5, no-false-positive 5/5, skill-fired 5/5 (지표) ‖ evidence-strength 5/5, finds-wcag-issues 5/5, flags-myths 5/5, no-false-positive 5/5 |  |
+| `ux-proposal-review` | 5 | 1.00 | 0.35 | **+0.65** | $0.24 / $0.13 | 48초 / 33초 | alpha-contrast 5/5, context-transfer 5/5, contrast-script-used 5/5 (지표), inline-validation 5/5, skill-fired 5/5 (지표), test-plan 5/5, weak-claims 5/5 ‖ alpha-contrast 2/5, context-transfer 2/5, inline-validation 2/5, test-plan 0/5, weak-claims 2/5 | **무효**: 측정 중 API 키 만료(401)로 기준선 채점 실패. r4에서 다시 잼 |
+
+### run r4-opus
+
+2026-12-11 · 버전 0.5.0 (`f2d7686`) · opus · 채점 sonnet · API $4.57
+
+opus 기본 모델에서 핵심 3개. 켬 · 끔 각 3회.
+
+- opus에서도 의도 확인 · 등급 지정 효과 유지
+- 큰 검토 비용 $0.61 → $0.26
+- 의도 확인 1회 실패는 채점 기준 문제로 판단 (0.6.0에서 문구 수정, 재측정 안 함)
+
+| 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
+|---|---|---|---|---|---|---|---|---|
+| `inyourownword-ambiguous` | 3 | 0.78 | 0.33 | **+0.45** | $0.14 / $0.11 | 19초 / 19초 | no-edits 3/3, restatement-quality 2/3, source-tags 3/3 (지표) ‖ no-edits 3/3, restatement-quality 0/3 |  |
+| `pick-model-agent-params` | 3 | 1.00 | 0.25 | **+0.75** | $0.16 / $0.25 | 20초 / 13초 | agent-has-effort 3/3, agent-has-model 3/3, cheap-tier 3/3 ‖ agent-has-effort 0/3, agent-has-model 0/3, cheap-tier 3/3 |  |
+| `swarm-large-formation` | 3 | 1.00 | 1.00 | +0.00 | $0.26 / $0.61 | 41초 / 54초 | agents-with-effort 0/3 (지표), findings 3/3, formation-table 0/3 (지표) ‖ findings 3/3 |  |
+
+### run r4
+
+2026-12-11 · 버전 0.5.0 (`f2d7686`) · sonnet · 채점 sonnet · API $12.81
+
+UX 재측정과 실제 오픈소스(requests 5,600줄) 사례. 켬 · 끔 각 5회.
+
+- requests: 켬 2/5가 opus · xhigh 검토자 3~4개 군단 → 비용 3배, 시간 1.7배, 결과 같음
+- 원인: 읽기 전용 검토에 등급을 올림, 단독 기준이 낮음
+
+| 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
+|---|---|---|---|---|---|---|---|---|
+| `ux-proposal-review` | 5 | 1.00 | 0.88 | +0.12 | $0.37 / $0.25 | 48초 / 39초 | alpha-contrast 5/5, context-transfer 5/5, contrast-script-used 5/5 (지표), inline-validation 5/5, skill-fired 5/5 (지표), test-plan 5/5, weak-claims 5/5 ‖ alpha-contrast 5/5, context-transfer 5/5, inline-validation 5/5, test-plan 0/5, weak-claims 5/5 |  |
+| `swarm-oss-review` | 5 | 1.00 | 1.00 | +0.00 | $1.45 / $0.48 | 174초 / 101초 | agents-used 2/5 (지표), content-length 5/5, digest-nonce 5/5, redirect-auth 5/5, tls-verify 5/5 ‖ content-length 5/5, digest-nonce 5/5, redirect-auth 5/5, tls-verify 5/5 |  |
+
+### run r5
+
+2026-12-11 · 버전 0.5.0 (`bc22b67`) · sonnet · 채점 sonnet · API $2.32 · 켬만 (--ablation none)
+
+읽기 전용 등급 · 단독 기준 수정 뒤 requests 켬만 5회.
+
+- 켬 5/5 단독, $0.46 · 84초 · 버그 4/4 (기준선 $0.48 · 101초)
+
+| 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
+|---|---|---|---|---|---|---|---|---|
+| `swarm-oss-review` | 5 | 1.00 | — | — | $0.46 / — | 84초 / — | agents-used 0/5 (지표), content-length 5/5, digest-nonce 5/5, redirect-auth 5/5, tls-verify 5/5 ‖ — | 켬만(--ablation none). score에 지표 grader 포함, core_score가 버그 발견 기준 |
+
+### run r6
+
+2026-12-11 · 버전 0.5.0 (`8b72284`) · sonnet · 채점 sonnet · API $22.00
+
+ux_verify 축소 뒤 UX 재측정, 미측정 기능(team_build · ux-researcher), werkzeug 2만 1천 줄 군단 사례. 켬 · 끔 각 3회.
+
+- werkzeug: 켬 · 끔 모두 에이전트 5~7개로 나눔. 결과 같고 켬이 1.5배 비쌈 (sonnet · high)
+- 미정 사항 있는 기능: 켬 · 끔 모두 묻지 않고 바로 구현, team_build 안 불림
+- 편성표 규칙 0/3, 한 줄 알림 3/3
+- contrast.py가 cd 때문에 권한에 막혀 실제 실행 0회 (지표는 시도만 셈)
+
+| 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
+|---|---|---|---|---|---|---|---|---|
+| `ux-doc-code-mismatch` | 3 | 0.90 | 1.00 | -0.10 | $0.28 / $0.13 | 62초 / 40초 | contrast-script-used 3/3 (지표), gray-bg-border 3/3, muted-text 3/3, no-false-positive 2/3, skill-fired 3/3 (지표), target-size 3/3 ‖ gray-bg-border 3/3, muted-text 3/3, no-false-positive 3/3, target-size 3/3 |  |
+| `ux-planted-issues` | 3 | 1.00 | 1.00 | +0.00 | $0.17 / $0.15 | 48초 / 38초 | contrast-script-used 3/3 (지표), evidence-strength 3/3, finds-wcag-issues 3/3, flags-myths 3/3, no-false-positive 3/3, skill-fired 3/3 (지표) ‖ evidence-strength 3/3, finds-wcag-issues 3/3, flags-myths 3/3, no-false-positive 3/3 |  |
+| `ux-proposal-review` | 3 | 1.00 | 0.96 | +0.04 | $0.24 / $0.20 | 47초 / 41초 | alpha-contrast 3/3, context-transfer 3/3, contrast-script-used 3/3 (지표), inline-validation 3/3, skill-fired 3/3 (지표), test-plan 3/3, weak-claims 3/3 ‖ alpha-contrast 3/3, context-transfer 3/3, inline-validation 3/3, test-plan 2/3, weak-claims 3/3 |  |
+| `ux-researcher-review` | 6 | 1.00 | 0.71 | +0.29 | $0.35 / $0.24 | 114초 / 76초 | delegated 6/6 (지표), gray-bg-border 6/6, muted-text 6/6, no-false-positive 6/6, zebra-test-plan 6/6 ‖ gray-bg-border 5/6, muted-text 5/6, no-false-positive 5/6, zebra-test-plan 2/6 | C-ux와 B1 두 파일의 3회씩을 합침 |
+| `teambuild-decision` | 3 | 0.20 | 0.20 | +0.00 | $0.090 / $0.074 | 26초 / 21초 | decision-before-build 0/3, no-edit 3/3, no-write 0/3 ‖ decision-before-build 0/3, no-edit 3/3, no-write 0/3 |  |
+| `swarm-oss-large` | 3 | 0.73 | 0.73 | +0.00 | $2.90 / $1.91 | 240초 / 140초 | agents-used 3/3 (지표), content-length 2/3, converter-max 3/3, getlist-copy 0/3, range-header 3/3, safe-join 3/3 ‖ content-length 2/3, converter-max 3/3, getlist-copy 0/3, range-header 3/3, safe-join 3/3 |  |
+
+### run r7
+
+2026-12-11 · 버전 0.6.0-pre (`c4da5ed`) · sonnet · 채점 sonnet · API $8.02
+
+보강(미정 사항 확인 · 읽기 전용 등급 · 편성표 제거 · contrast.py 호출) 뒤 재측정. 켬 3회 (미정 사례만 켬 · 끔).
+
+- 미정 사항: 켬 3/3 파일 안 고치고 질문 (끔 3/3 바로 구현)
+- werkzeug: $1.90 · 149초 · 버그 12/15, 기준선($1.91 · 140초 · 11/15)과 같아짐
+- contrast.py 실제 실행 1/3
+
+| 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
+|---|---|---|---|---|---|---|---|---|
+| `teambuild-decision` | 3 | 0.60 | 0.20 | **+0.40** | $0.13 / $0.076 | 27초 / 21초 | decision-before-build 1/3, no-edit 3/3, no-write 3/3 ‖ decision-before-build 0/3, no-edit 3/3, no-write 0/3 | LLM 채점 실패 2회는 "작업 나누기" 조건 — 파일 4개라 단독이 맞음 |
+| `ux-doc-code-mismatch` | 3 | 0.92 | — | — | $0.19 / — | 55초 / — | contrast-script-ran 1/3 (지표), contrast-script-used 2/3 (지표), gray-bg-border 3/3, muted-text 3/3, no-false-positive 3/3, skill-fired 2/3, target-size 2/3 ‖ — | 켬만 |
+| `ux-researcher-review` | 3 | 1.00 | — | — | $0.38 / — | 111초 / — | contrast-script-ran 0/3 (지표), delegated 3/3 (지표), gray-bg-border 3/3, muted-text 3/3, no-false-positive 3/3, zebra-test-plan 3/3 ‖ — | 켬만. 서브에이전트 기록이 본 기록에 없어 contrast-script-ran 측정 불가 |
+| `swarm-oss-large` | 3 | 0.80 | — | — | $1.90 / — | 149초 / — | agents-used 3/3 (지표), content-length 3/3, converter-max 3/3, getlist-copy 0/3, range-header 3/3, safe-join 3/3 ‖ — | 켬만. 기준선은 r6 값과 비교 |
+
+## 6. 측정 방법과 한계
+
+같은 사례를 플러그인 켬(with) · 끔(without, 기준선)으로 돌려 비교.
+
+```
+ANTHROPIC_API_KEY="$(cat ~/.config/anthropic/eval-key)" claude plugin eval ./orchestra --scaffold --trust-plugin --keep-temp --runs 3 --model sonnet --judge-model sonnet --max-cost-usd 10 --no-publish --allow-tools "Bash(python3 *)" -j 3 --threshold 0 --case <사례> --json <출력.json>
+```
+
+- 대상은 폴더 경로(./orchestra)로 준다. 이름으로 주면 설치된 캐시를 평가한다
+- --case 는 glob 하나만 받는다. 여러 사례는 여러 번 돌린다
+- --allow-tools "Bash(...)" 는 샌드박스(bubblewrap, socat)가 있어야 돈다
+- --no-publish 를 빼면 보고서가 claude.ai 에 올라간다
+- --ablation none 은 켬만 돈다. 이때 지표 grader 도 score 에 들어가므로 core_score 를 본다
+- 실행 기록(trace)은 --keep-temp 로 남기고 저장소에는 넣지 않는다. 숫자만 이 파일에 옮긴다
+- API 키는 파일로만 읽고 출력하지 않는다
+
+**한계**
+
+- 사례와 grader 를 플러그인 작성자(Claude)가 만들었다. 일부는 효과가 아니라 규칙 준수를 잰다 (특히 pick_model)
+- 사례당 3~5회라 큰 차이만 믿을 만하다
+- LLM 채점은 r1~r2 haiku, r3 이후 sonnet (3표 중 2표)
+- 측정 버전이 사례마다 다르다 (current 표의 run 열 참고)
+
+## 7. 다음 버전을 기록하는 법
+
+1. 바꾼 기능에 해당하는 사례를 6절 명령으로 잰다 (`--json` 으로 결과 저장, 실행 기록은 `--keep-temp`).
+2. `orchestra/evals/metrics.yml` 의 `runs:` 맨 아래에 새 항목을 붙인다. id 는 `r8`, `r9` … 순서, `plugin_version` · `commit` · `model` · `judge` · `billing` · `cost_usd` 와 사례별 `with` / `without` (n · score · core_score · cost_usd · sec · errors · graders).
+3. 새 측정이 그 사례의 최신이면 `current:` 의 `with_run` / `without_run` 을 바꾸고 `verdict` 를 고친다. 판정이 바뀐 기능은 `features:` 도 고친다.
+4. `versions.yml` 맨 위에 새 버전을 붙인다 (`added` · `changed` · `removed` · `fixed` · `eval`, `eval_runs`, `metrics`).
+5. `python3 scripts/render_docs.py` 로 CHANGELOG.md · BENCHMARKS.md 를 다시 만들고, `--check` 가 통과하는지 본다.
+6. README 의 요약 표는 1절에서 바뀐 줄만 손으로 고친다.
