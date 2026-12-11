@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: swarm-oss-review
+description: 실제 오픈소스(requests v2.32.3, Apache-2.0, 약 5,600줄)에 서로 다른 모듈 4곳에 버그를 심고, 군단이 단독보다 더 많이 · 싸게 · 빨리 찾는지. 점수 = 찾은 버그 비율
+tags: [weAreTheSwarm, large, oss]
+context:
+  scaffold_script: fixture.sh

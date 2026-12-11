@@ -126,15 +126,17 @@ flowchart LR
 
 ## 검증 (eval)
 
-`theSwarm/evals/`에 `claude plugin eval` 사례 8개가 있다. 플러그인을 켠 상태와 끈 상태를 같은 사례로 비교한다. 결과와 개선 내역은 [`theSwarm/evals/RESULTS.md`](theSwarm/evals/RESULTS.md).
+`theSwarm/evals/`에 `claude plugin eval` 사례 10개가 있다. 플러그인을 켠 상태와 끈 상태를 같은 사례로 비교한다. 결과와 개선 내역은 [`theSwarm/evals/RESULTS.md`](theSwarm/evals/RESULTS.md).
 
-| 기능 | 켬 vs 끔 (sonnet) |
+| 기능 | 켬 vs 끔 (sonnet, 5회) |
 |---|---|
-| `/inYourOwnWord` 의도 확인 | 1.00 vs 0.13 |
-| `pick_model` model · effort 명시 | 1.00 vs 0.25 |
+| `/inYourOwnWord` 의도 확인 | 1.00 vs 0.07 (opus 0.78 vs 0.33) |
+| `pick_model` model · effort 명시 | 1.00 vs 0.25 (opus 같음) |
 | `/toMeMyAgents` 프로젝트 맞춤 구성 | 1.00 vs 0.33 |
-| `/weAreTheSwarm` 작은 일 단독 처리 | 결과 같음, 비용 약 11분의 1 (개선 전 대비) |
-| `ux_verify` UX 검토 | 1.00 vs 0.92 (기본 모델도 잘함) |
+| `/weAreTheSwarm` 비용 관문 | 결과 같음, 큰 검토 비용 절반(sonnet) · 약 40%(opus), 실제 오픈소스 5,600줄 검토는 기준선과 같은 비용에 더 빠름 |
+| `ux_verify` UX 검토 | 1.00 vs 0.88 (기준선이 강함, 비용 약 1.5배) |
+
+군단이 결과 자체를 낫게 만드는 일은 아직 입증하지 못했다. 자세한 내용은 RESULTS.md.
 
 ## 훅
 

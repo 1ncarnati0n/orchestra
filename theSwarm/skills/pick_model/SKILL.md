@@ -23,7 +23,7 @@ Agent 도구를 부를 때마다 `subagent_type`, `model`, `effort`를 **셋 다
 | 축 | 묻는 것 | 정하는 것 |
 |---|---|---|
 | 판단량 | 정해진 패턴을 따르나, 새로 설계 · 판단해야 하나 | **model** |
-| 틀렸을 때 비용 | 되돌리기 쉬운가 (법 · 금액 · 데이터 삭제 · 보안 · 마이그레이션은 비쌈) | **effort** 올림 |
+| 틀렸을 때 비용 | 이 에이전트가 **바꾸거나 실행하는 것**이 되돌리기 어려운가 (법 · 금액 · 데이터 삭제 · 보안 설정 · 마이그레이션) | **effort** 올림 |
 | 검증 쉬움 | 테스트 · grep · 눈으로 바로, 싸게 확인되나 | 쉬우면 **effort** 한 단계 내림 |
 
 - 판단량 낮음 (지시를 글자 그대로) → `haiku`
@@ -31,6 +31,7 @@ Agent 도구를 부를 때마다 `subagent_type`, `model`, `effort`를 **셋 다
 - 판단량 높음 (설계 · 도메인 판단 · 여러 파일 구조 · 원인 모를 버그) → `opus`
 - effort 기본: haiku `low`, sonnet `medium`, opus `high`
   - 틀렸을 때 비용이 크면 한 단계 위 (opus는 `xhigh`)
+  - **읽기 전용 검토 · 조사는 올리지 않는다.** 보안 · 금액 코드를 보더라도 결과는 본 세션이 검증하므로 틀렸을 때 비용이 낮다. 기본값 그대로, 깊은 추론이 필요할 때만 `high`. `xhigh`는 되돌리기 어려운 변경을 **실행**할 때만
   - 검증이 쉽고 싸면 한 단계 아래
   - `max`는 사용자가 시킬 때만 쓴다
 
@@ -49,7 +50,8 @@ Agent 도구를 부를 때마다 `subagent_type`, `model`, `effort`를 **셋 다
 | 원인 모를 버그 추적 | `builder-deep` | opus · high |
 | 새 상태 모델 · 여러 파일 구조 변경 · 까다로운 로직 | `builder-deep` | opus · high |
 | 업무 로직 검수 | `logic-reviewer` | opus · high |
-| 법 · 금액 · 보안 · 데이터 이관 | `builder-deep` / `logic-reviewer` | opus · xhigh |
+| 보안 · 금액 코드 검토 (읽기 전용) | `logic-reviewer` | sonnet · high (도메인 판단이 깊으면 opus · high) |
+| 법 · 금액 · 보안 · 데이터 이관 **변경 실행** | `builder-deep` | opus · xhigh |
 
 표에 없는 일은 세 축으로 정한다.
 
@@ -59,6 +61,7 @@ Agent 도구를 부를 때마다 `subagent_type`, `model`, `effort`를 **셋 다
 - **수백 파일 이름 바꾸기**: 판단량 낮음, grep으로 검증 쉬움 → haiku · low를 파일 묶음별로 병렬
 - **"왜 느린지" 조사**: 읽기 전용이지만 원인 추론이 핵심 → opus · high (Explore 아님)
 - **검수자**: 검수 대상을 만든 에이전트보다 낮은 등급으로 두지 않는다
+- **보안 버그 찾기 (읽기 전용)**: 주제는 무겁지만 바꾸는 것이 없다 → sonnet · high. theSwarm eval: requests 5,600줄 보안 검토를 opus · xhigh 검토자 3개로 돌리면 $3.5 · 355초, 단독 sonnet은 $0.5 · 110초에 같은 결과
 
 판단이 서지 않으면 한 단계 위로 시작한다.
 
