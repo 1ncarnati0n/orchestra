@@ -1,8 +1,7 @@
 ---
 name: inYourOwnWord
-description: 오케스트레이터와 에이전트가 사용자의 의도를 제대로 알아들었는지 확인한다. 본 세션이 목표 · 문제 · 성공 기준을 자기 말로 다시 말해 사용자에게 고치게 하고, 확인된 '의도 카드'를 에이전트 브리프에 넣어 에이전트의 이해가 어긋나지 않았는지 검사한다. 사용자가 /inYourOwnWord로 부를 때 쓴다.
+description: 오케스트레이터와 에이전트가 사용자의 의도를 제대로 알아들었는지 확인한다. 본 세션이 목표 · 문제 · 성공 기준을 자기 말로 다시 말해 사용자에게 고치게 하고, 확인된 '의도 카드'를 에이전트 브리프에 넣어 에이전트의 이해가 어긋나지 않았는지 검사한다. 사용자가 /inYourOwnWord로 부를 때, 또는 theSwarm 절차(weAreTheSwarm · team-build)가 의도 확인이나 에이전트 다시 말하기 검사를 요구할 때 쓴다. 그 밖에 스스로 부르지 않는다.
 argument-hint: "[확인할 일 | agents]"
-disable-model-invocation: true
 ---
 
 # In Your Own Word

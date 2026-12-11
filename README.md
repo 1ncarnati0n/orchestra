@@ -5,7 +5,7 @@
 **일마다 에이전트 군단을 편성하고, 에이전트마다 model · effort를 배정해 병렬로 돌리는 Claude Code 플러그인**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![version](https://img.shields.io/badge/version-0.2.0-orange)
+![version](https://img.shields.io/badge/version-0.3.0-orange)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
 
 </div>
@@ -30,8 +30,14 @@
 | `/inYourOwnWord [일 \| agents]` | 오케스트레이터가 목표 · 문제 · 성공 기준 · 가정을 **자기 말로 다시 말해** 확인받고 '의도 카드'로 고정한다. `agents`면 에이전트들의 이해가 카드와 어긋나지 않았는지 검사한다 |
 | `/weAreTheSwarm <맡길 일>` | 일을 분류 → 편성(에이전트 수 · 역할 · 물결) → model · effort 배정 → 편성표 알림 → 병렬 출격 → 검증 · 보고 |
 | `/toMeMyAgents [초점]` | 지금 프로젝트를 읽고 이 프로젝트에 맞는 에이전트 구성을 추천한다. 승인하면 `.claude/agents/`에 만든다 |
-| `/theSwarm:pick-model` | model · effort 기준 원본 |
-| `/theSwarm:team-build` | 큰 변경을 조각으로 나눠 팀으로 돌리는 절차 (`swarm` 형태) |
+
+### 숨은 스킬 (메뉴에 안 보임)
+사용자가 부르는 명령어가 아니라, 위 명령어들과 Claude가 참고하는 부품이다. `user-invocable: false`라 슬래시 메뉴에는 나오지 않는다.
+
+| 스킬 | 하는 일 |
+|---|---|
+| `theSwarm:pick-model` | model · effort 기준 원본: 띄울지 판단, 세 축, 표, 애매한 경우, 실패 원인별 조치 |
+| `theSwarm:team-build` | 큰 변경(swarm 형태) 절차: 의도 확인 → 검토 팀 → 결정 문서 → P0 → 물결별 구현 → 통합 · 재검수 → 눈으로 확인 관문 |
 
 다른 플러그인과 이름이 겹치면 `/theSwarm:weAreTheSwarm`처럼 플러그인 이름을 붙여 부른다.
 
@@ -91,7 +97,7 @@ flowchart LR
 | 틀렸을 때 비용 | 법 · 금액 · 데이터 삭제 · 보안처럼 되돌리기 어렵나 | **effort** 올림 |
 | 검증 쉬움 | 테스트 · grep · 눈으로 바로 확인되나 | 쉬우면 **effort** 내림 |
 
-같은 일이 두 번 실패하면 한 단계 올린다. 기준표 원본은 [`theSwarm/skills/pick-model/SKILL.md`](theSwarm/skills/pick-model/SKILL.md) 한 곳이다.
+실패하면 원인부터 가린다: 잘못 알아들었으면 브리프를, 추론이 부족하면 effort → model 순으로 올린다. 기준표 원본은 [`theSwarm/skills/pick-model/SKILL.md`](theSwarm/skills/pick-model/SKILL.md) 한 곳이다.
 
 ## 에이전트
 
