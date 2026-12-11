@@ -6,6 +6,18 @@
 # - 분류: added(추가) · changed(변경) · removed(제거) · fixed(수정) · eval(측정 · 채점 변경)
 
 versions:
+  - version: 0.7.0
+    date: 2026-12-11
+    released: false
+    commits: []
+    summary: >-
+      의도 확인 명령 이름을 영어 관용구(in your own words)와 원본 pstack /in-your-own-words 에 맞춰
+      /inYourOwnWord → /inYourOwnWords 로 고쳤다.
+    breaking:
+      - "명령 /inYourOwnWord → /inYourOwnWords (스킬 orchestra:inYourOwnWords)"
+    changed:
+      - "eval 사례 inyourownword-ambiguous → inyourownwords-ambiguous (지난 측정 기록도 새 이름으로 묶음)"
+
   - version: 0.6.0
     date: 2026-12-11
     released: true

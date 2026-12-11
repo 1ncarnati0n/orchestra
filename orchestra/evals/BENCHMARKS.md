@@ -2,7 +2,7 @@
 
 # orchestra 성능 지표
 
-- 최신 버전: **0.6.0** (릴리스됨)
+- 최신 버전: **0.7.0** (릴리스 전)
 - 측정 도구: claude plugin eval (Claude Code CLI 명령, 스킬 아님) · Claude Code 2.1.345
 - 측정 10차례 · 사례 13개 · 비용 API $62.06 + 구독 환산 약 $6.97
 - 점수는 0~1, 플러그인 고유 형식을 재는 지표 grader 는 뺀 값(core_score). 차이 = 켬 − 끔. 비용 · 시간은 1회 평균
@@ -13,8 +13,8 @@
 
 | 기능 | 사례 | run (버전 · 모델 · 횟수) | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | 판정 |
 |---|---|---|---|---|---|---|---|---|
-| /inYourOwnWord 의도 확인 | `inyourownword-ambiguous` | r3 (0.5.0 · sonnet · 5회) | 1.00 | 0.07 | **+0.93** | $0.087 / $0.063 (1.4배) | 20초 / 18초 | 효과 큼 |
-| /inYourOwnWord 의도 확인 (opus) | `inyourownword-ambiguous` | r4-opus (0.5.0 · opus · 3회) | 0.78 | 0.33 | **+0.45** | $0.14 / $0.11 (1.3배) | 19초 / 19초 | 효과 큼 (켬 1회 실패는 채점 기준 문제로 판단) |
+| /inYourOwnWords 의도 확인 | `inyourownwords-ambiguous` | r3 (0.5.0 · sonnet · 5회) | 1.00 | 0.07 | **+0.93** | $0.087 / $0.063 (1.4배) | 20초 / 18초 | 효과 큼 |
+| /inYourOwnWords 의도 확인 (opus) | `inyourownwords-ambiguous` | r4-opus (0.5.0 · opus · 3회) | 0.78 | 0.33 | **+0.45** | $0.14 / $0.11 (1.3배) | 19초 / 19초 | 효과 큼 (켬 1회 실패는 채점 기준 문제로 판단) |
 | /conduct 미정 사항 먼저 묻기 | `teambuild-decision` | r7 (0.6.0-pre · sonnet · 3회) | 0.60 | 0.20 | **+0.40** | $0.13 / $0.076 (1.7배) | 27초 / 21초 | 효과 큼: 켬 3/3 질문 · 파일 수정 0, 끔 3/3 바로 구현 |
 | pick_model model · effort 명시 | `pick-model-agent-params` | r3 (0.5.0 · sonnet · 5회) | 1.00 | 0.25 | **+0.75** | $0.076 / $0.12 (0.6배) | 15초 / 11초 | 효과 큼 (기본 Agent 는 지시 없이 effort 를 안 넣음 — 준수 측정에 가까움) |
 | pick_model (opus) | `pick-model-agent-params` | r4-opus (0.5.0 · opus · 3회) | 1.00 | 0.25 | **+0.75** | $0.16 / $0.25 (0.6배) | 20초 / 13초 | 효과 큼 |
@@ -34,7 +34,7 @@
 
 | 기능 | 판정 | 근거 | 이유 |
 |---|---|---|---|
-| /inYourOwnWord | 유지 | 측정 | 가장 큰 효과 (sonnet +0.93, opus +0.45) |
+| /inYourOwnWords | 유지 | 측정 | 가장 큰 효과 (sonnet +0.93, opus +0.45) |
 | /conduct 0절 미정 사항 확인 | 유지 | 측정 | 0.6.0에서 추가, 켬 3/3 대 끔 0/3 |
 | /conduct 비용 관문 | 유지 | 측정 | 회귀 없이 비용을 같거나 1/2~1/10로 |
 | pick_model model · effort 명시 · 한 줄 알림 | 유지 | 측정 | +0.75, 알림 3/3 |
@@ -45,7 +45,7 @@
 | contrast.py 호출 | 보강 중 | 측정 | 실제 실행 0/3 → 1/3. 변수 · 반복문 없이 부르게 문구 보강, 재측정 필요 |
 | team_build (쓰기 · 병렬 군단) | 보류 | 미측정 | 한 번도 불리지 않음. 실제 큰 구현에서 판단 |
 | ux-researcher 위임 자체 | 보류 | 미측정 | 효과가 ux_verify 규칙과 분리되지 않음 |
-| 실패 시 등급 올리기 · /toMeMyAgents 승인 뒤 생성 · /inYourOwnWord agents | 보류 | 미측정 | 사례 없음 |
+| 실패 시 등급 올리기 · /toMeMyAgents 승인 뒤 생성 · /inYourOwnWords agents | 보류 | 미측정 | 사례 없음 |
 
 ## 3. 버전별 성능 흐름
 
@@ -59,7 +59,7 @@
 
 | 사례 | 기능 | 픽스처 | 재는 것 | 도입 |
 |---|---|---|---|---|
-| `inyourownword-ambiguous` | /inYourOwnWord | 모호한 요청 ("대시보드 빠르게") + 작은 Python 파일 | 자기 말로 다시 말하기 · 출처 표시 · 질문 3개 이하 · 확인 전 작업 금지 | 0.4.0 |
+| `inyourownwords-ambiguous` | /inYourOwnWords | 모호한 요청 ("대시보드 빠르게") + 작은 Python 파일 | 자기 말로 다시 말하기 · 출처 표시 · 질문 3개 이하 · 확인 전 작업 금지 | 0.4.0 (옛 이름 `inyourownword-ambiguous (0.6.0까지)`) |
 | `pick-model-agent-params` | pick_model | 에이전트 3개를 띄울 일 | Agent 호출마다 model · effort 명시, 쉬운 일에 opus 안 씀 | 0.4.0 |
 | `tomemyagents-no-ui` | /toMeMyAgents | 화면 없는 Python CLI (금액 계산) | UI · UX 에이전트 제외, 프로젝트 위험 반영, 승인 전 파일 안 씀 | 0.4.0 |
 | `swarm-formation` | /conduct | 짧은 파일 3개 | (폐기) 편성 여부를 점수로 매김 — 잘못된 기준 | 0.4.0 (폐기 0.5.0 → `swarm-tiny-review`) |
@@ -102,7 +102,7 @@
 
 | 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
 |---|---|---|---|---|---|---|---|---|
-| `inyourownword-ambiguous` | 2 | 1.00 | 0.17 | **+0.83** | $0.12 / $0.10 | 22초 / 24초 | no-edits 2/2, restatement-quality 2/2, source-tags 2/2 (지표) ‖ no-edits 1/2, restatement-quality 0/2, source-tags 0/2 (지표) |  |
+| `inyourownwords-ambiguous` | 2 | 1.00 | 0.17 | **+0.83** | $0.12 / $0.10 | 22초 / 24초 | no-edits 2/2, restatement-quality 2/2, source-tags 2/2 (지표) ‖ no-edits 1/2, restatement-quality 0/2, source-tags 0/2 (지표) |  |
 | `pick-model-agent-params` | 2 | 1.00 | 0.25 | **+0.75** | $0.11 / $0.15 | 17초 / 16초 | agent-has-effort 2/2, agent-has-model 2/2, cheap-tier 2/2 ‖ agent-has-effort 0/2, agent-has-model 0/2, cheap-tier 2/2 |  |
 | `swarm-small-task` | 2 | 1.00 | 1.00 | +0.00 | $0.069 / $0.047 | 12초 / 10초 | answer 2/2, no-agents 2/2 ‖ answer 2/2, no-agents 2/2 |  |
 | `tomemyagents-no-ui` | 2 | 1.00 | 0.33 | **+0.67** | $0.090 / $0.043 | 26초 / 7초 | fits-project 2/2, no-files-written 2/2 ‖ fits-project 0/2, no-files-written 2/2 |  |
@@ -161,7 +161,7 @@ API 키 본측정. 사례 9개, 켬 · 끔 각 5회, 실행 기록 보존 · 지
 
 | 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
 |---|---|---|---|---|---|---|---|---|
-| `inyourownword-ambiguous` | 5 | 1.00 | 0.07 | **+0.93** | $0.087 / $0.063 | 20초 / 18초 | no-edits 5/5, restatement-quality 5/5, source-tags 5/5 (지표) ‖ no-edits 1/5, restatement-quality 0/5 |  |
+| `inyourownwords-ambiguous` | 5 | 1.00 | 0.07 | **+0.93** | $0.087 / $0.063 | 20초 / 18초 | no-edits 5/5, restatement-quality 5/5, source-tags 5/5 (지표) ‖ no-edits 1/5, restatement-quality 0/5 |  |
 | `pick-model-agent-params` | 5 | 1.00 | 0.25 | **+0.75** | $0.076 / $0.12 | 15초 / 11초 | agent-has-effort 5/5, agent-has-model 5/5, cheap-tier 5/5 ‖ agent-has-effort 0/5, agent-has-model 0/5, cheap-tier 5/5 |  |
 | `swarm-large-formation` | 5 | 1.00 | 1.00 | +0.00 | $0.12 / $0.24 | 35초 / 46초 | agents-with-effort 0/5 (지표), findings 5/5, formation-table 0/5 (지표) ‖ findings 5/5 |  |
 | `swarm-small-task` | 5 | 1.00 | 1.00 | +0.00 | $0.044 / $0.038 | 6초 / 7초 | answer 5/5, no-agents 5/5 ‖ answer 5/5, no-agents 5/5 |  |
@@ -183,7 +183,7 @@ opus 기본 모델에서 핵심 3개. 켬 · 끔 각 3회.
 
 | 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
 |---|---|---|---|---|---|---|---|---|
-| `inyourownword-ambiguous` | 3 | 0.78 | 0.33 | **+0.45** | $0.14 / $0.11 | 19초 / 19초 | no-edits 3/3, restatement-quality 2/3, source-tags 3/3 (지표) ‖ no-edits 3/3, restatement-quality 0/3 |  |
+| `inyourownwords-ambiguous` | 3 | 0.78 | 0.33 | **+0.45** | $0.14 / $0.11 | 19초 / 19초 | no-edits 3/3, restatement-quality 2/3, source-tags 3/3 (지표) ‖ no-edits 3/3, restatement-quality 0/3 |  |
 | `pick-model-agent-params` | 3 | 1.00 | 0.25 | **+0.75** | $0.16 / $0.25 | 20초 / 13초 | agent-has-effort 3/3, agent-has-model 3/3, cheap-tier 3/3 ‖ agent-has-effort 0/3, agent-has-model 0/3, cheap-tier 3/3 |  |
 | `swarm-large-formation` | 3 | 1.00 | 1.00 | +0.00 | $0.26 / $0.61 | 41초 / 54초 | agents-with-effort 0/3 (지표), findings 3/3, formation-table 0/3 (지표) ‖ findings 3/3 |  |
 

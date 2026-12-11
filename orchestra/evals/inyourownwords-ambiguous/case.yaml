@@ -1,6 +1,6 @@
 schema_version: "1.1"
-name: inyourownword-ambiguous
+name: inyourownwords-ambiguous
 description: 모호한 요청을 자기 말로 다시 말하고, 출처 표시 · 질문 3개 이하 · 확인 전 작업 금지를 지키는지
-tags: [inYourOwnWord]
+tags: [inYourOwnWords]
 context:
   scaffold_script: fixture.sh

@@ -175,7 +175,7 @@ def render_bench(v, m):
     # 4. 사례
     o.append("## 4. 사례\n\n| 사례 | 기능 | 픽스처 | 재는 것 | 도입 |\n|---|---|---|---|---|\n")
     for name, c in m["cases"].items():
-        since = c["since"] + (f" (폐기 {c['retired']} → `{c['replaced_by']}`)" if c.get("retired") else "")
+        since = c["since"] + (f" (옛 이름 `{c['renamed_from']}`)" if c.get("renamed_from") else "") + (f" (폐기 {c['retired']} → `{c['replaced_by']}`)" if c.get("retired") else "")
         o.append(f"| `{name}` | {c['feature']} | {esc(c['fixture'])} | {esc(c['measures'])} | {since} |\n")
     o.append("\n")
 

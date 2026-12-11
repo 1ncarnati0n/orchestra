@@ -1,7 +1,7 @@
 {
   "name": "orchestra",
-  "version": "0.6.0",
-  "description": "지휘 키트: /inYourOwnWord(의도 확인), /conduct(지휘 · 필요할 때만 에이전트), /toMeMyAgents(프로젝트 에이전트 구성 추천), 역할 에이전트 8종, model · effort 기준.",
+  "version": "0.7.0",
+  "description": "지휘 키트: /inYourOwnWords(의도 확인), /conduct(지휘 · 필요할 때만 에이전트), /toMeMyAgents(프로젝트 에이전트 구성 추천), 역할 에이전트 8종, model · effort 기준.",
   "author": {
     "name": "1ncarnati0n"
   },

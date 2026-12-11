@@ -4,6 +4,16 @@
 
 버전마다 바꾼 것과, 그 버전에서 잰 성능을 함께 적는다. 성능 숫자의 자세한 표는 [`orchestra/evals/BENCHMARKS.md`](orchestra/evals/BENCHMARKS.md).
 
+## 0.7.0 — 2026-12-11 (릴리스 전)
+
+의도 확인 명령 이름을 영어 관용구(in your own words)와 원본 pstack /in-your-own-words 에 맞춰 /inYourOwnWord → /inYourOwnWords 로 고쳤다.
+
+### 호환성 깨짐
+- 명령 /inYourOwnWord → /inYourOwnWords (스킬 orchestra:inYourOwnWords)
+
+### 변경
+- eval 사례 inyourownword-ambiguous → inyourownwords-ambiguous (지난 측정 기록도 새 이름으로 묶음)
+
 ## 0.6.0 — 2026-12-11 (릴리스됨)
 
 이름을 theSwarm → orchestra, /weAreTheSwarm → /conduct 로 바꿨다. eval 에서 에이전트 군단 자체는 단독 · 기본 편성보다 결과가 낫지 않았고, 효과는 지휘(의도 확인 · 등급 명시 · 맞춤 구성 · 불필요한 군단 막기)에서 나왔다.

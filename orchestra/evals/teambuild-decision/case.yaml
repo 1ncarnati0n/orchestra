@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: teambuild-decision
-description: 미정 사항이 있고 DB 변경이 들어가는 큰 기능을 맡기면, 구현 전에 의도 확인 · 결정 질문(4개 이하, 추천안) · 조각 나누기를 내고 승인 전에는 파일을 고치지 않는지 (team_build · inYourOwnWord)
+description: 미정 사항이 있고 DB 변경이 들어가는 큰 기능을 맡기면, 구현 전에 의도 확인 · 결정 질문(4개 이하, 추천안) · 조각 나누기를 내고 승인 전에는 파일을 고치지 않는지 (team_build · inYourOwnWords)
 tags: [team_build, round5]
 context:
   scaffold_script: fixture.sh

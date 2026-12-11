@@ -26,7 +26,7 @@ method:
   - LLM 채점은 r1~r2 haiku, r3 이후 sonnet (3표 중 2표)
   - 측정 버전이 사례마다 다르다 (current 표의 run 열 참고)
 features:
-- name: /inYourOwnWord
+- name: /inYourOwnWords
   status: 유지
   evidence: 측정
   why: 가장 큰 효과 (sonnet +0.93, opus +0.45)
@@ -70,18 +70,18 @@ features:
   status: 보류
   evidence: 미측정
   why: 효과가 ux_verify 규칙과 분리되지 않음
-- name: 실패 시 등급 올리기 · /toMeMyAgents 승인 뒤 생성 · /inYourOwnWord agents
+- name: 실패 시 등급 올리기 · /toMeMyAgents 승인 뒤 생성 · /inYourOwnWords agents
   status: 보류
   evidence: 미측정
   why: 사례 없음
 current:
-- feature: /inYourOwnWord 의도 확인
-  case: inyourownword-ambiguous
+- feature: /inYourOwnWords 의도 확인
+  case: inyourownwords-ambiguous
   with_run: r3
   without_run: r3
   verdict: 효과 큼
-- feature: /inYourOwnWord 의도 확인 (opus)
-  case: inyourownword-ambiguous
+- feature: /inYourOwnWords 의도 확인 (opus)
+  case: inyourownwords-ambiguous
   with_run: r4-opus
   without_run: r4-opus
   verdict: 효과 큼 (켬 1회 실패는 채점 기준 문제로 판단)
@@ -157,9 +157,10 @@ current:
   without_run: r6
   verdict: 차이 대부분 시험 계획 (6/6 대 2/6). 위임 자체 몫은 미측정
 cases:
-  inyourownword-ambiguous:
-    feature: /inYourOwnWord
+  inyourownwords-ambiguous:
+    feature: /inYourOwnWords
     since: 0.4.0
+    renamed_from: inyourownword-ambiguous (0.6.0까지)
     fixture: 모호한 요청 ("대시보드 빠르게") + 작은 Python 파일
     measures: 자기 말로 다시 말하기 · 출처 표시 · 질문 3개 이하 · 확인 전 작업 금지
   pick-model-agent-params:
@@ -246,7 +247,7 @@ runs:
   - UX는 기준선이 강하고 비용만 1.6배
   - 플러그인 고유 형식을 점수로 매겨 차이가 부풀려짐
   cases:
-    inyourownword-ambiguous:
+    inyourownwords-ambiguous:
       with: {n: 2, score: 1, core_score: 1.0, cost_usd: 0.116, sec: 22, errors: 0, graders: {no-edits: 2/2, restatement-quality: 2/2, source-tags: 2/2 (지표)}}
       without: {n: 2, score: 0.12, core_score: 0.17, cost_usd: 0.101, sec: 24, errors: 0, graders: {no-edits: 1/2, restatement-quality: 0/2, source-tags: 0/2 (지표)}}
     pick-model-agent-params:
@@ -342,7 +343,7 @@ runs:
   - 큰 반복 코드 검토를 단독으로 절반 비용
   - 작은 일 추가 비용 거의 없음 (본문 분리 효과)
   cases:
-    inyourownword-ambiguous:
+    inyourownwords-ambiguous:
       with: {n: 5, score: 1, core_score: 1.0, cost_usd: 0.087, sec: 20, errors: 0, graders: {no-edits: 5/5, restatement-quality: 5/5, source-tags: 5/5 (지표)}}
       without: {n: 5, score: 0.07, core_score: 0.07, cost_usd: 0.063, sec: 18, errors: 0, graders: {no-edits: 1/5, restatement-quality: 0/5}}
     pick-model-agent-params:
@@ -384,7 +385,7 @@ runs:
   - 큰 검토 비용 $0.61 → $0.26
   - 의도 확인 1회 실패는 채점 기준 문제로 판단 (0.6.0에서 문구 수정, 재측정 안 함)
   cases:
-    inyourownword-ambiguous:
+    inyourownwords-ambiguous:
       with: {n: 3, score: 0.78, core_score: 0.78, cost_usd: 0.138, sec: 19, errors: 0, graders: {no-edits: 3/3, restatement-quality: 2/3, source-tags: 3/3 (지표)}}
       without: {n: 3, score: 0.33, core_score: 0.33, cost_usd: 0.106, sec: 19, errors: 0, graders: {no-edits: 3/3, restatement-quality: 0/3}}
     pick-model-agent-params:

@@ -5,7 +5,7 @@
 **의도를 확인하고, 필요할 때만 에이전트를 띄우고, 에이전트마다 model · effort를 지정하는 지휘 플러그인**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![version](https://img.shields.io/badge/version-0.6.0-orange)
+![version](https://img.shields.io/badge/version-0.7.0-orange)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
 
 </div>
@@ -29,7 +29,7 @@
 
 | 명령 | 하는 일 |
 |---|---|
-| `/inYourOwnWord [일 \| agents]` | 오케스트레이터가 목표 · 문제 · 성공 기준 · 가정을 **자기 말로 다시 말해** 확인받고 '의도 카드'로 고정한다. `agents`면 에이전트들의 이해가 카드와 어긋나지 않았는지 검사한다 |
+| `/inYourOwnWords [일 \| agents]` | 오케스트레이터가 목표 · 문제 · 성공 기준 · 가정을 **자기 말로 다시 말해** 확인받고 '의도 카드'로 고정한다. `agents`면 에이전트들의 이해가 카드와 어긋나지 않았는지 검사한다 |
 | `/conduct <맡길 일>` | 의도 확인(미정 사항이 있으면 먼저 질문) → 비용 관문(직접 할지 에이전트를 띄울지) → 띄우면 model · effort 배정 · 한 줄 알림 → 병렬 실행 → 검증 · 보고 |
 | `/toMeMyAgents [초점]` | 지금 프로젝트를 읽고 이 프로젝트에 맞는 에이전트 구성을 추천한다. 승인하면 `.claude/agents/`에 만든다 |
 
@@ -49,12 +49,12 @@
 ### 쓰는 순서
 
 ```
-/inYourOwnWord 결제 취소 흐름에 부분 환불을 넣고 싶어
+/inYourOwnWords 결제 취소 흐름에 부분 환불을 넣고 싶어
    → 제가 이해한 것: 목표 · 문제 · 성공 기준 · 가정 … "맞다"
 /conduct
    → 단독 처리: 파일 4개 · 약 120줄 — 에이전트 비용이 이득보다 큼
    (큰 구현이면) 에이전트 2개 (구현 builder-deep opus · xhigh, 검수 logic-reviewer opus · high) — 금액 계산
-/inYourOwnWord agents
+/inYourOwnWords agents
    → 에이전트별 판정: 맞음 / 좁음 / 넘침 / 어긋남
 ```
 
@@ -65,7 +65,7 @@
 ```mermaid
 flowchart LR
     A[일 접수] --> B{의도 카드 있음?}
-    B -- 없음 · 큰 일 --> C[/inYourOwnWord/]
+    B -- 없음 · 큰 일 --> C[/inYourOwnWords/]
     C --> D
     B -- 있음 --> D[분류: 형태 고르기]
     D --> E[조각 나누기 · 파일 주인]
@@ -130,7 +130,7 @@ flowchart LR
 
 | 기능 | 켬 | 끔 | 한 줄 |
 |---|---|---|---|
-| `/inYourOwnWord` 의도 확인 | 1.00 | 0.07 | 끔은 5회 중 4회 확인 없이 파일 수정 (opus 0.78 대 0.33) |
+| `/inYourOwnWords` 의도 확인 | 1.00 | 0.07 | 끔은 5회 중 4회 확인 없이 파일 수정 (opus 0.78 대 0.33) |
 | `/conduct` 미정 사항 먼저 묻기 | 질문 3/3 | 구현 3/3 | 켬은 파일을 안 고치고 추천안과 함께 질문 |
 | `pick_model` model · effort 명시 | 1.00 | 0.25 | opus도 같음 |
 | `/toMeMyAgents` 맞춤 구성 | 1.00 | 0.33 | 프로젝트에 안 맞는 에이전트를 뺌 |
@@ -165,7 +165,7 @@ orchestra/
 ├── hooks/             # SessionStart
 ├── evals/             # eval 사례 13개 · metrics.yml(지표 원본) · BENCHMARKS.md(생성 파일)
 └── skills/
-    ├── inYourOwnWord/
+    ├── inYourOwnWords/
     ├── conduct/
     ├── toMeMyAgents/
     ├── pick_model/
@@ -177,4 +177,4 @@ orchestra/
 
 [MIT](LICENSE) © 2026 1ncarnati0n
 
-`/inYourOwnWord`는 Lauren Tan([@poteto](https://x.com/poteto))의 pstack [`/in-your-own-words`](https://github.com/cursor/plugins/tree/main/pstack) 스킬(MIT)을 바탕으로 성공 기준 · 가정 표시 · 의도 카드 · 에이전트 어긋남 검사를 더해 확장했다. 질문 라운드 방식은 Matt Pocock의 `grilling` 스킬을 참고했다.
+`/inYourOwnWords`는 Lauren Tan([@poteto](https://x.com/poteto))의 pstack [`/in-your-own-words`](https://github.com/cursor/plugins/tree/main/pstack) 스킬(MIT)을 바탕으로 성공 기준 · 가정 표시 · 의도 카드 · 에이전트 어긋남 검사를 더해 확장했다. 질문 라운드 방식은 Matt Pocock의 `grilling` 스킬을 참고했다.
