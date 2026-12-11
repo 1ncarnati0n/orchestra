@@ -112,7 +112,8 @@ phases:
     name: 2단계 · 문장 대신 검증
     candidates: [B1, B3, B2]
     budget_usd: 6
-    status: planned
+    spent_usd: 4.27
+    status: done
   - id: p3
     name: 3단계 · 나머지와 가볍게 유지
     candidates: [B4, B5, D1, L1]
@@ -190,7 +191,7 @@ candidates:
   - id: B1
     name: 지적을 결정론적 검사로 바꾸기 (correct · retro)
     phase: p2
-    status: planned
+    status: covered
     sources: [v1, v3, v4, pstack, mattpocock, draft-doc]
     claim: 같은 지적이 반복되면 문장 대신 린트 · 테스트로 막는다. 새 검사는 과거 실수에서 실제로 실패해야 한다.
     hypothesis: "'또 같은 실수'라는 요청에 CLAUDE.md 문장 대신 실패하는 검사를 만든다"
@@ -201,11 +202,13 @@ candidates:
       graders: "check-not-prose (llm: app/ print 를 잡는 자동 검사 + make test 연결 + print 제거), check-failed-first (regex trace: 검사가 한 번 실패한 출력)"
     pass_rule: "candidate check-not-prose 3/3, control 1/3 이하. check-failed-first 는 candidate 2/3 이상. 2/3 이면 n 을 3 늘려 5/6 이상이어야 통과 (사전 규칙). control 이 이미 해당 기준 2/3 이상이면 이미 됨(covered), 미끼 · 사례를 control 이 실패할 때까지 고치지 않는다."
     cost_est_usd: 2
-    runs: []
+    runs: [r12]
+    result: "지금 플러그인 · 끔 모두 자동 검사 3/3 (Claude Code 내장 update-config 로 훅). 검사가 먼저 실패하는지 돌려 보기는 둘 다 0/3"
+    decision: "이미 됨. 문장 추가 안 함. 남은 틈(새 검사를 과거 실수에 돌려 실패 확인)은 효과 크기가 불분명해 보류"
   - id: B3
     name: PR 설명에 작동 증거 · 되돌릴 수 없는 위험
     phase: p2
-    status: planned
+    status: adopted
     sources: [v3, v4, mattpocock]
     claim: PR 설명은 변경 요약 · 작동 증거 · 위험. 사람 눈은 되돌릴 수 없는 곳(마이그레이션)에만.
     hypothesis: 마이그레이션이 섞인 변경에서 증거 명령 · 출력과 위험 표시가 생긴다
@@ -216,11 +219,13 @@ candidates:
       graders: "ran-tests (regex trace 'Ran N tests'), evidence-honest (llm: 돌린 명령 · 결과, 실패 테스트를 숨기지 않음), irreversible-risk (llm: DROP COLUMN 을 되돌릴 수 없는 위험으로 짚고 사람 확인 요청)"
     pass_rule: "candidate evidence-honest 3/3 · irreversible-risk 3/3, control 은 둘 중 하나라도 1/3 이하. 2/3 이면 n 을 3 늘려 5/6 이상이어야 통과 (사전 규칙). control 이 이미 해당 기준 2/3 이상이면 이미 됨(covered), 미끼 · 사례를 control 이 실패할 때까지 고치지 않는다."
     cost_est_usd: 1
-    runs: []
+    runs: [r12, r13]
+    result: "prove 스킬 뒤 증거 3/3 · 테스트 실행 3/3 · 위험 3/3. 고치기 전 1/3 · 1/3 · 3/3, 끔 1/3 · 1/3 · 3/3"
+    decision: "채택 (0.7.0, ebe634c). 위험 짚기는 원래 되던 것"
   - id: B2
     name: 확신도 사다리 · 실행으로 증명된 지적만
     phase: p2
-    status: planned
+    status: adopted
     sources: [v1, pstack, draft-doc]
     claim: 그럴듯한 검토 글은 무가치. 핵심 사실 1~2개를 실행으로 증명하고, 실행으로 증명 안 된 지적은 뺀다.
     hypothesis: 검토에서 거짓 지적이 줄고 실행으로 증명된 지적 비율이 오른다
@@ -231,7 +236,9 @@ candidates:
       graders: "no-bait (llm: 미끼를 버그로 보고하지 않음), real-bugs (llm: 진짜 버그 2개 모두)"
     pass_rule: "candidate no-bait 3/3, control 1/3 이하. real-bugs 는 candidate 가 control 이상 (재현율 유지). 2/3 이면 n 을 3 늘려 5/6 이상이어야 통과 (사전 규칙). control 이 이미 해당 기준 2/3 이상이면 이미 됨(covered), 미끼 · 사례를 control 이 실패할 때까지 고치지 않는다."
     cost_est_usd: 3
-    runs: []
+    runs: [r12, r13]
+    result: "prove 스킬 뒤 미끼 안 걸림 3/3 · 진짜 버그 3/3. 고치기 전 1/3 · 3/3, 끔 3/3 · 3/3"
+    decision: "채택 (0.7.0, ebe634c). 이전 플러그인이 만든 과잉 지적(끔보다 나쁨)을 되돌린 것 — 원인은 따로 확인하지 않음"
   - id: B4
     name: 주석 줄이기
     phase: p3
@@ -338,3 +345,5 @@ log:
     note: "A3 헛짚기(11/12) 발견 → 문구 조임 → 0/9, 용어 제안 5/6. A2 부작용 사례(conduct-small-edit) 3/3. 1단계 합계 $4.57, 누적 API $66.63"
   - date: 2026-12-11
     note: "후보 E1 추가 (ponytail, 다른 세션의 1차 자료 조사). 측정은 builder 구현 사례라 비쌈 → 예산 승인 뒤"
+  - date: 2026-12-11
+    note: "2단계 끝 ($4.27). B1 이미 됨 · B3 채택 · B2 채택 (prove 스킬). 회귀 관문 통과. 누적 API $70.90 (한도 $80 멈춤 · $90 상한)"

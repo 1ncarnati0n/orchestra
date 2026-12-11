@@ -42,6 +42,7 @@
 |---|---|
 | `orchestra:pick_model` | model · effort 기준 원본: 띄울지 판단, 세 축, 표, 애매한 경우, 실패 원인별 조치 |
 | `orchestra:ux_verify` | UX 검증: 숫자 직접 계산 · 출처 직접 열기 · 근거 없으면 시험 계획. 근거 세기 표, WCAG 대비 계산 스크립트, 큰 검토용 전체 절차(`references/full-review.md`) 포함 |
+| `orchestra:prove` | 실행으로 증명한 것만 말하기: PR 설명은 돌린 테스트 결과(실패 포함)와 되돌릴 수 없는 위험, 버그 검토는 실행으로 확인한 지적만. 모델이 스스로 부른다 |
 | `orchestra:team_build` | 큰 변경(swarm 형태) 절차: 의도 확인 → 검토 팀 → 결정 문서 → P0 → 물결별 구현 → 통합 · 재검수 → 눈으로 확인 관문 |
 
 다른 플러그인과 이름이 겹치면 `/orchestra:conduct`처럼 플러그인 이름을 붙여 부른다.
@@ -126,7 +127,7 @@ flowchart LR
 
 ## 검증 (eval)
 
-`claude plugin eval`(CLI 명령)로 같은 사례를 플러그인 켬 · 끔으로 비교한다. 사례 17개 · 측정 14차례 (API $66.63). 0.5.0~0.7.0 측정, sonnet 기준 (opus는 표시).
+`claude plugin eval`(CLI 명령)로 같은 사례를 플러그인 켬 · 끔으로 비교한다. 사례 20개 · 측정 16차례 (API $70.90). 0.5.0~0.7.0 측정, sonnet 기준 (opus는 표시).
 
 | 기능 | 켬 | 끔 | 한 줄 |
 |---|---|---|---|
@@ -134,6 +135,8 @@ flowchart LR
 | `/conduct` 미정 사항 먼저 묻기 | 질문 3/3 | 구현 3/3 | 켬은 파일을 안 고치고 추천안과 함께 질문 |
 | `/conduct` 크고 모호한 요청 (0.7.0) | 의도 확인 3/3 | 구현 시도 3/3 | '미정' 낱말이 없어도 새 기능 · 여러 파일이면 먼저 확인. 작은 일은 그대로 바로 |
 | `/inYourOwnWords` 엇갈린 용어 짚기 (0.7.0) | 5/6 | 0/3 | refund · reversal · chargeback 처럼 섞인 이름을 짚고 맞출 용어 제안 |
+| `prove` PR 설명 (0.7.0) | 3/3 | 1/3 | 테스트를 실제로 돌리고 실패를 숨기지 않음 |
+| `prove` 검토 미끼 거르기 (0.7.0) | 3/3 | 3/3 (이전 플러그인 1/3) | 실행하면 반증되는 지적을 버그로 올리지 않음 |
 | `pick_model` model · effort 명시 | 1.00 | 0.25 | opus도 같음 |
 | `/toMeMyAgents` 맞춤 구성 | 1.00 | 0.33 | 프로젝트에 안 맞는 에이전트를 뺌 |
 | `/conduct` 비용 관문 | 같음 | 같음 | 결과는 같고 비용은 같거나 절반 (3,300 · 5,600 · 21,000줄 검토) |
@@ -175,6 +178,7 @@ orchestra/
     ├── toMeMyAgents/
     ├── pick_model/
     ├── team_build/
+    ├── prove/         # PR 설명 · 검토 지적은 실행으로 증명
     └── ux_verify/     # references/evidence.md · full-review.md · scripts/contrast.py
 ```
 

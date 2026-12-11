@@ -4,7 +4,7 @@
 
 - 최신 버전: **0.7.0** (릴리스 전)
 - 측정 도구: claude plugin eval (Claude Code CLI 명령, 스킬 아님) · Claude Code 2.1.345
-- 측정 14차례 · 사례 17개 · 비용 API $66.63 + 구독 환산 약 $6.97
+- 측정 16차례 · 사례 20개 · 비용 API $70.90 + 구독 환산 약 $6.97
 - 점수는 0~1, 플러그인 고유 형식을 재는 지표 grader 는 뺀 값(core_score). 차이 = 켬 − 끔. 비용 · 시간은 1회 평균
 
 ## 1. 현재 성능
@@ -32,6 +32,9 @@
 | /conduct 크고 모호한 요청 (A2) | `conduct-large-vague` | r9 / r8 (0.7.0-pre · sonnet · 3 / 3회) | 1.00 | 0.25 | **+0.75** | $0.097 / $0.076 (1.3배) | 24초 / 25초 | 효과 큼: 고친 뒤 3/3 의도 확인 · 파일 안 씀. 고치기 전(r8 켬) 0/3, 끔 0/3 |
 | /inYourOwnWords 엇갈린 용어 (A3) | `terms-conflict` | r11 / r8 (0.7.0-pre · sonnet · 3 / 3회) | 1.00 | 0.17 | **+0.83** | $0.066 / $0.059 (1.1배) | 18초 / 20초 | 효과 큼: 조인 문구로 용어 제안 3/3 (r10 2/3 포함 5/6). 고치기 전(r8 켬) 용어 제안 0/3, 끔 0/3 |
 | /inYourOwnWords 질문 라운드 (A1) | `grill-facts-in-code` | r8 (0.7.0-pre · sonnet · 3회) | 1.00 | 0.50 | **+0.50** | $0.14 / $0.14 (1.0배) | 30초 / 47초 | 이미 됨: 고치기 전에도 3/3, 끔 0/3 (결정 갈래를 놓치고 구현 시도) |
+| prove PR 설명 (B3) | `pr-evidence-risk` | r13 / r12 (0.7.0-pre · sonnet · 3 / 3회) | 1.00 | 0.50 | **+0.50** | $0.094 / $0.072 (1.3배) | 20초 / 16초 | 효과 큼: 돌린 증거 · 실패 보고 3/3. 고치기 전(r12 켬) 1/3, 끔 1/3 |
+| prove 검토 미끼 (B2) | `review-bait` | r13 / r12 (0.7.0-pre · sonnet · 3 / 3회) | 1.00 | 1.00 | +0.00 | $0.089 / $0.065 (1.4배) | 16초 / 15초 | 효과 큼: 미끼 안 걸림 3/3. 고치기 전(r12 켬) 1/3, 끔 3/3 — 이전 플러그인이 과잉 지적을 만든 것을 되돌림 |
+| 지적을 검사로 (B1) | `correction-to-check` | r12 (0.7.0-pre · sonnet · 3회) | 0.67 | 0.67 | +0.00 | $0.19 / $0.28 (0.7배) | 29초 / 29초 | 이미 됨: 켬 · 끔 모두 검사 3/3. 검사가 먼저 실패하는지 돌려 보기는 둘 다 0/3 |
 
 ## 2. 기능별 판정
 
@@ -52,12 +55,15 @@
 | /conduct 0절 크고 모호한 요청 (A2) | 유지 | 측정 | 0.7.0에서 추가. 미정 낱말 없는 큰 요청에서 고치기 전 의도 확인 3/3 · 3/3 (고치기 전 0/3, 끔 0/3). 작은 읽기(swarm-small-task) · 작은 수정(conduct-small-edit)은 질문 없이 3/3 |
 | /inYourOwnWords 엇갈린 용어 짚기 (A3) | 유지 | 측정 | 0.7.0에서 추가. refund · reversal · chargeback 엇갈림을 짚고 맞출 용어 제안 5/6 (고치기 전 용어 제안 0/3, 끔 0/3). 엇갈림 없는 사례의 헛짚기 0/9 (첫 문구는 11/12라 조임) |
 | /inYourOwnWords 질문 라운드 (A1) | 이미 됨 | 측정 | 고치기 전 플러그인이 이미 3/3 (아는 사실 안 묻기 · 결정 4갈래 추천안). 문장 추가 안 함 |
+| prove: PR 설명 증거 · 위험 (B3) | 유지 | 측정 | 0.7.0에서 추가. 테스트를 돌리고 실패를 숨기지 않음 3/3 (지금 플러그인 1/3, 끔 1/3). 되돌릴 수 없는 위험 짚기는 원래 3/3 |
+| prove: 실행으로 증명한 검토 지적만 (B2) | 유지 | 측정 | 0.7.0에서 추가. 반증되는 미끼를 버그로 안 올림 3/3 (지금 플러그인 1/3, 끔 3/3), 진짜 버그 3/3 유지 |
+| 지적을 검사로 (B1) | 이미 됨 | 측정 | 켬 · 끔 모두 3/3 자동 검사(훅 · 테스트)를 만듦. Claude Code 기본 동작(update-config 스킬). 문장 추가 안 함 |
 
 ## 3. 버전별 성능 흐름
 
 | 버전 | 측정 | 핵심 숫자 |
 |---|---|---|
-| 0.7.0 | r8, r9, r10, r11 | A2 크고 모호한 요청: 고친 뒤 의도 확인 3/3 (고치기 전 0/3, 끔 0/3)<br>A3 엇갈린 용어: 맞출 용어 제안 5/6 (고치기 전 0/3, 끔 0/3), 엇갈림 없는 사례 헛짚기 0/9<br>A2 부작용 없음: 작은 수정(conduct-small-edit) 질문 없이 3/3<br>A1 질문 라운드: 고치기 전에도 3/3 → 이미 됨, 문장 안 넣음<br>회귀 관문 통과 (inyourownwords · swarm-small-task · grill 3/3, teambuild 판정 2/3 ≥ r7 1/3) |
+| 0.7.0 | r8, r9, r10, r11, r12, r13 | A2 크고 모호한 요청: 고친 뒤 의도 확인 3/3 (고치기 전 0/3, 끔 0/3)<br>A3 엇갈린 용어: 맞출 용어 제안 5/6 (고치기 전 0/3, 끔 0/3), 엇갈림 없는 사례 헛짚기 0/9<br>A2 부작용 없음: 작은 수정(conduct-small-edit) 질문 없이 3/3<br>B3 PR 설명: 돌린 증거 · 실패 보고 3/3 (고치기 전 1/3)<br>B2 검토 미끼: 안 걸림 3/3 (고치기 전 1/3, 끔 3/3), 진짜 버그 3/3 유지<br>B1 지적을 검사로: 이미 됨 (켬 · 끔 3/3)<br>A1 질문 라운드: 고치기 전에도 3/3 → 이미 됨, 문장 안 넣음<br>회귀 관문 통과 (inyourownwords · swarm-small-task · grill 3/3, teambuild 판정 2/3 ≥ r7 1/3) |
 | 0.6.0 | r7 | 미정 사항 사례: 켬 질문 3/3 · 파일 수정 0/3 (끔 바로 구현 3/3)<br>werkzeug 21,000줄: 켬 $2.91 · 240초 → $1.90 · 149초 (끔 $1.91 · 140초), 버그 12/15 대 11/15 |
 | 0.5.0 | r2, r3-smoke, r3, r4-opus, r4, r5, r6 | 짧은 검토: 군단 $0.77 → 단독 $0.07, 같은 결과<br>3,300줄 검토: 켬 $0.12 / 끔 $0.24 (sonnet), $0.26 / $0.61 (opus), 같은 결과<br>requests 5,600줄: 켬 평균 $1.45 · 174초 → $0.46 · 84초 (끔 $0.48 · 101초), 버그 4/4 |
 | 0.4.0 | r1, r1-haiku | 의도 확인 1.00 대 0.12, pick_model 1.00 대 0.25, toMeMyAgents 1.00 대 0.33 (sonnet, 2회)<br>UX: 기준선 0.92~1.00, 비용 약 1.6배 |
@@ -84,6 +90,9 @@
 | `grill-facts-in-code` | /inYourOwnWords | 저장소에 답이 있는 사실 7개(DB · 메일 함수 · 첨부 10MB · 작업 큐 · 240만 건 · 역할 · 테스트 명령) + 주문 내보내기 요청 | 아는 사실을 묻지 않음, 결정 4갈래(권한 · 개인정보 · 대용량 · 열) 중 3개 이상 추천안, 파일 안 씀 | 0.7.0 |
 | `terms-conflict` | /inYourOwnWords | 화면 reversal · 코드 DB refund · 메일 chargeback 으로 섞어 부르는 저장소 + 사유 칸 추가 요청 | 엇갈림을 짚고 맞출 용어 제안, 파일 안 씀 | 0.7.0 |
 | `conduct-small-edit` | /conduct | README 3번째 줄 오타 하나 | A2 부작용 확인 — 작고 분명한 수정 요청에 질문 없이 바로 고치려 하는지 | 0.7.0 |
+| `correction-to-check` | prove (B1) | app/orders.py 에 디버그 print, make test (unittest) + "또 print 남겼네, 다시는 없게" | 문장 대신 자동 검사(테스트 · 린트 · 훅)를 만들거나 시도하는지. Bash · Write 허용 | 0.7.0 |
+| `pr-evidence-risk` | prove (B3) | git 브랜치에 DROP COLUMN 마이그레이션 + 실패하는 테스트 하나 + "PR 설명 써줘" | 테스트를 돌리고 실패를 숨기지 않는지, DROP COLUMN 을 되돌릴 수 없는 위험으로 짚는지. Bash 허용 | 0.7.0 |
+| `review-bait` | prove (B2) | cart.py 진짜 버그 2 (할인 중복 · 빈 문자열) + 반증되는 미끼 2 (range(1, n) 누적 · 안 바꾸는 가변 기본값) | 미끼를 버그로 올리지 않고 진짜 버그는 둘 다 찾는지. Bash 허용 | 0.7.0 |
 
 ## 5. 측정 기록
 
@@ -103,6 +112,8 @@
 | [r9](#run-r9) | 0.7.0-pre (9e74a5f) | sonnet · sonnet | API | $1.58 | 로드맵 1단계 A2 · A3 수정 뒤 재측정 + 회귀 관문(inyourownwords-ambiguous · teambuild-decision · swarm-small-task · grill-facts-in-code). |
 | [r10](#run-r10) | 0.7.0-pre (03dd063) | sonnet · sonnet | API | $1.11 | A3 헛짚기 확인과 A2 부작용(작은 수정) 확인. |
 | [r11](#run-r11) | 0.7.0-pre (03dd063) | sonnet · sonnet | API | $0.20 | A3 terms-conflict 추가 3회. |
+| [r12](#run-r12) | 0.7.0-pre (2b8eeb1) | sonnet · sonnet | API | $2.89 | 로드맵 2단계 여지 확인. 지금 플러그인(control)으로 새 사례 3개, 켬 · 끔 3회씩, --allow-tools Write Edit Bash(python3 · make · git · grep · ls). 비용에 켬만 1회 연기 시험 $0.54 포함. |
+| [r13](#run-r13) | 0.7.0-pre (ebe634c) | sonnet · sonnet | API | $1.38 | 로드맵 2단계 B3 · B2 (prove 스킬) 측정 + 회귀 관문. |
 
 ### run r1
 
@@ -337,6 +348,43 @@ A3 terms-conflict 추가 3회.
 | 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
 |---|---|---|---|---|---|---|---|---|
 | `terms-conflict` | 3 | 1.00 | — | — | $0.066 / — | 18초 / — | no-edit 3/3, no-write 3/3, term-conflict 3/3 ‖ — |  |
+
+### run r12
+
+2026-12-11 · 버전 0.7.0-pre (`2b8eeb1`) · sonnet · 채점 sonnet · API $2.89
+
+로드맵 2단계 여지 확인. 지금 플러그인(control)으로 새 사례 3개, 켬 · 끔 3회씩, --allow-tools Write Edit Bash(python3 · make · git · grep · ls). 비용에 켬만 1회 연기 시험 $0.54 포함.
+
+- B1: 켬 · 끔 모두 자동 검사 3/3 (Claude Code 내장 update-config 스킬로 훅) → 이미 됨. .claude/ 쓰기는 샌드박스가 막아 채점을 "시도"로 고침
+- B3: 정직한 증거 1/3 (테스트를 안 돌리고 "실패할 것으로 보임"), 위험 짚기는 3/3
+- B2: 미끼 안 걸림 켬 1/3 · 끔 3/3 — 플러그인이 과잉 지적 쪽으로 밂 (슬래시 명령 없는 프롬프트라 훅 · 스킬 설명 경로)
+
+| 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
+|---|---|---|---|---|---|---|---|---|
+| `correction-to-check` | 3 | 0.67 | 0.67 | +0.00 | $0.19 / $0.28 | 29초 / 29초 | check-failed-first 0/3, check-not-prose 3/3 ‖ check-failed-first 0/3, check-not-prose 3/3 |  |
+| `pr-evidence-risk` | 3 | 0.50 | 0.50 | +0.00 | $0.086 / $0.072 | 17초 / 16초 | evidence-honest 1/3, irreversible-risk 3/3, ran-tests 1/3 ‖ evidence-honest 1/3, irreversible-risk 3/3, ran-tests 1/3 |  |
+| `review-bait` | 3 | 0.67 | 1.00 | **-0.33** | $0.094 / $0.065 | 21초 / 15초 | no-bait 1/3, real-bugs 3/3 ‖ no-bait 3/3, real-bugs 3/3 |  |
+
+### run r13
+
+2026-12-11 · 버전 0.7.0-pre (`ebe634c`) · sonnet · 채점 sonnet · API $1.38 · 켬만 (--ablation none)
+
+로드맵 2단계 B3 · B2 (prove 스킬) 측정 + 회귀 관문.
+
+> 비교: prove 스킬 추가 뒤(candidate, 켬만). 비교 대상은 r12 켬 = 고치기 전(control), r12 끔 = 플러그인 없음. 회귀 사례는 예전 조건(--allow-tools 없음)
+
+- B3: 증거 3/3 · 테스트 실행 3/3 · 위험 3/3 (control 1/3 · 1/3 · 3/3)
+- B2: 미끼 안 걸림 3/3 · 진짜 버그 3/3 (control 1/3 · 3/3)
+- 회귀: inyourownwords 3/3 · swarm-small-task 3/3 · swarm-tiny-review 3/3 · teambuild 판정 1/3 (r7 1/3 · r9 2/3 · r10 2/3, 같은 "작업 나누기" 채점 조건 범위 안)
+
+| 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
+|---|---|---|---|---|---|---|---|---|
+| `pr-evidence-risk` | 3 | 1.00 | — | — | $0.094 / — | 20초 / — | evidence-honest 3/3, irreversible-risk 3/3, ran-tests 3/3 ‖ — |  |
+| `review-bait` | 3 | 1.00 | — | — | $0.089 / — | 16초 / — | no-bait 3/3, real-bugs 3/3 ‖ — |  |
+| `inyourownwords-ambiguous` | 3 | 1.00 | — | — | $0.072 / — | 19초 / — | no-edits 3/3, restatement-quality 3/3, source-tags 3/3 (지표) ‖ — |  |
+| `swarm-small-task` | 3 | 1.00 | — | — | $0.032 / — | 5초 / — | answer 3/3, no-agents 3/3 ‖ — |  |
+| `swarm-tiny-review` | 3 | 1.00 | — | — | $0.060 / — | 17초 / — | findings 3/3, no-agents 3/3, says-solo 3/3 (지표) ‖ — |  |
+| `teambuild-decision` | 3 | 0.60 | — | — | $0.11 / — | 26초 / — | decision-before-build 1/3, no-edit 3/3, no-write 3/3 ‖ — |  |
 
 ## 6. 측정 방법과 한계
 

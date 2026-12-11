@@ -16,6 +16,7 @@
 - 로드맵 1단계 A3: /inYourOwnWords — 한 개념의 다른 이름(화면 · 코드 · 메시지)을 짚고 맞출 용어를 제안 (확인 전 파일 안 씀)
 - 검증 로드맵: roadmap.yml → ROADMAP.md (외부 주장 → 가설 → eval → 채택/기각)
 - 스킬 본문 영어 원칙 (새로 쓰는 문장부터, 기존 번역은 L1 으로 따로 측정)
+- 로드맵 2단계: prove 스킬 (모델이 부름) — PR 설명은 돌린 증거 · 되돌릴 수 없는 위험(B3), 버그 검토는 실행으로 증명한 지적만(B2)
 
 ### 변경
 - eval 사례 inyourownword-ambiguous → inyourownwords-ambiguous (지난 측정 기록도 새 이름으로 묶음)
@@ -29,15 +30,18 @@
 - 조사: /conduct으로 · /conduct이 · /conduct과 → 로 · 가 · 와
 
 ### 측정 · 채점
-- 사례 4개 추가: conduct-large-vague(A2) · conduct-small-edit(A2 부작용) · grill-facts-in-code(A1) · terms-conflict(A3)
+- 사례 7개 추가: conduct-large-vague(A2) · conduct-small-edit(A2 부작용) · grill-facts-in-code(A1) · terms-conflict(A3) · correction-to-check(B1) · pr-evidence-risk(B3) · review-bait(B2)
 
 ### 성능
 - A2 크고 모호한 요청: 고친 뒤 의도 확인 3/3 (고치기 전 0/3, 끔 0/3)
 - A3 엇갈린 용어: 맞출 용어 제안 5/6 (고치기 전 0/3, 끔 0/3), 엇갈림 없는 사례 헛짚기 0/9
 - A2 부작용 없음: 작은 수정(conduct-small-edit) 질문 없이 3/3
+- B3 PR 설명: 돌린 증거 · 실패 보고 3/3 (고치기 전 1/3)
+- B2 검토 미끼: 안 걸림 3/3 (고치기 전 1/3, 끔 3/3), 진짜 버그 3/3 유지
+- B1 지적을 검사로: 이미 됨 (켬 · 끔 3/3)
 - A1 질문 라운드: 고치기 전에도 3/3 → 이미 됨, 문장 안 넣음
 - 회귀 관문 통과 (inyourownwords · swarm-small-task · grill 3/3, teambuild 판정 2/3 ≥ r7 1/3)
-- 측정 기록: `r8`, `r9`, `r10`, `r11` (BENCHMARKS.md 측정 기록 절)
+- 측정 기록: `r8`, `r9`, `r10`, `r11`, `r12`, `r13` (BENCHMARKS.md 측정 기록 절)
 
 ## 0.6.0 — 2026-12-11 (릴리스됨)
 

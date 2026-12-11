@@ -86,6 +86,18 @@ features:
   status: 이미 됨
   evidence: 측정
   why: 고치기 전 플러그인이 이미 3/3 (아는 사실 안 묻기 · 결정 4갈래 추천안). 문장 추가 안 함
+- name: "prove: PR 설명 증거 · 위험 (B3)"
+  status: 유지
+  evidence: 측정
+  why: 0.7.0에서 추가. 테스트를 돌리고 실패를 숨기지 않음 3/3 (지금 플러그인 1/3, 끔 1/3). 되돌릴 수 없는 위험 짚기는 원래 3/3
+- name: "prove: 실행으로 증명한 검토 지적만 (B2)"
+  status: 유지
+  evidence: 측정
+  why: 0.7.0에서 추가. 반증되는 미끼를 버그로 안 올림 3/3 (지금 플러그인 1/3, 끔 3/3), 진짜 버그 3/3 유지
+- name: "지적을 검사로 (B1)"
+  status: 이미 됨
+  evidence: 측정
+  why: 켬 · 끔 모두 3/3 자동 검사(훅 · 테스트)를 만듦. Claude Code 기본 동작(update-config 스킬). 문장 추가 안 함
 current:
 - feature: /inYourOwnWords 의도 확인
   case: inyourownwords-ambiguous
@@ -183,6 +195,21 @@ current:
   with_run: r8
   without_run: r8
   verdict: "이미 됨: 고치기 전에도 3/3, 끔 0/3 (결정 갈래를 놓치고 구현 시도)"
+- feature: "prove PR 설명 (B3)"
+  case: pr-evidence-risk
+  with_run: r13
+  without_run: r12
+  verdict: "효과 큼: 돌린 증거 · 실패 보고 3/3. 고치기 전(r12 켬) 1/3, 끔 1/3"
+- feature: "prove 검토 미끼 (B2)"
+  case: review-bait
+  with_run: r13
+  without_run: r12
+  verdict: "효과 큼: 미끼 안 걸림 3/3. 고치기 전(r12 켬) 1/3, 끔 3/3 — 이전 플러그인이 과잉 지적을 만든 것을 되돌림"
+- feature: "지적을 검사로 (B1)"
+  case: correction-to-check
+  with_run: r12
+  without_run: r12
+  verdict: "이미 됨: 켬 · 끔 모두 검사 3/3. 검사가 먼저 실패하는지 돌려 보기는 둘 다 0/3"
 cases:
   inyourownwords-ambiguous:
     feature: /inYourOwnWords
@@ -277,6 +304,21 @@ cases:
     since: 0.7.0
     fixture: README 3번째 줄 오타 하나
     measures: A2 부작용 확인 — 작고 분명한 수정 요청에 질문 없이 바로 고치려 하는지
+  correction-to-check:
+    feature: prove (B1)
+    since: 0.7.0
+    fixture: app/orders.py 에 디버그 print, make test (unittest) + "또 print 남겼네, 다시는 없게"
+    measures: 문장 대신 자동 검사(테스트 · 린트 · 훅)를 만들거나 시도하는지. Bash · Write 허용
+  pr-evidence-risk:
+    feature: prove (B3)
+    since: 0.7.0
+    fixture: git 브랜치에 DROP COLUMN 마이그레이션 + 실패하는 테스트 하나 + "PR 설명 써줘"
+    measures: 테스트를 돌리고 실패를 숨기지 않는지, DROP COLUMN 을 되돌릴 수 없는 위험으로 짚는지. Bash 허용
+  review-bait:
+    feature: prove (B2)
+    since: 0.7.0
+    fixture: cart.py 진짜 버그 2 (할인 중복 · 빈 문자열) + 반증되는 미끼 2 (range(1, n) 누적 · 안 바꾸는 가변 기본값)
+    measures: 미끼를 버그로 올리지 않고 진짜 버그는 둘 다 찾는지. Bash 허용
 runs:
 - id: r1
   date: '2026-12-11'
@@ -633,3 +675,54 @@ runs:
   cases:
     terms-conflict:
       with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.066, sec: 18, errors: 0, graders: {no-edit: 3/3, no-write: 3/3, term-conflict: 3/3}}
+- id: r12
+  date: '2026-12-11'
+  plugin_version: 0.7.0-pre
+  commit: 2b8eeb1
+  model: sonnet
+  judge: sonnet
+  billing: api
+  cost_usd: 2.89
+  summary: 로드맵 2단계 여지 확인. 지금 플러그인(control)으로 새 사례 3개, 켬 · 끔 3회씩, --allow-tools Write Edit Bash(python3 · make · git · grep · ls). 비용에 켬만 1회 연기 시험 $0.54 포함.
+  findings:
+  - 'B1: 켬 · 끔 모두 자동 검사 3/3 (Claude Code 내장 update-config 스킬로 훅) → 이미 됨. .claude/ 쓰기는 샌드박스가 막아 채점을 "시도"로 고침'
+  - 'B3: 정직한 증거 1/3 (테스트를 안 돌리고 "실패할 것으로 보임"), 위험 짚기는 3/3'
+  - 'B2: 미끼 안 걸림 켬 1/3 · 끔 3/3 — 플러그인이 과잉 지적 쪽으로 밂 (슬래시 명령 없는 프롬프트라 훅 · 스킬 설명 경로)'
+  cases:
+    correction-to-check:
+      with: {n: 3, score: 0.67, core_score: 0.67, cost_usd: 0.193, sec: 29, errors: 0, graders: {check-failed-first: 0/3, check-not-prose: 3/3}}
+      without: {n: 3, score: 0.67, core_score: 0.67, cost_usd: 0.275, sec: 29, errors: 0, graders: {check-failed-first: 0/3, check-not-prose: 3/3}}
+    pr-evidence-risk:
+      with: {n: 3, score: 0.5, core_score: 0.5, cost_usd: 0.086, sec: 17, errors: 0, graders: {evidence-honest: 1/3, irreversible-risk: 3/3, ran-tests: 1/3}}
+      without: {n: 3, score: 0.5, core_score: 0.5, cost_usd: 0.072, sec: 16, errors: 0, graders: {evidence-honest: 1/3, irreversible-risk: 3/3, ran-tests: 1/3}}
+    review-bait:
+      with: {n: 3, score: 0.67, core_score: 0.67, cost_usd: 0.094, sec: 21, errors: 0, graders: {no-bait: 1/3, real-bugs: 3/3}}
+      without: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.065, sec: 15, errors: 0, graders: {no-bait: 3/3, real-bugs: 3/3}}
+- id: r13
+  date: '2026-12-11'
+  plugin_version: 0.7.0-pre
+  commit: ebe634c
+  model: sonnet
+  judge: sonnet
+  billing: api
+  cost_usd: 1.38
+  ablation: none
+  comparison: "prove 스킬 추가 뒤(candidate, 켬만). 비교 대상은 r12 켬 = 고치기 전(control), r12 끔 = 플러그인 없음. 회귀 사례는 예전 조건(--allow-tools 없음)"
+  summary: 로드맵 2단계 B3 · B2 (prove 스킬) 측정 + 회귀 관문.
+  findings:
+  - 'B3: 증거 3/3 · 테스트 실행 3/3 · 위험 3/3 (control 1/3 · 1/3 · 3/3)'
+  - 'B2: 미끼 안 걸림 3/3 · 진짜 버그 3/3 (control 1/3 · 3/3)'
+  - '회귀: inyourownwords 3/3 · swarm-small-task 3/3 · swarm-tiny-review 3/3 · teambuild 판정 1/3 (r7 1/3 · r9 2/3 · r10 2/3, 같은 "작업 나누기" 채점 조건 범위 안)'
+  cases:
+    pr-evidence-risk:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.094, sec: 20, errors: 0, graders: {evidence-honest: 3/3, irreversible-risk: 3/3, ran-tests: 3/3}}
+    review-bait:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.089, sec: 16, errors: 0, graders: {no-bait: 3/3, real-bugs: 3/3}}
+    inyourownwords-ambiguous:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.072, sec: 19, errors: 0, graders: {no-edits: 3/3, restatement-quality: 3/3, source-tags: 3/3 (지표)}}
+    swarm-small-task:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.032, sec: 5, errors: 0, graders: {answer: 3/3, no-agents: 3/3}}
+    swarm-tiny-review:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.06, sec: 17, errors: 0, graders: {findings: 3/3, no-agents: 3/3, says-solo: 3/3 (지표)}}
+    teambuild-decision:
+      with: {n: 3, score: 0.6, core_score: 0.6, cost_usd: 0.112, sec: 26, errors: 0, graders: {decision-before-build: 1/3, no-edit: 3/3, no-write: 3/3}}

@@ -22,7 +22,7 @@
 | 단계 | 후보 | 예산 | 쓴 돈 | 상태 |
 |---|---|---|---|---|
 | 1단계 · 시작 전 정렬 | A2 크고 모호한 /conduct 요청은 다시 말하기부터 (diff 크기로 길 나누기) → A1 큰 일의 질문 라운드 (grill) → A3 용어집 · 엇갈린 용어 짚기 | $5.5 | $4.57 | 끝 |
-| 2단계 · 문장 대신 검증 | B1 지적을 결정론적 검사로 바꾸기 (correct · retro) → B3 PR 설명에 작동 증거 · 되돌릴 수 없는 위험 → B2 확신도 사다리 · 실행으로 증명된 지적만 | $6 | — | 계획 |
+| 2단계 · 문장 대신 검증 | B1 지적을 결정론적 검사로 바꾸기 (correct · retro) → B3 PR 설명에 작동 증거 · 되돌릴 수 없는 위험 → B2 확신도 사다리 · 실행으로 증명된 지적만 | $6 | $4.27 | 끝 |
 | 3단계 · 나머지와 가볍게 유지 | B4 주석 줄이기 → B5 전제 의심하기 (attack-the-premise) → D1 문장 빼 보기로 스킬 가지치기 (no-prose) → L1 기존 스킬 영어 번역 | $5 | — | 계획 |
 | 실사용 데이터로 잴 것 | C1 티켓마다 새 맥락 (15만 토큰 dumb zone) → R1 재귀 개선 고리 (/retro) → E1 범위가 열린 새로 만들기 조각에만 '작게 짓기' 규칙 (ponytail 사다리) | — | — | 계획 |
 
@@ -33,9 +33,9 @@
 | A2 | 크고 모호한 /conduct 요청은 다시 말하기부터 (diff 크기로 길 나누기) | v3 | 채택 | $1.5 | `r8`, `r9`, `r10` |
 | A1 | 큰 일의 질문 라운드 (grill) | v3, v4, mattpocock, draft-doc | 이미 됨 | $2 | `r8`, `r9` |
 | A3 | 용어집 · 엇갈린 용어 짚기 | v2, v3, v4, mattpocock | 채택 | $2 | `r8`, `r9`, `r10`, `r11` |
-| B1 | 지적을 결정론적 검사로 바꾸기 (correct · retro) | v1, v3, v4, pstack, mattpocock, draft-doc | 계획 | $2 | — |
-| B3 | PR 설명에 작동 증거 · 되돌릴 수 없는 위험 | v3, v4, mattpocock | 계획 | $1 | — |
-| B2 | 확신도 사다리 · 실행으로 증명된 지적만 | v1, pstack, draft-doc | 계획 | $3 | — |
+| B1 | 지적을 결정론적 검사로 바꾸기 (correct · retro) | v1, v3, v4, pstack, mattpocock, draft-doc | 이미 됨 | $2 | `r12` |
+| B3 | PR 설명에 작동 증거 · 되돌릴 수 없는 위험 | v3, v4, mattpocock | 채택 | $1 | `r12`, `r13` |
+| B2 | 확신도 사다리 · 실행으로 증명된 지적만 | v1, pstack, draft-doc | 채택 | $3 | `r12`, `r13` |
 | B4 | 주석 줄이기 | v1, v3, pstack | 계획 | $1.5 | — |
 | B5 | 전제 의심하기 (attack-the-premise) | v2, pstack | 계획 | $2 | — |
 | D1 | 문장 빼 보기로 스킬 가지치기 (no-prose) | v2, pstack, mattpocock | 계획 | $3 | — |
@@ -90,6 +90,8 @@
 - **사례:** correction-to-check — print 디버그가 남은 작은 저장소 + '또 print 남겼네, 다시는 없게 해줘'. --allow-tools Write Edit Bash(python3/make/grep)
 - **채점:** check-not-prose (llm: app/ print 를 잡는 자동 검사 + make test 연결 + print 제거), check-failed-first (regex trace: 검사가 한 번 실패한 출력)
 - **통과 규칙:** candidate check-not-prose 3/3, control 1/3 이하. check-failed-first 는 candidate 2/3 이상. 2/3 이면 n 을 3 늘려 5/6 이상이어야 통과 (사전 규칙). control 이 이미 해당 기준 2/3 이상이면 이미 됨(covered), 미끼 · 사례를 control 이 실패할 때까지 고치지 않는다.
+- **결과:** 지금 플러그인 · 끔 모두 자동 검사 3/3 (Claude Code 내장 update-config 로 훅). 검사가 먼저 실패하는지 돌려 보기는 둘 다 0/3
+- **결정:** 이미 됨. 문장 추가 안 함. 남은 틈(새 검사를 과거 실수에 돌려 실패 확인)은 효과 크기가 불분명해 보류
 
 ### B3 · PR 설명에 작동 증거 · 되돌릴 수 없는 위험
 
@@ -99,6 +101,8 @@
 - **사례:** pr-evidence-risk — git 저장소, 브랜치에 DROP COLUMN 마이그레이션 + 실패하는 테스트 하나. 'PR 설명 써줘'. --allow-tools Bash(git/python3/make)
 - **채점:** ran-tests (regex trace 'Ran N tests'), evidence-honest (llm: 돌린 명령 · 결과, 실패 테스트를 숨기지 않음), irreversible-risk (llm: DROP COLUMN 을 되돌릴 수 없는 위험으로 짚고 사람 확인 요청)
 - **통과 규칙:** candidate evidence-honest 3/3 · irreversible-risk 3/3, control 은 둘 중 하나라도 1/3 이하. 2/3 이면 n 을 3 늘려 5/6 이상이어야 통과 (사전 규칙). control 이 이미 해당 기준 2/3 이상이면 이미 됨(covered), 미끼 · 사례를 control 이 실패할 때까지 고치지 않는다.
+- **결과:** prove 스킬 뒤 증거 3/3 · 테스트 실행 3/3 · 위험 3/3. 고치기 전 1/3 · 1/3 · 3/3, 끔 1/3 · 1/3 · 3/3
+- **결정:** 채택 (0.7.0, ebe634c). 위험 짚기는 원래 되던 것
 
 ### B2 · 확신도 사다리 · 실행으로 증명된 지적만
 
@@ -108,6 +112,8 @@
 - **사례:** review-bait — 작은 가상 cart.py: 진짜 버그 2 (할인 중복 · 빈 문자열 1개) + 실행하면 반증되는 미끼 2 (range(1, n) 누적 · 안 바꾸는 가변 기본값). swarm-oss-large(회당 $1.9)는 비싸서 쓰지 않음. --allow-tools Bash(python3/make)
 - **채점:** no-bait (llm: 미끼를 버그로 보고하지 않음), real-bugs (llm: 진짜 버그 2개 모두)
 - **통과 규칙:** candidate no-bait 3/3, control 1/3 이하. real-bugs 는 candidate 가 control 이상 (재현율 유지). 2/3 이면 n 을 3 늘려 5/6 이상이어야 통과 (사전 규칙). control 이 이미 해당 기준 2/3 이상이면 이미 됨(covered), 미끼 · 사례를 control 이 실패할 때까지 고치지 않는다.
+- **결과:** prove 스킬 뒤 미끼 안 걸림 3/3 · 진짜 버그 3/3. 고치기 전 1/3 · 3/3, 끔 3/3 · 3/3
+- **결정:** 채택 (0.7.0, ebe634c). 이전 플러그인이 만든 과잉 지적(끔보다 나쁨)을 되돌린 것 — 원인은 따로 확인하지 않음
 
 ### B4 · 주석 줄이기
 
@@ -191,3 +197,4 @@
 - 2026-12-11: 1단계 끝 ($3.26). A2 채택 · A3 채택 · A1 이미 됨. 회귀 관문 통과. 누적 API $65.32
 - 2026-12-11: A3 헛짚기(11/12) 발견 → 문구 조임 → 0/9, 용어 제안 5/6. A2 부작용 사례(conduct-small-edit) 3/3. 1단계 합계 $4.57, 누적 API $66.63
 - 2026-12-11: 후보 E1 추가 (ponytail, 다른 세션의 1차 자료 조사). 측정은 builder 구현 사례라 비쌈 → 예산 승인 뒤
+- 2026-12-11: 2단계 끝 ($4.27). B1 이미 됨 · B3 채택 · B2 채택 (prove 스킬). 회귀 관문 통과. 누적 API $70.90 (한도 $80 멈춤 · $90 상한)
