@@ -126,7 +126,7 @@ flowchart LR
 
 ## 검증 (eval)
 
-`theSwarm/evals/`에 `claude plugin eval` 사례 10개가 있다. 플러그인을 켠 상태와 끈 상태를 같은 사례로 비교한다. 결과와 개선 내역은 [`theSwarm/evals/RESULTS.md`](theSwarm/evals/RESULTS.md).
+`theSwarm/evals/`에 `claude plugin eval` 사례 10개가 있다. 플러그인을 켠 상태와 끈 상태를 같은 사례로 비교한다. 판단용 요약은 [`theSwarm/evals/REPORT.md`](theSwarm/evals/REPORT.md), 차수별 상세는 [`theSwarm/evals/RESULTS.md`](theSwarm/evals/RESULTS.md). 측정 도구는 `claude plugin eval`(CLI 명령, 스킬 아님).
 
 | 기능 | 켬 vs 끔 (sonnet, 5회) |
 |---|---|
