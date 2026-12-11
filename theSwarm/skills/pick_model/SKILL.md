@@ -50,7 +50,7 @@ Agent 도구를 부를 때마다 `subagent_type`, `model`, `effort`를 **셋 다
 | 원인 모를 버그 추적 | `builder-deep` | opus · high |
 | 새 상태 모델 · 여러 파일 구조 변경 · 까다로운 로직 | `builder-deep` | opus · high |
 | 업무 로직 검수 | `logic-reviewer` | opus · high |
-| 보안 · 금액 코드 검토 (읽기 전용) | `logic-reviewer` | sonnet · high (도메인 판단이 깊으면 opus · high) |
+| 보안 · 금액 코드 검토, 버그 찾기 (읽기 전용) | `logic-reviewer` | sonnet · medium (도메인 판단이 깊으면 opus · medium) |
 | 법 · 금액 · 보안 · 데이터 이관 **변경 실행** | `builder-deep` | opus · xhigh |
 
 표에 없는 일은 세 축으로 정한다.
@@ -61,7 +61,7 @@ Agent 도구를 부를 때마다 `subagent_type`, `model`, `effort`를 **셋 다
 - **수백 파일 이름 바꾸기**: 판단량 낮음, grep으로 검증 쉬움 → haiku · low를 파일 묶음별로 병렬
 - **"왜 느린지" 조사**: 읽기 전용이지만 원인 추론이 핵심 → opus · high (Explore 아님)
 - **검수자**: 검수 대상을 만든 에이전트보다 낮은 등급으로 두지 않는다
-- **보안 버그 찾기 (읽기 전용)**: 주제는 무겁지만 바꾸는 것이 없다 → sonnet · high. theSwarm eval: requests 5,600줄 보안 검토를 opus · xhigh 검토자 3개로 돌리면 $3.5 · 355초, 단독 sonnet은 $0.5 · 110초에 같은 결과
+- **보안 버그 찾기 (읽기 전용)**: 주제는 무겁지만 바꾸는 것이 없다 → sonnet · medium. theSwarm eval: requests 5,600줄을 opus · xhigh 검토자 3개로 돌리면 $3.5 · 355초, 단독 sonnet은 $0.5 · 110초에 같은 결과. werkzeug 21,000줄도 sonnet · high 검토자 5개가 기본 에이전트(지정 없음)보다 1.5배 비싸고 결과는 같음
 
 판단이 서지 않으면 한 단계 위로 시작한다.
 
