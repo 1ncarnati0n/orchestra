@@ -5,13 +5,13 @@
   },
   "metadata": {
     "description": "일마다 에이전트 군단을 편성하고 model · effort를 배정하는 Claude Code 플러그인",
-    "version": "0.3.0"
+    "version": "0.3.1"
   },
   "plugins": [
     {
       "name": "theSwarm",
       "description": "에이전트 군단 키트: 일을 분류해 팀을 편성하고, 에이전트마다 model · effort를 배정해 병렬로 돌린다.",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "author": {
         "name": "1ncarnati0n"
       },

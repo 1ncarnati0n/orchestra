@@ -1,5 +1,5 @@
 ---
-name: pick-model
+name: pick_model
 description: 서브에이전트를 띄울 때마다 model과 effort를 고르는 기준(세 축 · 표 · 실패 시 올리는 법). Agent 도구를 부르기 전에 쓴다. theSwarm 명령어들이 참고하는 기준 원본이다.
 user-invocable: false
 ---

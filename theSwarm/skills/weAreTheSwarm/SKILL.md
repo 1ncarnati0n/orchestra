@@ -35,7 +35,7 @@ disable-model-invocation: true
 | 수리 fix | 버그 | Explore → builder(또는 builder-deep) → 위험하면 logic-reviewer |
 | 기능 feature | 중간 크기 기능 | builder 1~2 → logic-reviewer 또는 ui-reviewer |
 | 화면 ui | 화면 변경 | builder → ui-reviewer → 사용자 눈 확인 |
-| 군집 swarm | 여러 조각으로 나눌 큰 변경 | `theSwarm:team-build` 스킬 절차 전체 |
+| 군집 swarm | 여러 조각으로 나눌 큰 변경 | `theSwarm:team_build` 스킬 절차 전체 |
 
 여러 형태가 섞이면 순서대로 잇는다 (예: 정찰 → 기능).
 
@@ -46,7 +46,7 @@ disable-model-invocation: true
 - 동시에 도는 에이전트는 **최대 5개**. 넘으면 물결(wave)로 나눈다.
 
 ## 4. 배정: model · effort
-`theSwarm:pick-model` 스킬의 세 축(판단량 → model, 틀렸을 때 비용 · 검증 쉬움 → effort)으로 조각마다 정한다.
+`theSwarm:pick_model` 스킬의 세 축(판단량 → model, 틀렸을 때 비용 · 검증 쉬움 → effort)으로 조각마다 정한다.
 **모든 Agent 호출에 `model`과 `effort`를 명시해 넣는다.** 이 스킬이 그렇게 지시한다.
 
 ## 5. 편성표 알리기
@@ -81,7 +81,7 @@ disable-model-invocation: true
 ## 7. 모으기 · 검증
 - 보고 맨 위 다시 말하기 3줄을 의도 카드와 먼저 견준다. 어긋나면 결과를 믿지 않고 다시 맡긴다.
 - 보고를 그대로 믿지 않는다. 핵심 주장은 직접 확인한다 (diff, 테스트, grep).
-- 실패하면 `theSwarm:pick-model` 스킬 4절(원인별 조치)대로 다시 맡긴다. 잘못 알아들은 것이면 등급이 아니라 브리프를 고친다.
+- 실패하면 `theSwarm:pick_model` 스킬 4절(원인별 조치)대로 다시 맡긴다. 잘못 알아들은 것이면 등급이 아니라 브리프를 고친다.
 - 조각끼리 충돌하면 파일 주인 표로 푼다. 브랜치 병합은 본 세션이 한다.
 - 검수 형태가 있으면 다음 물결로 reviewer를 띄운다.
 

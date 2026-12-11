@@ -5,7 +5,7 @@
 **일마다 에이전트 군단을 편성하고, 에이전트마다 model · effort를 배정해 병렬로 돌리는 Claude Code 플러그인**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![version](https://img.shields.io/badge/version-0.3.0-orange)
+![version](https://img.shields.io/badge/version-0.3.1-orange)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
 
 </div>
@@ -32,12 +32,14 @@
 | `/toMeMyAgents [초점]` | 지금 프로젝트를 읽고 이 프로젝트에 맞는 에이전트 구성을 추천한다. 승인하면 `.claude/agents/`에 만든다 |
 
 ### 숨은 스킬 (메뉴에 안 보임)
+이름 규칙: 사용자가 부르는 명령어는 `camelCase`, 숨긴 스킬은 `snake_case`.
+
 사용자가 부르는 명령어가 아니라, 위 명령어들과 Claude가 참고하는 부품이다. `user-invocable: false`라 슬래시 메뉴에는 나오지 않는다.
 
 | 스킬 | 하는 일 |
 |---|---|
-| `theSwarm:pick-model` | model · effort 기준 원본: 띄울지 판단, 세 축, 표, 애매한 경우, 실패 원인별 조치 |
-| `theSwarm:team-build` | 큰 변경(swarm 형태) 절차: 의도 확인 → 검토 팀 → 결정 문서 → P0 → 물결별 구현 → 통합 · 재검수 → 눈으로 확인 관문 |
+| `theSwarm:pick_model` | model · effort 기준 원본: 띄울지 판단, 세 축, 표, 애매한 경우, 실패 원인별 조치 |
+| `theSwarm:team_build` | 큰 변경(swarm 형태) 절차: 의도 확인 → 검토 팀 → 결정 문서 → P0 → 물결별 구현 → 통합 · 재검수 → 눈으로 확인 관문 |
 
 다른 플러그인과 이름이 겹치면 `/theSwarm:weAreTheSwarm`처럼 플러그인 이름을 붙여 부른다.
 
@@ -85,7 +87,7 @@ flowchart LR
 | fix | 버그 | Explore → builder → (위험하면) logic-reviewer |
 | feature | 중간 크기 기능 | builder 1~2 → reviewer |
 | ui | 화면 변경 | builder → ui-reviewer → 사용자 눈 확인 |
-| swarm | 여러 조각으로 나눌 큰 변경 | `team-build` 절차 전체 |
+| swarm | 여러 조각으로 나눌 큰 변경 | `team_build` 절차 전체 |
 
 동시에 도는 에이전트는 최대 5개. 큰 일, 6개 이상, 되돌리기 어려운 일은 편성표를 보여주고 승인을 받는다.
 
@@ -97,7 +99,7 @@ flowchart LR
 | 틀렸을 때 비용 | 법 · 금액 · 데이터 삭제 · 보안처럼 되돌리기 어렵나 | **effort** 올림 |
 | 검증 쉬움 | 테스트 · grep · 눈으로 바로 확인되나 | 쉬우면 **effort** 내림 |
 
-실패하면 원인부터 가린다: 잘못 알아들었으면 브리프를, 추론이 부족하면 effort → model 순으로 올린다. 기준표 원본은 [`theSwarm/skills/pick-model/SKILL.md`](theSwarm/skills/pick-model/SKILL.md) 한 곳이다.
+실패하면 원인부터 가린다: 잘못 알아들었으면 브리프를, 추론이 부족하면 effort → model 순으로 올린다. 기준표 원본은 [`theSwarm/skills/pick_model/SKILL.md`](theSwarm/skills/pick_model/SKILL.md) 한 곳이다.
 
 ## 에이전트
 
@@ -135,8 +137,8 @@ theSwarm/
     ├── inYourOwnWord/
     ├── weAreTheSwarm/
     ├── toMeMyAgents/
-    ├── pick-model/
-    └── team-build/
+    ├── pick_model/
+    └── team_build/
 ```
 
 ## 출처 · 라이선스
