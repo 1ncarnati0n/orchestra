@@ -1,6 +1,6 @@
 ---
 name: team_build
-description: 여러 조각으로 나눌 큰 변경을 에이전트 팀으로 돌리는 절차(의도 확인 → 검토 팀 → 결정 문서 → 기초 조각 → 물결별 병렬 구현 → 통합 · 재검수 → 눈으로 확인 관문). /conduct이 swarm 형태로 분류한 일, 또는 여러 파일 · 영역에 걸친 큰 변경을 맡을 때 쓴다.
+description: 여러 조각으로 나눌 큰 변경을 에이전트 팀으로 돌리는 절차(의도 확인 → 검토 팀 → 결정 문서 → 기초 조각 → 물결별 병렬 구현 → 통합 · 재검수 → 눈으로 확인 관문). /conduct가 swarm 형태로 분류한 일, 또는 여러 파일 · 영역에 걸친 큰 변경을 맡을 때 쓴다.
 user-invocable: false
 ---
 
@@ -18,7 +18,7 @@ user-invocable: false
 ## 2. 검토 팀 (병렬 · 읽기 전용)
 명세와 지금 코드의 차이를 영역별로 나눠 동시에 본다. 영역끼리 겹치지 않게 나눈다.
 - `researcher` (sonnet · medium): 영역별 차이표
-- `logic-reviewer` (opus · high): 업무 로직 · 결정 기록과의 충돌. 법 · 금액이면 xhigh
+- `logic-reviewer` (sonnet · medium): 업무 로직 · 결정 기록과의 충돌. 결정 기록 · 법제도 해석이 깊으면 opus · medium (읽기 전용이라 올리지 않는다, `orchestra:pick_model` 1절)
 - 넓은 탐색이 먼저 필요하면 `Explore` (haiku · low)를 앞 물결로 둔다
 
 차이표 형식:

@@ -53,7 +53,7 @@
    → 제가 이해한 것: 목표 · 문제 · 성공 기준 · 가정 … "맞다"
 /conduct
    → 단독 처리: 파일 4개 · 약 120줄 — 에이전트 비용이 이득보다 큼
-   (큰 구현이면) 에이전트 2개 (구현 builder-deep opus · xhigh, 검수 logic-reviewer opus · high) — 금액 계산
+   (큰 구현이면) 에이전트 2개 (구현 builder-deep opus · xhigh, 검수 logic-reviewer sonnet · medium) — 금액 계산
 /inYourOwnWords agents
    → 에이전트별 판정: 맞음 / 좁음 / 넘침 / 어긋남
 ```
@@ -116,7 +116,7 @@ flowchart LR
 | `orchestra:ui-reviewer` | sonnet · medium | 앱을 띄워 UI 검수 (보고만) |
 | `orchestra:ux-researcher` | sonnet · medium | 디자인 시스템 · 문서 검토, 근거 세기를 붙인 UX 제안 (보고서만) |
 | `orchestra:builder-deep` | opus · high | 새 상태 모델 · 구조 변경 · 까다로운 로직 구현 |
-| `orchestra:logic-reviewer` | opus · high | 업무 로직 검수 (읽기 전용) |
+| `orchestra:logic-reviewer` | sonnet · medium | 업무 로직 검수 (읽기 전용) |
 
 `orchestra:Explore`는 내장 `Explore`와 별개다.
 

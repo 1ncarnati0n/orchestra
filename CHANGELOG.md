@@ -13,6 +13,14 @@
 
 ### 변경
 - eval 사례 inyourownword-ambiguous → inyourownwords-ambiguous (지난 측정 기록도 새 이름으로 묶음)
+- 검토자 등급을 하나로: logic-reviewer 기본 opus · high → sonnet · medium (도메인 판단이 깊으면 opus · medium). 읽기 전용 검수자에게 xhigh 안 씀, '만든 에이전트보다 낮은 등급 금지' 규칙 삭제 (pick_model · team_build · README)
+- builder · builder-deep: 브리프가 준 worktree · 작업 브랜치에서만 커밋. 없으면 커밋하지 않고 바꾼 파일 목록만 보고
+
+### 수정
+- inYourOwnWords 제목 'In Your Own Word' → 'In Your Own Words'
+- ux_verify evidence.md 가 없는 'SKILL.md 3절 · 6절'을 가리키던 것 → full-review.md 3절 · 6절
+- contrast.py: --alpha 를 앞에 쓰면 죽던 것, --alpha 범위 (0~1) · 값 빠짐 · hex 아닌 글자 검사 (argparse)
+- 조사: /conduct으로 · /conduct이 · /conduct과 → 로 · 가 · 와
 
 ## 0.6.0 — 2026-12-11 (릴리스됨)
 

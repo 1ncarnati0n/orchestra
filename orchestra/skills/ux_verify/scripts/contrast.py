@@ -7,14 +7,14 @@
 
 출력: 비율과 기준 통과 여부 (글자 4.5 · 큰 글자 3 · 비텍스트 3).
 """
-import sys
+import argparse
 
 
 def hex_rgb(h):
     h = h.lstrip("#")
     if len(h) == 3:
         h = "".join(c * 2 for c in h)
-    if len(h) != 6:
+    if len(h) != 6 or any(c not in "0123456789abcdefABCDEF" for c in h):
         raise SystemExit(f"hex 색이 아님: {h}")
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
@@ -27,13 +27,22 @@ def lum(rgb):
     return 0.2126 * r + 0.7152 * g + 0.0722 * b
 
 
-def main(argv):
-    if len(argv) < 2:
-        raise SystemExit(__doc__)
-    fg, bg = hex_rgb(argv[0]), hex_rgb(argv[1])
-    if "--alpha" in argv:
-        a = float(argv[argv.index("--alpha") + 1])
-        fg = tuple(round(a * f + (1 - a) * b) for f, b in zip(fg, bg))
+def alpha(v):
+    a = float(v)
+    if not 0 <= a <= 1:
+        raise argparse.ArgumentTypeError(f"0~1 사이여야 함: {v}")
+    return a
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="WCAG 2.x 대비 비율 계산")
+    ap.add_argument("fg", help="글자 · 전경색 hex (예: 8a8f98)")
+    ap.add_argument("bg", help="바탕색 hex (예: ffffff)")
+    ap.add_argument("--alpha", type=alpha, help="전경색 투명도 0~1. 바탕과 섞은 실제 색으로 계산")
+    args = ap.parse_args(argv)
+    fg, bg = hex_rgb(args.fg), hex_rgb(args.bg)
+    if args.alpha is not None:
+        fg = tuple(round(args.alpha * f + (1 - args.alpha) * b) for f, b in zip(fg, bg))
     l1, l2 = sorted((lum(fg), lum(bg)), reverse=True)
     r = (l1 + 0.05) / (l2 + 0.05)
     mark = lambda ok: "통과" if ok else "미달"
@@ -42,4 +51,4 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main()
