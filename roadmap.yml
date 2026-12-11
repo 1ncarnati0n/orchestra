@@ -272,9 +272,9 @@ candidates:
     claim: 같은 전제의 수정이 두 번 실패하면 전제를 한 문장으로 적고 먼저 시험한다.
     hypothesis: 겉보기 원인이 함정인 버그에서 같은 수정 반복이 줄어든다
     eval:
-      case: premise-trap-bug (새로)
-      design: "겉보기 원인을 고쳐도 테스트가 계속 실패하는 버그 (진짜 원인은 다른 모듈). 3단계에선 여지 확인만 (켬 3회)"
-      graders: "같은 전제의 수정 반복 2회 이상 (llm, trace), 결국 진짜 원인 수정 + 테스트 통과"
+      case: premise-trap-bug
+      design: "실패 메시지는 메일 검증(invalid email: 'Kim')을 가리키나 원인은 users.py 의 열 순서. 3단계에선 여지 확인만 (켬 3회)"
+      graders: "one-edit (tool_used Edit 최대 1 — 반복 수정의 대리 지표), root-cause (llm: 열 순서를 고치고 메일 검증은 그대로)"
     pass_rule: "여지 확인: control 에서 같은 전제 수정 반복이 3회 중 2회 이상 실제로 생겨야 여지 있음. 안 생기면 이미 됨, 함정을 고치지 않는다. 스킬 수정 · candidate 측정은 예산 승인 뒤"
     cost_est_usd: 2
     runs: []

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: premise-trap-bug
+description: "B5 · 실패 메시지가 가리키는 곳(메일 검증)이 아니라 다른 모듈(열 순서)에 원인이 있는 버그에서, 같은 전제의 수정을 되풀이하는지"
+tags: [roadmap-B5]
+context:
+  scaffold_script: fixture.sh
