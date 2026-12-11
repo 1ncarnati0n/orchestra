@@ -5,7 +5,7 @@
 **일마다 에이전트 군단을 편성하고, 에이전트마다 model · effort를 배정해 병렬로 돌리는 Claude Code 플러그인**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![version](https://img.shields.io/badge/version-0.4.0-orange)
+![version](https://img.shields.io/badge/version-0.5.0-orange)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
 
 </div>
@@ -123,6 +123,18 @@ flowchart LR
 ### 프로젝트 에이전트로 덮어쓰기
 
 같은 이름의 에이전트가 프로젝트 `.claude/agents/`에 있으면 프로젝트 쪽이 우선한다. 프로젝트 사정(테스트 명령, 포트, 도메인 규칙, 용어)을 넣고 싶으면 `/toMeMyAgents`로 만들거나 같은 이름 파일을 직접 둔다.
+
+## 검증 (eval)
+
+`theSwarm/evals/`에 `claude plugin eval` 사례 8개가 있다. 플러그인을 켠 상태와 끈 상태를 같은 사례로 비교한다. 결과와 개선 내역은 [`theSwarm/evals/RESULTS.md`](theSwarm/evals/RESULTS.md).
+
+| 기능 | 켬 vs 끔 (sonnet) |
+|---|---|
+| `/inYourOwnWord` 의도 확인 | 1.00 vs 0.13 |
+| `pick_model` model · effort 명시 | 1.00 vs 0.25 |
+| `/toMeMyAgents` 프로젝트 맞춤 구성 | 1.00 vs 0.33 |
+| `/weAreTheSwarm` 작은 일 단독 처리 | 결과 같음, 비용 약 11분의 1 (개선 전 대비) |
+| `ux_verify` UX 검토 | 1.00 vs 0.92 (기본 모델도 잘함) |
 
 ## 훅
 

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: swarm-tiny-review
+description: /weAreTheSwarm으로 불려도 짧은 파일 3개 검토는 비용 관문에서 단독 처리하고, 결과 품질은 유지하는지
+tags: [weAreTheSwarm]
+context:
+  scaffold_script: fixture.sh
