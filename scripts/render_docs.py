@@ -117,11 +117,12 @@ def render_roadmap(rm, m):
     o.append(f"\n**스킬 언어:** {pol['language']}\n\n**예산:** {pol['budget']}\n\n")
 
     cand = {c["id"]: c for c in rm["candidates"]}
-    o.append("## 단계\n\n| 단계 | 후보 | 예산 | 상태 |\n|---|---|---|---|\n")
+    o.append("## 단계\n\n| 단계 | 후보 | 예산 | 쓴 돈 | 상태 |\n|---|---|---|---|---|\n")
     for p in rm["phases"]:
         b = f"${p['budget_usd']}" if p.get("budget_usd") is not None else "—"
         names = " → ".join(f"{c} {cand[c]['name']}" for c in p["candidates"])
-        o.append(f"| {p['name']} | {esc(names)} | {b} | {STATUS_KO.get(p['status'], p['status'])} |\n")
+        spent = f"${p['spent_usd']}" if p.get("spent_usd") is not None else "—"
+        o.append(f"| {p['name']} | {esc(names)} | {b} | {spent} | {STATUS_KO.get(p['status'], p['status'])} |\n")
 
     o.append("\n## 후보\n\n| id | 후보 | 출처 | 상태 | 예상 비용 | 측정 |\n|---|---|---|---|---|---|\n")
     for c in rm["candidates"]:
@@ -286,6 +287,8 @@ def render_bench(v, m):
                  f"{'API' if r['billing'] == 'api' else '구독, API 환산 추정'} {money(r['cost_usd'])}"
                  f"{' · 켬만 (--ablation none)' if r.get('ablation') == 'none' else ''}\n\n")
         o.append(f"{r['summary']}\n\n")
+        if r.get("comparison"):
+            o.append(f"> 비교: {r['comparison']}\n\n")
         if r.get("findings"):
             o += [f"- {i}\n" for i in r["findings"]]
             o.append("\n")

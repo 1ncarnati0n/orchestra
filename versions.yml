@@ -19,11 +19,24 @@ versions:
       - "eval 사례 inyourownword-ambiguous → inyourownwords-ambiguous (지난 측정 기록도 새 이름으로 묶음)"
       - "검토자 등급을 하나로: logic-reviewer 기본 opus · high → sonnet · medium (도메인 판단이 깊으면 opus · medium). 읽기 전용 검수자에게 xhigh 안 씀, '만든 에이전트보다 낮은 등급 금지' 규칙 삭제 (pick_model · team_build · README)"
       - "builder · builder-deep: 브리프가 준 worktree · 작업 브랜치에서만 커밋. 없으면 커밋하지 않고 바꾼 파일 목록만 보고"
+    added:
+      - "로드맵 1단계 A2: /conduct 0절 — '미정' 낱말이 없어도 크고 모호한 요청(새 기능 · 여러 파일, 범위 · 성공 기준 없음)은 의도 확인 먼저, 작은 일은 바로"
+      - "로드맵 1단계 A3: /inYourOwnWords — 한 개념의 다른 이름(화면 · 코드 · 메시지)을 짚고 맞출 용어를 제안 (확인 전 파일 안 씀)"
+      - "검증 로드맵: roadmap.yml → ROADMAP.md (외부 주장 → 가설 → eval → 채택/기각)"
+      - "스킬 본문 영어 원칙 (새로 쓰는 문장부터, 기존 번역은 L1 으로 따로 측정)"
     fixed:
       - "inYourOwnWords 제목 'In Your Own Word' → 'In Your Own Words'"
       - "ux_verify evidence.md 가 없는 'SKILL.md 3절 · 6절'을 가리키던 것 → full-review.md 3절 · 6절"
       - "contrast.py: --alpha 를 앞에 쓰면 죽던 것, --alpha 범위 (0~1) · 값 빠짐 · hex 아닌 글자 검사 (argparse)"
       - "조사: /conduct으로 · /conduct이 · /conduct과 → 로 · 가 · 와"
+    eval:
+      - "사례 3개 추가: conduct-large-vague(A2) · grill-facts-in-code(A1) · terms-conflict(A3)"
+    eval_runs: [r8, r9]
+    metrics:
+      - "A2 크고 모호한 요청: 고친 뒤 의도 확인 3/3 (고치기 전 0/3, 끔 0/3)"
+      - "A3 엇갈린 용어: 고친 뒤 3/3 (고치기 전 0/3, 끔 0/3)"
+      - "A1 질문 라운드: 고치기 전에도 3/3 → 이미 됨, 문장 안 넣음"
+      - "회귀 관문 통과 (inyourownwords · swarm-small-task · grill 3/3, teambuild 판정 2/3 ≥ r7 1/3)"
 
   - version: 0.6.0
     date: 2026-12-11

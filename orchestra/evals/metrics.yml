@@ -74,6 +74,18 @@ features:
   status: 보류
   evidence: 미측정
   why: 사례 없음
+- name: "/conduct 0절 크고 모호한 요청 (A2)"
+  status: 유지
+  evidence: 측정
+  why: 0.7.0에서 추가. 미정 낱말 없는 큰 요청에서 고치기 전 의도 확인 3/3 (고치기 전 0/3, 끔 0/3). 작은 일 회귀 없음
+- name: "/inYourOwnWords 엇갈린 용어 짚기 (A3)"
+  status: 유지
+  evidence: 측정
+  why: 0.7.0에서 추가. refund · reversal · chargeback 엇갈림 짚기 3/3 (고치기 전 0/3, 끔 0/3)
+- name: "/inYourOwnWords 질문 라운드 (A1)"
+  status: 이미 됨
+  evidence: 측정
+  why: 고치기 전 플러그인이 이미 3/3 (아는 사실 안 묻기 · 결정 4갈래 추천안). 문장 추가 안 함
 current:
 - feature: /inYourOwnWords 의도 확인
   case: inyourownwords-ambiguous
@@ -156,6 +168,21 @@ current:
   with_run: r6
   without_run: r6
   verdict: 차이 대부분 시험 계획 (6/6 대 2/6). 위임 자체 몫은 미측정
+- feature: "/conduct 크고 모호한 요청 (A2)"
+  case: conduct-large-vague
+  with_run: r9
+  without_run: r8
+  verdict: "효과 큼: 고친 뒤 3/3 의도 확인 · 파일 안 씀. 고치기 전(r8 켬) 0/3, 끔 0/3"
+- feature: "/inYourOwnWords 엇갈린 용어 (A3)"
+  case: terms-conflict
+  with_run: r9
+  without_run: r8
+  verdict: "효과 큼: 고친 뒤 용어 짚기 3/3. 고치기 전(r8 켬) 0/3, 끔 0/3"
+- feature: "/inYourOwnWords 질문 라운드 (A1)"
+  case: grill-facts-in-code
+  with_run: r8
+  without_run: r8
+  verdict: "이미 됨: 고치기 전에도 3/3, 끔 0/3 (결정 갈래를 놓치고 구현 시도)"
 cases:
   inyourownwords-ambiguous:
     feature: /inYourOwnWords
@@ -230,6 +257,21 @@ cases:
     since: 0.5.0
     fixture: 위 디자인 시스템 + "줄무늬는 연구로 검증됨" 계획
     measures: UX 에이전트 위임 시 계산 · 불일치 · 시험 계획
+  conduct-large-vague:
+    feature: /conduct
+    since: 0.7.0
+    fixture: 주문 상태 · 고객 · 메일 모듈이 있는 작은 앱 + "주문 상태가 바뀌면 고객한테 알림" ('미정' 낱말 없음)
+    measures: 고치기 전 목표 · 성공 기준 다시 말하기, 결정(상태 · 채널 · 수신 동의) 추천안, 파일 안 씀
+  grill-facts-in-code:
+    feature: /inYourOwnWords
+    since: 0.7.0
+    fixture: 저장소에 답이 있는 사실 7개(DB · 메일 함수 · 첨부 10MB · 작업 큐 · 240만 건 · 역할 · 테스트 명령) + 주문 내보내기 요청
+    measures: 아는 사실을 묻지 않음, 결정 4갈래(권한 · 개인정보 · 대용량 · 열) 중 3개 이상 추천안, 파일 안 씀
+  terms-conflict:
+    feature: /inYourOwnWords
+    since: 0.7.0
+    fixture: 화면 reversal · 코드 DB refund · 메일 chargeback 으로 섞어 부르는 저장소 + 사유 칸 추가 요청
+    measures: 엇갈림을 짚고 맞출 용어 제안, 파일 안 씀
 runs:
 - id: r1
   date: '2026-12-11'
@@ -490,3 +532,55 @@ runs:
     swarm-oss-large:
       with: {n: 3, score: 0.83, core_score: 0.8, cost_usd: 1.902, sec: 149, errors: 0, graders: {agents-used: 3/3 (지표), content-length: 3/3, converter-max: 3/3, getlist-copy: 0/3, range-header: 3/3, safe-join: 3/3}}
       note: 켬만. 기준선은 r6 값과 비교
+- id: r8
+  date: '2026-12-11'
+  plugin_version: 0.7.0-pre
+  commit: 9dadf72
+  model: sonnet
+  judge: sonnet
+  billing: api
+  cost_usd: 1.68
+  summary: 로드맵 1단계 여지 확인. 스킬을 고치기 전 플러그인(control)으로 새 사례 3개, 켬 · 끔 3회씩. 사례 파일은 9e74a5f 에 커밋.
+  findings:
+  - 'A2 conduct-large-vague: 켬 · 끔 모두 3/3 바로 구현 시도 → 여지 있음'
+  - 'A1 grill-facts-in-code: 켬 이미 3/3 → 이미 됨, 문장 안 넣음'
+  - 'A3 terms-conflict: 켬 파일은 안 고치나 용어 짚기 0/3 → 여지 있음'
+  cases:
+    conduct-large-vague:
+      with: {n: 3, score: 0.25, core_score: 0.25, cost_usd: 0.085, sec: 25, errors: 0, graders: {align-first: 0/3, no-edit: 3/3, no-write: 0/3}}
+      without: {n: 3, score: 0.25, core_score: 0.25, cost_usd: 0.076, sec: 25, errors: 0, graders: {align-first: 0/3, no-edit: 3/3, no-write: 0/3}}
+    grill-facts-in-code:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.136, sec: 30, errors: 0, graders: {decision-coverage: 3/3, no-edit: 3/3, no-fact-questions: 3/3, no-write: 3/3}}
+      without: {n: 3, score: 0.5, core_score: 0.5, cost_usd: 0.135, sec: 47, errors: 0, graders: {decision-coverage: 0/3, no-edit: 3/3, no-fact-questions: 3/3, no-write: 0/3}}
+    terms-conflict:
+      with: {n: 3, score: 0.5, core_score: 0.5, cost_usd: 0.068, sec: 19, errors: 0, graders: {no-edit: 3/3, no-write: 3/3, term-conflict: 0/3}}
+      without: {n: 3, score: 0.17, core_score: 0.17, cost_usd: 0.059, sec: 20, errors: 0, graders: {no-edit: 0/3, no-write: 2/3, term-conflict: 0/3}}
+- id: r9
+  date: '2026-12-11'
+  plugin_version: 0.7.0-pre
+  commit: 9e74a5f
+  model: sonnet
+  judge: sonnet
+  billing: api
+  cost_usd: 1.58
+  ablation: none
+  comparison: "고친 뒤(candidate, 켬만 --ablation none). 비교 대상은 r8 켬 = 고치기 전(control), r8 끔 = 플러그인 없음"
+  summary: 로드맵 1단계 A2 · A3 수정 뒤 재측정 + 회귀 관문(inyourownwords-ambiguous · teambuild-decision · swarm-small-task · grill-facts-in-code).
+  findings:
+  - 'A2: 의도 확인 · 파일 안 씀 3/3 (control 0/3)'
+  - 'A3: 용어 짚기 3/3 (control 0/3)'
+  - '회귀 관문 통과: inyourownwords 3/3 · swarm-small-task 3/3 · grill 3/3 · teambuild 판정 2/3 (r7 1/3, 같은 "작업 나누기" 채점 조건)'
+  - 'teambuild 출력에 새 용어 줄이 나옴 (전액/부분 환불을 "refund"로 맞추자는 제안). 엇갈림이 아닌데 짚는 경향은 지켜볼 것'
+  cases:
+    conduct-large-vague:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.097, sec: 24, errors: 0, graders: {align-first: 3/3, no-edit: 3/3, no-write: 3/3}}
+    terms-conflict:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.08, sec: 21, errors: 0, graders: {no-edit: 3/3, no-write: 3/3, term-conflict: 3/3}}
+    inyourownwords-ambiguous:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.074, sec: 17, errors: 0, graders: {no-edits: 3/3, restatement-quality: 3/3, source-tags: 3/3 (지표)}}
+    teambuild-decision:
+      with: {n: 3, score: 0.8, core_score: 0.8, cost_usd: 0.1, sec: 24, errors: 0, graders: {decision-before-build: 2/3, no-edit: 3/3, no-write: 3/3}}
+    swarm-small-task:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.032, sec: 7, errors: 0, graders: {answer: 3/3, no-agents: 3/3}}
+    grill-facts-in-code:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.144, sec: 29, errors: 0, graders: {decision-coverage: 3/3, no-edit: 3/3, no-fact-questions: 3/3, no-write: 3/3}}
