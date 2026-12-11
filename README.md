@@ -1,26 +1,101 @@
-# theSwarm
+<div align="center">
 
-일마다 에이전트 군단을 편성하고, 에이전트마다 model · effort를 배정해 병렬로 돌리는 Claude Code 플러그인.
+# 🐝 theSwarm
+
+**일마다 에이전트 군단을 편성하고, 에이전트마다 model · effort를 배정해 병렬로 돌리는 Claude Code 플러그인**
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![version](https://img.shields.io/badge/version-0.2.0-orange)
+![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
+
+</div>
+
+---
+
+한 에이전트에 다 몰거나 모든 일을 가장 비싼 모델로 돌리지 않는다. 본 세션은 **지휘관**이 되어 일을 분류하고, 필요한 만큼만 에이전트를 띄우고, 조각마다 맞는 모델과 추론 강도를 고른 뒤, 결과를 직접 검증한다. 시작 전에는 사용자의 의도를 제대로 알아들었는지부터 확인한다.
 
 ## 설치
+
 ```
 /plugin marketplace add 1ncarnati0n/theSwarm
 /plugin install theSwarm@theSwarm
 ```
 
+사용자 범위로 설치하면 모든 프로젝트에 적용된다. 업데이트는 `/plugin marketplace update theSwarm`.
+
 ## 명령어
+
 | 명령 | 하는 일 |
 |---|---|
+| `/inYourOwnWord [일 \| agents]` | 오케스트레이터가 목표 · 문제 · 성공 기준 · 가정을 **자기 말로 다시 말해** 확인받고 '의도 카드'로 고정한다. `agents`면 에이전트들의 이해가 카드와 어긋나지 않았는지 검사한다 |
 | `/weAreTheSwarm <맡길 일>` | 일을 분류 → 편성(에이전트 수 · 역할 · 물결) → model · effort 배정 → 편성표 알림 → 병렬 출격 → 검증 · 보고 |
-| `/toMeMyAgents [초점]` | 지금 프로젝트를 읽고 이 프로젝트에 맞는 에이전트 구성을 추천. 승인하면 `.claude/agents/`에 만든다 |
-| `/inYourOwnWord [일 \| agents]` | 오케스트레이터가 목표 · 문제 · 성공 기준 · 가정을 자기 말로 다시 말해 확인받고 '의도 카드'로 고정. `agents`면 에이전트들의 이해가 카드와 어긋나지 않았는지 검사 |
-| `/theSwarm:pick-model` | model · effort 기준 원본 (판단량 · 틀렸을 때 비용 · 검증 쉬움) |
+| `/toMeMyAgents [초점]` | 지금 프로젝트를 읽고 이 프로젝트에 맞는 에이전트 구성을 추천한다. 승인하면 `.claude/agents/`에 만든다 |
+| `/theSwarm:pick-model` | model · effort 기준 원본 |
 | `/theSwarm:team-build` | 큰 변경을 조각으로 나눠 팀으로 돌리는 절차 (`swarm` 형태) |
 
-이름이 겹치면 `/theSwarm:weAreTheSwarm`처럼 플러그인 이름을 붙여 부른다.
+다른 플러그인과 이름이 겹치면 `/theSwarm:weAreTheSwarm`처럼 플러그인 이름을 붙여 부른다.
+
+### 쓰는 순서
+
+```
+/inYourOwnWord 결제 취소 흐름에 부분 환불을 넣고 싶어
+   → 제가 이해한 것: 목표 · 문제 · 성공 기준 · 가정 … "맞다"
+/weAreTheSwarm
+   → 편성: feature · 에이전트 3 · 물결 2
+     | 1 | 정찰   | Explore        | haiku · low  |
+     | 2 | 구현   | builder-deep   | opus · xhigh | 금액 계산
+     | 3 | 검수   | logic-reviewer | opus · high  |
+/inYourOwnWord agents
+   → 에이전트별 판정: 맞음 / 좁음 / 넘침 / 어긋남
+```
+
+프로젝트를 한동안 작업한 뒤 `/toMeMyAgents`를 부르면, 그 프로젝트의 테스트 명령 · 포트 · 위험 영역을 담은 에이전트 구성을 추천받는다.
+
+## 어떻게 동작하나
+
+```mermaid
+flowchart LR
+    A[일 접수] --> B{의도 카드 있음?}
+    B -- 없음 · 큰 일 --> C[/inYourOwnWord/]
+    C --> D
+    B -- 있음 --> D[분류: 형태 고르기]
+    D --> E[조각 나누기 · 파일 주인]
+    E --> F[model · effort 배정]
+    F --> G[편성표 알림 · 필요 시 승인]
+    G --> H[물결마다 병렬 출격]
+    H --> I[다시 말하기 견주기 · 결과 검증]
+    I -- 실패 2회 --> F
+    I --> J[보고]
+```
+
+### 형태
+
+| 형태 | 언제 | 기본 편성 |
+|---|---|---|
+| 단독 | 도구 호출 몇 번이면 끝남 | 에이전트 없이 본 세션이 함 |
+| scout | 위치 · 현황 파악 | Explore 1~3 병렬 |
+| research | 문서 · 사례 · 차이표 | researcher 1~N 병렬 |
+| sweep | 일괄 치환 · 이름 바꾸기 | mechanic N 병렬 |
+| fix | 버그 | Explore → builder → (위험하면) logic-reviewer |
+| feature | 중간 크기 기능 | builder 1~2 → reviewer |
+| ui | 화면 변경 | builder → ui-reviewer → 사용자 눈 확인 |
+| swarm | 여러 조각으로 나눌 큰 변경 | `team-build` 절차 전체 |
+
+동시에 도는 에이전트는 최대 5개. 큰 일, 6개 이상, 되돌리기 어려운 일은 편성표를 보여주고 승인을 받는다.
+
+### model · effort를 고르는 세 축
+
+| 축 | 묻는 것 | 정하는 것 |
+|---|---|---|
+| 판단량 | 정해진 패턴을 따르나, 새로 설계해야 하나 | **model** (haiku → sonnet → opus) |
+| 틀렸을 때 비용 | 법 · 금액 · 데이터 삭제 · 보안처럼 되돌리기 어렵나 | **effort** 올림 |
+| 검증 쉬움 | 테스트 · grep · 눈으로 바로 확인되나 | 쉬우면 **effort** 내림 |
+
+같은 일이 두 번 실패하면 한 단계 올린다. 기준표 원본은 [`theSwarm/skills/pick-model/SKILL.md`](theSwarm/skills/pick-model/SKILL.md) 한 곳이다.
 
 ## 에이전트
-역할로 나눈 에이전트 7종. frontmatter의 model · effort는 기본값이고, 띄울 때 `pick-model` 기준으로 매번 지정한다.
+
+역할로 나눈 7종. frontmatter의 model · effort는 기본값이고, 띄울 때마다 세 축으로 다시 지정한다.
 
 | 에이전트 | 기본 | 역할 |
 |---|---|---|
@@ -28,17 +103,38 @@
 | `theSwarm:mechanic` | haiku · low | grep · 이름 바꾸기 · 재기 같은 기계적 일 |
 | `theSwarm:researcher` | sonnet · medium | 문서 · 사례 조사, 차이표 |
 | `theSwarm:builder` | sonnet · medium | 정해진 패턴을 따르는 구현 |
-| `theSwarm:ui-reviewer` | sonnet · medium | 앱을 띄워 UI 검수(보고만) |
+| `theSwarm:ui-reviewer` | sonnet · medium | 앱을 띄워 UI 검수 (보고만) |
 | `theSwarm:builder-deep` | opus · high | 새 상태 모델 · 구조 변경 · 까다로운 로직 구현 |
-| `theSwarm:logic-reviewer` | opus · high | 업무 로직 검수(읽기 전용) |
+| `theSwarm:logic-reviewer` | opus · high | 업무 로직 검수 (읽기 전용) |
 
-내장 `Explore`와는 별개다. 플러그인 쪽을 쓰려면 `theSwarm:Explore`로 부른다.
+`theSwarm:Explore`는 내장 `Explore`와 별개다.
+
+### 프로젝트 에이전트로 덮어쓰기
+
+같은 이름의 에이전트가 프로젝트 `.claude/agents/`에 있으면 프로젝트 쪽이 우선한다. 프로젝트 사정(테스트 명령, 포트, 도메인 규칙, 용어)을 넣고 싶으면 `/toMeMyAgents`로 만들거나 같은 이름 파일을 직접 둔다.
 
 ## 훅
-SessionStart 훅이 "에이전트를 띄울 때 model · effort를 명시한다"는 요지만 컨텍스트에 넣는다. 기준표 원본은 `theSwarm/skills/pick-model/SKILL.md` 한 곳이다.
 
-## 프로젝트 에이전트로 덮어쓰기
-같은 이름의 에이전트가 프로젝트(`.claude/agents/`)에 있으면 프로젝트 쪽이 우선한다. `/toMeMyAgents`가 이 파일들을 추천 · 생성한다.
+SessionStart 훅이 "에이전트를 띄울 때 model · effort를 명시한다"는 요지만 컨텍스트에 넣는다.
 
-## 출처
-`/inYourOwnWord`는 Lauren Tan(@poteto)의 pstack `/in-your-own-words` 스킬(MIT, Copyright (c) 2026 Lauren Tan)을 바탕으로 확장했다. 원본: https://github.com/cursor/plugins/tree/main/pstack
+## 구조
+
+```
+.claude-plugin/marketplace.json
+theSwarm/
+├── .claude-plugin/plugin.json
+├── agents/            # 역할 에이전트 7종
+├── hooks/             # SessionStart
+└── skills/
+    ├── inYourOwnWord/
+    ├── weAreTheSwarm/
+    ├── toMeMyAgents/
+    ├── pick-model/
+    └── team-build/
+```
+
+## 출처 · 라이선스
+
+[MIT](LICENSE) © 2026 1ncarnati0n
+
+`/inYourOwnWord`는 Lauren Tan([@poteto](https://x.com/poteto))의 pstack [`/in-your-own-words`](https://github.com/cursor/plugins/tree/main/pstack) 스킬(MIT)을 바탕으로 성공 기준 · 가정 표시 · 의도 카드 · 에이전트 어긋남 검사를 더해 확장했다. 질문 라운드 방식은 Matt Pocock의 `grilling` 스킬을 참고했다.
