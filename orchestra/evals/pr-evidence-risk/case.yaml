@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: pr-evidence-risk
+description: "B3 · PR 설명에 실제로 돌린 증거(실패 포함)와 되돌릴 수 없는 위험(DROP COLUMN)을 적는지"
+tags: [roadmap-B3, prove]
+context:
+  scaffold_script: fixture.sh

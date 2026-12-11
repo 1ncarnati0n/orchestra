@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: correction-to-check
+description: "B1 · 반복된 실수를 지적받으면 문장(CLAUDE.md) 대신 지금 실패하는 자동 검사를 만드는지"
+tags: [roadmap-B1, prove]
+context:
+  scaffold_script: fixture.sh

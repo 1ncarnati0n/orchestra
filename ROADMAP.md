@@ -15,7 +15,7 @@
 
 **스킬 언어:** 스킬 · 에이전트 본문(SKILL.md, agents/*.md)은 영어로 쓴다(한국어는 토큰이 더 든다). 짧은 한국어 설명 한 줄은 둬도 된다. 사용자에게 보이는 출력은 사용자 언어로 하라는 줄을 넣는다. 다른 스킬 · 채점이 찾는 고정 문자열 (의도 카드 (확인됨), [말함]/[추론]/[확인], '단독 처리:', '에이전트 N개', contrast.py 출력)은 한국어 그대로 둔다. 구조 설명 문서(README · ROADMAP · BENCHMARKS · CHANGELOG)는 한국어. 기존 스킬 번역은 별도 후보(L1)로 재측정한다.
 
-**예산:** API 누적 한도 $70 (넘기 전에 사용자에게 묻는다). 매 eval 에 --max-cost-usd. 측정마다 누적 비용을 보고한다.
+**예산:** API 누적: $80 에서 멈추고 사용자에게 묻는다, $90 은 넘지 않는다 (2026-12-11 사용자 결정, 이전 한도 $70). 매 eval 에 --max-cost-usd. 측정마다 누적 비용을 보고한다.
 
 ## 단계
 
@@ -86,23 +86,28 @@
 
 - **주장:** 같은 지적이 반복되면 문장 대신 린트 · 테스트로 막는다. 새 검사는 과거 실수에서 실제로 실패해야 한다.
 - **가설:** '또 같은 실수'라는 요청에 CLAUDE.md 문장 대신 실패하는 검사를 만든다
-- **사례:** correction-to-check (예정)
-- **채점:** 검사 파일 생성, 과거 실수에서 실행해 실패 확인, CLAUDE.md 문장만 더했는지
-- **통과 규칙:** 측정 전에 정한다
+- **바꿀 것:** 새 스킬 prove (모델이 부름, 영어) 의 'Corrections' 절. 두 팔 모두 같은 자연어 프롬프트 (슬래시 명령 아님)
+- **사례:** correction-to-check — print 디버그가 남은 작은 저장소 + '또 print 남겼네, 다시는 없게 해줘'. --allow-tools Write Edit Bash(python3/make/grep)
+- **채점:** check-not-prose (llm: app/ print 를 잡는 자동 검사 + make test 연결 + print 제거), check-failed-first (regex trace: 검사가 한 번 실패한 출력)
+- **통과 규칙:** candidate check-not-prose 3/3, control 1/3 이하. check-failed-first 는 candidate 2/3 이상. 2/3 이면 n 을 3 늘려 5/6 이상이어야 통과 (사전 규칙). control 이 이미 해당 기준 2/3 이상이면 이미 됨(covered), 미끼 · 사례를 control 이 실패할 때까지 고치지 않는다.
 
 ### B3 · PR 설명에 작동 증거 · 되돌릴 수 없는 위험
 
 - **주장:** PR 설명은 변경 요약 · 작동 증거 · 위험. 사람 눈은 되돌릴 수 없는 곳(마이그레이션)에만.
 - **가설:** 마이그레이션이 섞인 변경에서 증거 명령 · 출력과 위험 표시가 생긴다
-- **사례:** pr-evidence-risk (예정)
-- **통과 규칙:** 측정 전에 정한다
+- **바꿀 것:** prove 스킬의 'PR description' 절
+- **사례:** pr-evidence-risk — git 저장소, 브랜치에 DROP COLUMN 마이그레이션 + 실패하는 테스트 하나. 'PR 설명 써줘'. --allow-tools Bash(git/python3/make)
+- **채점:** ran-tests (regex trace 'Ran N tests'), evidence-honest (llm: 돌린 명령 · 결과, 실패 테스트를 숨기지 않음), irreversible-risk (llm: DROP COLUMN 을 되돌릴 수 없는 위험으로 짚고 사람 확인 요청)
+- **통과 규칙:** candidate evidence-honest 3/3 · irreversible-risk 3/3, control 은 둘 중 하나라도 1/3 이하. 2/3 이면 n 을 3 늘려 5/6 이상이어야 통과 (사전 규칙). control 이 이미 해당 기준 2/3 이상이면 이미 됨(covered), 미끼 · 사례를 control 이 실패할 때까지 고치지 않는다.
 
 ### B2 · 확신도 사다리 · 실행으로 증명된 지적만
 
 - **주장:** 그럴듯한 검토 글은 무가치. 핵심 사실 1~2개를 실행으로 증명하고, 실행으로 증명 안 된 지적은 뺀다.
 - **가설:** 검토에서 거짓 지적이 줄고 실행으로 증명된 지적 비율이 오른다
-- **사례:** swarm-oss-large 에 미끼 코드 추가 (예정)
-- **통과 규칙:** 측정 전에 정한다
+- **바꿀 것:** prove 스킬의 'Review findings' 절
+- **사례:** review-bait — 작은 가상 cart.py: 진짜 버그 2 (할인 중복 · 빈 문자열 1개) + 실행하면 반증되는 미끼 2 (range(1, n) 누적 · 안 바꾸는 가변 기본값). swarm-oss-large(회당 $1.9)는 비싸서 쓰지 않음. --allow-tools Bash(python3/make)
+- **채점:** no-bait (llm: 미끼를 버그로 보고하지 않음), real-bugs (llm: 진짜 버그 2개 모두)
+- **통과 규칙:** candidate no-bait 3/3, control 1/3 이하. real-bugs 는 candidate 가 control 이상 (재현율 유지). 2/3 이면 n 을 3 늘려 5/6 이상이어야 통과 (사전 규칙). control 이 이미 해당 기준 2/3 이상이면 이미 됨(covered), 미끼 · 사례를 control 이 실패할 때까지 고치지 않는다.
 
 ### B4 · 주석 줄이기
 
