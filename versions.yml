@@ -8,7 +8,8 @@
 versions:
   - version: 0.6.0
     date: 2026-12-11
-    released: false
+    released: true
+    tag: v0.6.0
     commits: [c4da5ed, 3be96fb, e7e32bd]
     summary: >-
       이름을 theSwarm → orchestra, /weAreTheSwarm → /conduct 로 바꿨다. eval 에서 에이전트 군단 자체는
