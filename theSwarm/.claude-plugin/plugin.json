@@ -1,0 +1,9 @@
+{
+  "name": "theSwarm",
+  "version": "0.2.0",
+  "description": "에이전트 군단 키트: /weAreTheSwarm(편성 · 실행), /toMeMyAgents(프로젝트 에이전트 구성 추천), 역할 에이전트 7종, 모델 선택 기준.",
+  "author": {
+    "name": "1ncarnati0n"
+  },
+  "license": "MIT"
+}

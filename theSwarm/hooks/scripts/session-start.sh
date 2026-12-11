@@ -1,0 +1,5 @@
+#!/bin/sh
+# SessionStart: 군단 규칙의 요지만 넣는다. 기준표 원본은 skills/pick-model/SKILL.md 한 곳에 둔다.
+cat <<'JSON'
+{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"[theSwarm] 에이전트를 띄울 때마다 model과 effort를 둘 다 명시해 지정한다(기본값에 맡기지 않는다). 기준은 /theSwarm:pick-model: 판단량으로 model, 틀렸을 때 비용과 검증 쉬움으로 effort를 정한다. 띄울 때 고른 모델 · 강도를 사용자에게 한 줄로 알린다."}}
+JSON

@@ -1,6 +1,0 @@
-{
-  "name": "orchestra",
-  "version": "0.1.0",
-  "description": "오케스트레이터 키트: 서브에이전트 7종, 모델 선택 · 팀 빌드 스킬, 세션 시작 규칙 주입.",
-  "author": { "name": "1ncarnati0n" }
-}

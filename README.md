@@ -1,29 +1,44 @@
-# incarnation-plugins
+# theSwarm
 
-개인 Claude Code 플러그인 마켓플레이스. 지금은 `orchestra` 하나.
+일마다 에이전트 군단을 편성하고, 에이전트마다 model · effort를 배정해 병렬로 돌리는 Claude Code 플러그인.
 
-## orchestra v0.1.0
-본 세션이 서브에이전트에 일을 맡기면서 일마다 model · effort를 고르게 돕는 오케스트레이터 키트. 사용자 범위로 깔면 모든 프로젝트에 적용된다.
-
-### 설치
+## 설치
 ```
-/plugin marketplace add <git url 또는 로컬 경로>
-/plugin install orchestra@incarnation-plugins
+/plugin marketplace add 1ncarnati0n/theSwarm
+/plugin install theSwarm@theSwarm
 ```
 
-### 구성
-| 종류 | 이름 | 모델 · 강도 | 역할 |
-|---|---|---|---|
-| 에이전트 | `builder` | sonnet · medium | 코드 조각 하나를 브리프대로 구현 |
-| 에이전트 | `builder-deep` | opus · high | 새 상태 모델 · 구조 변경 · 까다로운 로직 구현 |
-| 에이전트 | `logic-reviewer` | opus · high | 업무 로직 검수(읽기 전용) |
-| 에이전트 | `ui-reviewer` | sonnet · medium | 앱을 띄워 UI 검수(보고만) |
-| 에이전트 | `researcher` | sonnet · medium | 문서 · 사례 조사, 차이표 |
-| 에이전트 | `mechanic` | haiku · low | grep · 이름 바꾸기 · 재기 같은 기계적 일 |
-| 에이전트 | `Explore` | haiku · low | 내장 Explore를 덮는 빠른 읽기 전용 탐색 |
-| 스킬 | `/orchestra:pick-model` | | 모델 · 강도 표와 규칙 |
-| 스킬 | `/orchestra:team-build` | | 큰 변경을 팀으로 돌리는 절차 + 눈으로 확인 관문 |
-| 훅 | SessionStart | | 모델 · 강도 선택 규칙 몇 줄을 컨텍스트에 넣음 |
+## 명령어
+| 명령 | 하는 일 |
+|---|---|
+| `/weAreTheSwarm <맡길 일>` | 일을 분류 → 편성(에이전트 수 · 역할 · 물결) → model · effort 배정 → 편성표 알림 → 병렬 출격 → 검증 · 보고 |
+| `/toMeMyAgents [초점]` | 지금 프로젝트를 읽고 이 프로젝트에 맞는 에이전트 구성을 추천. 승인하면 `.claude/agents/`에 만든다 |
+| `/inYourOwnWord [일 \| agents]` | 오케스트레이터가 목표 · 문제 · 성공 기준 · 가정을 자기 말로 다시 말해 확인받고 '의도 카드'로 고정. `agents`면 에이전트들의 이해가 카드와 어긋나지 않았는지 검사 |
+| `/theSwarm:pick-model` | model · effort 기준 원본 (판단량 · 틀렸을 때 비용 · 검증 쉬움) |
+| `/theSwarm:team-build` | 큰 변경을 조각으로 나눠 팀으로 돌리는 절차 (`swarm` 형태) |
 
-### 프로젝트 에이전트가 덮어쓰기
-같은 이름의 에이전트가 프로젝트(`.claude/agents/`)에 있으면 프로젝트 쪽이 플러그인 것보다 우선한다. 프로젝트 사정(도메인 규칙, 포트, 용어)이 필요하면 같은 이름 파일을 프로젝트에 두고 고치면 된다. 플러그인 에이전트는 `orchestra:builder`처럼 이름 앞에 플러그인 이름을 붙여 부를 수도 있다.
+이름이 겹치면 `/theSwarm:weAreTheSwarm`처럼 플러그인 이름을 붙여 부른다.
+
+## 에이전트
+역할로 나눈 에이전트 7종. frontmatter의 model · effort는 기본값이고, 띄울 때 `pick-model` 기준으로 매번 지정한다.
+
+| 에이전트 | 기본 | 역할 |
+|---|---|---|
+| `theSwarm:Explore` | haiku · low | 빠른 읽기 전용 탐색 |
+| `theSwarm:mechanic` | haiku · low | grep · 이름 바꾸기 · 재기 같은 기계적 일 |
+| `theSwarm:researcher` | sonnet · medium | 문서 · 사례 조사, 차이표 |
+| `theSwarm:builder` | sonnet · medium | 정해진 패턴을 따르는 구현 |
+| `theSwarm:ui-reviewer` | sonnet · medium | 앱을 띄워 UI 검수(보고만) |
+| `theSwarm:builder-deep` | opus · high | 새 상태 모델 · 구조 변경 · 까다로운 로직 구현 |
+| `theSwarm:logic-reviewer` | opus · high | 업무 로직 검수(읽기 전용) |
+
+내장 `Explore`와는 별개다. 플러그인 쪽을 쓰려면 `theSwarm:Explore`로 부른다.
+
+## 훅
+SessionStart 훅이 "에이전트를 띄울 때 model · effort를 명시한다"는 요지만 컨텍스트에 넣는다. 기준표 원본은 `theSwarm/skills/pick-model/SKILL.md` 한 곳이다.
+
+## 프로젝트 에이전트로 덮어쓰기
+같은 이름의 에이전트가 프로젝트(`.claude/agents/`)에 있으면 프로젝트 쪽이 우선한다. `/toMeMyAgents`가 이 파일들을 추천 · 생성한다.
+
+## 출처
+`/inYourOwnWord`는 Lauren Tan(@poteto)의 pstack `/in-your-own-words` 스킬(MIT, Copyright (c) 2026 Lauren Tan)을 바탕으로 확장했다. 원본: https://github.com/cursor/plugins/tree/main/pstack

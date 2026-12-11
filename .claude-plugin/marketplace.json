@@ -1,14 +1,14 @@
 {
-  "name": "incarnation-plugins",
+  "name": "theSwarm",
   "owner": { "name": "1ncarnati0n" },
-  "metadata": { "description": "개인 Claude Code 플러그인 모음", "version": "0.1.0" },
+  "metadata": { "description": "일마다 에이전트 군단을 편성하고 model · effort를 배정하는 Claude Code 플러그인", "version": "0.2.0" },
   "plugins": [
     {
-      "name": "orchestra",
-      "description": "오케스트레이터 키트: 본 세션이 서브에이전트에 일을 맡기며 모델 · 추론 강도를 고르게 돕는다.",
-      "version": "0.1.0",
+      "name": "theSwarm",
+      "description": "에이전트 군단 키트: 일을 분류해 팀을 편성하고, 에이전트마다 model · effort를 배정해 병렬로 돌린다.",
+      "version": "0.2.0",
       "author": { "name": "1ncarnati0n" },
-      "source": "./orchestra"
+      "source": "./theSwarm"
     }
   ]
 }
