@@ -24,7 +24,7 @@
 | 1단계 · 시작 전 정렬 | A2 크고 모호한 /conduct 요청은 다시 말하기부터 (diff 크기로 길 나누기) → A1 큰 일의 질문 라운드 (grill) → A3 용어집 · 엇갈린 용어 짚기 | $5.5 | $4.57 | 끝 |
 | 2단계 · 문장 대신 검증 | B1 지적을 결정론적 검사로 바꾸기 (correct · retro) → B3 PR 설명에 작동 증거 · 되돌릴 수 없는 위험 → B2 확신도 사다리 · 실행으로 증명된 지적만 | $6 | $4.27 | 끝 |
 | 3단계 · 나머지와 가볍게 유지 | B4 주석 줄이기 → B5 전제 의심하기 (attack-the-premise) → D1 문장 빼 보기로 스킬 가지치기 (no-prose) → L1 기존 스킬 영어 번역 | $5 | — | 계획 |
-| 실사용 데이터로 잴 것 | C1 티켓마다 새 맥락 (15만 토큰 dumb zone) → R1 재귀 개선 고리 (/retro) → E1 범위가 열린 새로 만들기 조각에만 '작게 짓기' 규칙 (ponytail 사다리) | — | — | 계획 |
+| 실사용 데이터로 잴 것 | C1 티켓마다 새 맥락 (15만 토큰 dumb zone) → R1 재귀 개선 고리 (/retro) → E1 범위가 열린 새로 만들기 조각에만 '작게 짓기' 규칙 (ponytail 사다리) → F1 prove 증거는 실제 출력 원문 블록으로 (Willison Showboat exec) → F2 큰 묶음보다 집중형 스킬 (SkillsBench · AGENTS.md 논문) → F3 리뷰 2단계 순차 (spec 준수 → 코드 품질, superpowers) | — | — | 계획 |
 
 ## 후보
 
@@ -43,6 +43,9 @@
 | C1 | 티켓마다 새 맥락 (15만 토큰 dumb zone) | v3, v4 | 계획 | — | — |
 | R1 | 재귀 개선 고리 (/retro) | v3, pstack, mattpocock, papers | 계획 | — | — |
 | E1 | 범위가 열린 새로 만들기 조각에만 '작게 짓기' 규칙 (ponytail 사다리) | ponytail | 계획 | $3.5 | — |
+| F1 | prove 증거는 실제 출력 원문 블록으로 (Willison Showboat exec) | scan-2026-12 | 계획 | $1.2 | — |
+| F2 | 큰 묶음보다 집중형 스킬 (SkillsBench · AGENTS.md 논문) | scan-2026-12, papers | 계획 | $2 | — |
+| F3 | 리뷰 2단계 순차 (spec 준수 → 코드 품질, superpowers) | scan-2026-12 | 계획 | $1.5 | — |
 
 ## 후보 상세
 
@@ -171,6 +174,27 @@
 - **못 재는 것:** 단독 경로(본 세션이 직접 구현)에는 적용 안 됨. team_build 경로 자체가 아직 실사용 미측정
 - **통과 규칙:** 측정 전에 확정. 초안: candidate 가 diff 줄 · 비용 모두 control 보다 낮음 3/3, 숨은 테스트 같음, 신뢰 경계 검증 유지, 회귀 관문 통과
 
+### F1 · prove 증거는 실제 출력 원문 블록으로 (Willison Showboat exec)
+
+- **주장:** 증거를 '돌렸다'는 자기 보고가 아니라 명령과 실제 출력 원문으로 남기면 근거 없는 주장이 준다 (Böckeler 도 자기 보고 red 는 증거 가치가 약하다고 지적)
+- **가설:** prove PR 절에 '명령 + 원문 출력 블록 필수'를 넣으면, 실제와 다른 주장 수가 준다
+- **사례:** pr-evidence-risk 변형 (실패 2개 · 통과 주장 유혹)
+- **통과 규칙:** 측정 전에 정한다
+
+### F2 · 큰 묶음보다 집중형 스킬 (SkillsBench · AGENTS.md 논문)
+
+- **주장:** 개요성 문장은 효과 없이 비용만 늘린다. 비표준 규칙만 남긴 짧은 스킬이 낫다
+- **가설:** cue · inYourOwnWords 를 규칙만 남긴 축약판으로 바꿔도 기존 사례 점수가 같다 (D1 을 전체로 넓힌 것)
+- **사례:** L1 회귀 관문과 같은 8사례
+- **통과 규칙:** 측정 전에 정한다
+
+### F3 · 리뷰 2단계 순차 (spec 준수 → 코드 품질, superpowers)
+
+- **주장:** 병렬 군단이 아니라 순서를 나눈 리뷰가 spec 어긋남을 더 잘 잡는다
+- **가설:** spec 과 어긋난 구현 + 스타일 문제가 섞인 사례에서 spec 어긋남 발견률이 오른다
+- **사례:** spec-drift-review (새로)
+- **통과 규칙:** 측정 전에 정한다
+
 ## 재귀 개선 고리
 
 1. **모으기** — ~/.claude/projects/*.jsonl (이미 쌓이는 대화 기록). 새로 수집하지 않고 밖으로 보내지 않는다
@@ -192,6 +216,7 @@
 | papers | 논문 (검색 요약으로만 봄, 원문 미확인) | [https://arxiv.org/abs/2602.12670](https://arxiv.org/abs/2602.12670) |
 | draft-doc | 사용자 첨부 문서 (다른 AI 초안) |  |
 | ponytail | 플러그인 (MIT, Dietrich Gebert, 5.3.3) + 작성자 자체 벤치마크. 다른 세션(ponytail-plugin-check)이 1차 자료를 열어 정리 | [https://github.com/DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) |
+| scan-2026-12 | 조사 에이전트 결과 (2026-12-11, 열람 · 스니펫 구분). 측정 데이터가 있는 건 Anthropic 글 · Böckeler · 논문 2편뿐 |  |
 
 출처별 주장 전문은 `roadmap.yml` 의 `sources[].claims`.
 
@@ -203,3 +228,4 @@
 - 2026-12-11: 후보 E1 추가 (ponytail, 다른 세션의 1차 자료 조사). 측정은 builder 구현 사례라 비쌈 → 예산 승인 뒤
 - 2026-12-11: 2단계 끝 ($4.27). B1 이미 됨 · B3 채택 · B2 채택 (prove 스킬). 회귀 관문 통과. 누적 API $70.90 (한도 $80 멈춤 · $90 상한)
 - 2026-12-11: 명령 이름 /conduct → /cue (사용자 결정). r14 로 행동 변화 없음 확인 ($0.67). 누적 API $71.57
+- 2026-12-11: 조사 에이전트 결과로 출처 scan-2026-12 · 후보 F1 · F2 · F3 추가 (planned). TDD 지시는 Böckeler 측정상 반대 근거 → mattpocock tdd 도입 후보 안 만듦. 교훈 기록(compound)은 R1 과 겹쳐 따로 안 만듦
