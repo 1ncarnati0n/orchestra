@@ -6,25 +6,25 @@ argument-hint: "[확인할 일 | agents]"
 
 # In Your Own Words
 
-대상: $ARGUMENTS
+Target: $ARGUMENTS
 
-- 비어 있거나 일이 적혀 있으면 → **A. 본 세션 확인**
-- `agents`면 → **B. 에이전트 확인**
+- Empty, or a task is given → **A. Check the main session**
+- `agents` → **B. Check the agents**
 
-> 바탕: Lauren Tan(@poteto)의 pstack `/in-your-own-words` (MIT) — "Restate in your own words what you think the user's goals are and what problem they're trying to solve." 이 스킬은 거기에 성공 기준 · 가정 표시 · 의도 카드 · 에이전트 어긋남 검사를 더했다.
+> Based on Lauren Tan (@poteto)'s pstack `/in-your-own-words` (MIT): "Restate in your own words what you think the user's goals are and what problem they're trying to solve." This skill adds success criteria, assumption tags, the intent card, and an agent drift check.
 
-질문을 퍼붓지 않는다. **먼저 내 말로 다시 말하고, 사용자가 고치게 한다.** 고치는 것이 답하는 것보다 싸다.
+Do not fire off a list of questions. **Restate it in your own words first and let the user correct it.** Correcting is cheaper than answering. Reply in the user's language; keep the Korean templates below as written.
 
-## A. 본 세션 확인
+## A. Check the main session
 
-### 1. 다시 말하기 전에
-- 사실은 직접 찾는다 (파일, git, 문서). 찾을 수 있는 것을 사용자에게 묻지 않는다.
-- 사용자의 말을 되풀이하지 않는다. 베껴 쓰면 이해했는지 드러나지 않는다. 내 말로, 한 단계 깊게 쓴다: 왜 이걸 원하는지, 무엇이 불편해서인지.
+### 1. Before restating
+- Find facts yourself (files, git, docs). Never ask the user for something you can look up.
+- Do not parrot the user's words; copying hides whether you understood. Write it in your own words, one level deeper: why they want this, what is bothering them.
 
-### 2. 다시 말하기
-Terms: only when the request or the repo actually names one concept in different ways (screen vs code/DB vs messages), add a line to the restatement: list each name with its file, and propose one term to standardize on, as a glossary entry the user approves. Do not write the glossary before confirmation. If names are consistent, say nothing about terms. Reply in the user's language.
+### 2. Restate
+Terms: only when the request or the repo actually names one concept in different ways (screen vs code/DB vs messages), add a line to the restatement: list each name with its file, and propose one term to standardize on, as a glossary entry the user approves. Do not write the glossary before confirmation. If names are consistent, say nothing about terms.
 
-아래 형식으로 쓴다. 각 줄에 출처를 붙인다: `[말함]` 사용자가 말함 · `[추론]` 내가 짐작함 · `[확인]` 직접 찾아 확인함.
+Use this format. Tag every line with its source: `[말함]` the user said it · `[추론]` you inferred it · `[확인]` you checked it yourself.
 
 ```
 ## 제가 이해한 것
@@ -37,17 +37,17 @@ Terms: only when the request or the repo actually names one concept in different
 - 처음 할 일: 확인되면 제일 먼저 할 일 한 줄
 ```
 
-### 3. 위험한 가정만 묻기
-- 가정 중 **틀리면 결과가 크게 달라지는 것만, 최대 3개** 묻는다. 나머지는 가정으로 두고 진행한다.
-- 질문마다 추천안을 붙이고, "네"라고 하면 추천안이 받아들여지게 쓴다.
-- 실험으로 가릴 수 있는 것은 묻지 않고 "작게 해 보고 정하겠다"고 적는다. 취향 · 제품 결정만 묻는다.
+### 3. Ask only about risky assumptions
+- Ask only about assumptions that **would change the result a lot if wrong, at most 3**. Keep the rest as assumptions and proceed.
+- Attach a recommendation to each question, worded so that "네" accepts it.
+- Do not ask what an experiment can settle; write "작게 해 보고 정하겠다". Ask only about taste and product decisions.
 
-### 4. 고치기
-- 사용자가 고치면 바뀐 줄만 다시 보여준다. "맞다"는 답을 받을 때까지 일을 시작하지 않는다.
-- 두 번 고쳐도 어긋나면 내가 무엇을 잘못 짚었는지 한 줄로 적고 다시 쓴다.
+### 4. Corrections
+- When the user corrects something, show only the changed lines. Do not start work until you get "맞다".
+- If it is still off after two corrections, write one line on what you misread, then rewrite.
 
-### 5. 의도 카드로 고정
-확인되면 아래 카드를 대화에 남긴다. 이후 `/cue`와 모든 에이전트 브리프의 맨 위에 이 카드를 그대로 붙인다.
+### 5. Pin it as an intent card
+Once confirmed, leave this card in the conversation. From then on, paste it unchanged at the top of `/cue` and of every agent brief.
 
 ```
 ## 의도 카드 (확인됨)
@@ -59,28 +59,28 @@ Terms: only when the request or the repo actually names one concept in different
 - 남은 가정: (확인 없이 진행하는 것)
 ```
 
-## B. 에이전트 확인
+## B. Check the agents
 
-에이전트가 일을 사용자 의도와 다르게 알아들었는지 검사한다. 의도 카드가 없으면 A부터 한다.
+Check whether an agent understood the work differently from the user's intent. If there is no intent card, do A first.
 
-### 띄우기 전 (비싼 조각)
-되돌리기 어렵거나 opus · high 이상인 조각은 두 단계로 띄운다.
-1. 브리프 끝에 붙인다: "아직 일하지 마라. 먼저 네 말로 다시 말하고 멈춰라: 네 조각의 목표, 그것이 사용자 목표에 어떻게 이어지는지, 성공 기준, 하지 않을 것, 네가 한 가정."
-2. 돌아온 다시 말하기를 의도 카드와 견준다 (아래 판정). 맞으면 SendMessage로 "확인됨, 진행해"를 보낸다. 어긋나면 어긋난 점을 고쳐 보내고 다시 말하게 한다.
+### Before spawning (expensive slices)
+Spawn slices that are hard to undo, or at opus · high or above, in two steps.
+1. Append to the brief: "아직 일하지 마라. 먼저 네 말로 다시 말하고 멈춰라: 네 조각의 목표, 그것이 사용자 목표에 어떻게 이어지는지, 성공 기준, 하지 않을 것, 네가 한 가정."
+2. Compare the returned restatement with the intent card (verdicts below). If it matches, send "확인됨, 진행해" via SendMessage. If it drifts, send the correction and have it restate again.
 
-### 띄울 때 (보통 조각)
-보고 맨 위에 다시 말하기 세 줄(목표 · 성공 기준 · 한 가정)을 먼저 쓰게 한다. 결과를 받을 때 그 세 줄부터 견준다.
+### When spawning (ordinary slices)
+Have the report start with a three-line restatement (goal · success criteria · one assumption). When the result comes back, compare those three lines first.
 
-### 이미 돌았거나 돌고 있는 에이전트 (`/inYourOwnWords agents`)
-이 세션의 에이전트 각각에 SendMessage로 다시 말하기를 요청하고, 모아서 판정한다.
+### Agents already run or running (`/inYourOwnWords agents`)
+Ask each agent in this session for a restatement via SendMessage, then judge them together.
 
-### 판정
+### Verdicts
 | 에이전트 | 조각 | 판정 | 어긋난 점 | 조치 |
 |---|---|---|---|---|
 
-- **맞음**: 목표 · 성공 기준 · 범위가 카드와 같다.
-- **좁음**: 자기 조각만 보고 사용자 목표와의 연결을 놓쳤다 → 연결을 알려주고 진행.
-- **넘침**: 범위 밖까지 하려 한다 → '하지 않을 것'을 다시 알려준다.
-- **어긋남**: 목표나 성공 기준이 다르다 → 멈추고 브리프를 고쳐 다시 맡긴다. 결과물은 믿지 않는다.
+- **맞음**: goal, success criteria, and scope match the card.
+- **좁음**: saw only its own slice and lost the link to the user's goal → tell it the link and proceed.
+- **넘침**: tries to go beyond scope → restate '하지 않을 것'.
+- **어긋남**: goal or success criteria differ → stop, fix the brief, and reassign. Do not trust its output.
 
-같은 오해가 여러 에이전트에서 나오면 브리프나 의도 카드가 모호한 것이다. 에이전트 탓을 하지 말고 카드를 고치고, 필요하면 사용자에게 묻는다.
+If several agents share the same misunderstanding, the brief or the intent card is ambiguous. Do not blame the agents: fix the card, and ask the user if needed.
