@@ -1,21 +1,21 @@
 {
-  "name": "theSwarm",
+  "name": "orchestra",
   "owner": {
     "name": "1ncarnati0n"
   },
   "metadata": {
-    "description": "일마다 에이전트 군단을 편성하고 model · effort를 배정하는 Claude Code 플러그인",
-    "version": "0.5.0"
+    "description": "의도를 확인하고, 필요할 때만 에이전트를 띄우고, 에이전트마다 model · effort를 지정하는 지휘 플러그인",
+    "version": "0.6.0"
   },
   "plugins": [
     {
-      "name": "theSwarm",
-      "description": "에이전트 군단 키트: 일을 분류해 팀을 편성하고, 에이전트마다 model · effort를 배정해 병렬로 돌린다.",
-      "version": "0.5.0",
+      "name": "orchestra",
+      "description": "지휘 키트: 의도 확인, 직접 할지 에이전트를 띄울지 판단, 에이전트마다 model · effort 지정, 프로젝트 맞춤 에이전트 구성.",
+      "version": "0.6.0",
       "author": {
         "name": "1ncarnati0n"
       },
-      "source": "./theSwarm"
+      "source": "./orchestra"
     }
   ]
 }

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: swarm-large-formation
+description: 큰(약 3,300줄) 검토를 /conduct으로 맡겼을 때 심은 버그를 찾는지(점수). 편성 여부 · effort 명시는 지표로만 본다 — 반복 코드라 단독도 정답일 수 있음
+tags: [conduct, large]
+context:
+  scaffold_script: fixture.sh

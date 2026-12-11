@@ -1,34 +1,36 @@
 <div align="center">
 
-# 🐝 theSwarm
+# 🎼 orchestra
 
-**일마다 에이전트 군단을 편성하고, 에이전트마다 model · effort를 배정해 병렬로 돌리는 Claude Code 플러그인**
+**의도를 확인하고, 필요할 때만 에이전트를 띄우고, 에이전트마다 model · effort를 지정하는 지휘 플러그인**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![version](https://img.shields.io/badge/version-0.5.0-orange)
+![version](https://img.shields.io/badge/version-0.6.0-orange)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
 
 </div>
 
 ---
 
-한 에이전트에 다 몰거나 모든 일을 가장 비싼 모델로 돌리지 않는다. 본 세션은 **지휘관**이 되어 일을 분류하고, 필요한 만큼만 에이전트를 띄우고, 조각마다 맞는 모델과 추론 강도를 고른 뒤, 결과를 직접 검증한다. 시작 전에는 사용자의 의도를 제대로 알아들었는지부터 확인한다.
+본 세션은 **지휘자**다. 시작 전에 사용자의 의도를 제대로 알아들었는지 확인하고, 직접 하는 편이 싼 일은 직접 하고, 에이전트가 필요할 때만 띄워 조각마다 맞는 model과 effort를 고른 뒤, 결과를 직접 검증한다.
+
+> 이전 이름은 theSwarm(`/weAreTheSwarm`)이었다. eval에서 에이전트 군단 자체는 단독보다 결과가 낫지 않았고, 효과는 지휘(의도 확인 · 등급 명시 · 맞춤 구성 · 불필요한 군단 막기)에서 나와서 이름을 바꿨다.
 
 ## 설치
 
 ```
-/plugin marketplace add 1ncarnati0n/theSwarm
-/plugin install theSwarm@theSwarm
+/plugin marketplace add 1ncarnati0n/orchestra
+/plugin install orchestra@orchestra
 ```
 
-사용자 범위로 설치하면 모든 프로젝트에 적용된다. 업데이트는 `/plugin marketplace update theSwarm`.
+사용자 범위로 설치하면 모든 프로젝트에 적용된다. 업데이트는 `/plugin marketplace update orchestra`.
 
 ## 명령어
 
 | 명령 | 하는 일 |
 |---|---|
 | `/inYourOwnWord [일 \| agents]` | 오케스트레이터가 목표 · 문제 · 성공 기준 · 가정을 **자기 말로 다시 말해** 확인받고 '의도 카드'로 고정한다. `agents`면 에이전트들의 이해가 카드와 어긋나지 않았는지 검사한다 |
-| `/weAreTheSwarm <맡길 일>` | 일을 분류 → 편성(에이전트 수 · 역할 · 물결) → model · effort 배정 → 한 줄 알림 → 병렬 출격 → 검증 · 보고 |
+| `/conduct <맡길 일>` | 의도 확인(미정 사항이 있으면 먼저 질문) → 비용 관문(직접 할지 에이전트를 띄울지) → 띄우면 model · effort 배정 · 한 줄 알림 → 병렬 실행 → 검증 · 보고 |
 | `/toMeMyAgents [초점]` | 지금 프로젝트를 읽고 이 프로젝트에 맞는 에이전트 구성을 추천한다. 승인하면 `.claude/agents/`에 만든다 |
 
 ### 숨은 스킬 (메뉴에 안 보임)
@@ -38,22 +40,20 @@
 
 | 스킬 | 하는 일 |
 |---|---|
-| `theSwarm:pick_model` | model · effort 기준 원본: 띄울지 판단, 세 축, 표, 애매한 경우, 실패 원인별 조치 |
-| `theSwarm:ux_verify` | UX 검증 절차: 맥락 고정 → 주장 뽑기 → 근거 세기(규범 · 강함 · 보통 · 약함/통념 · 관행) → 맥락 옮김 검사 → 판정 → 시험 계획. 근거 참고표와 WCAG 대비 계산 스크립트 포함 |
-| `theSwarm:team_build` | 큰 변경(swarm 형태) 절차: 의도 확인 → 검토 팀 → 결정 문서 → P0 → 물결별 구현 → 통합 · 재검수 → 눈으로 확인 관문 |
+| `orchestra:pick_model` | model · effort 기준 원본: 띄울지 판단, 세 축, 표, 애매한 경우, 실패 원인별 조치 |
+| `orchestra:ux_verify` | UX 검증: 숫자 직접 계산 · 출처 직접 열기 · 근거 없으면 시험 계획. 근거 세기 표, WCAG 대비 계산 스크립트, 큰 검토용 전체 절차(`references/full-review.md`) 포함 |
+| `orchestra:team_build` | 큰 변경(swarm 형태) 절차: 의도 확인 → 검토 팀 → 결정 문서 → P0 → 물결별 구현 → 통합 · 재검수 → 눈으로 확인 관문 |
 
-다른 플러그인과 이름이 겹치면 `/theSwarm:weAreTheSwarm`처럼 플러그인 이름을 붙여 부른다.
+다른 플러그인과 이름이 겹치면 `/orchestra:conduct`처럼 플러그인 이름을 붙여 부른다.
 
 ### 쓰는 순서
 
 ```
 /inYourOwnWord 결제 취소 흐름에 부분 환불을 넣고 싶어
    → 제가 이해한 것: 목표 · 문제 · 성공 기준 · 가정 … "맞다"
-/weAreTheSwarm
-   → 편성: feature · 에이전트 3 · 물결 2
-     | 1 | 정찰   | Explore        | haiku · low  |
-     | 2 | 구현   | builder-deep   | opus · xhigh | 금액 계산
-     | 3 | 검수   | logic-reviewer | opus · high  |
+/conduct
+   → 단독 처리: 파일 4개 · 약 120줄 — 에이전트 비용이 이득보다 큼
+   (큰 구현이면) 에이전트 2개 (구현 builder-deep opus · xhigh, 검수 logic-reviewer opus · high) — 금액 계산
 /inYourOwnWord agents
    → 에이전트별 판정: 맞음 / 좁음 / 넘침 / 어긋남
 ```
@@ -81,7 +81,7 @@ flowchart LR
 
 | 형태 | 언제 | 기본 편성 |
 |---|---|---|
-| 단독 | 도구 호출 몇 번이면 끝남 | 에이전트 없이 본 세션이 함 |
+| 단독 | 작은 일, 읽기 · 검토 약 1만 줄 이하 | 에이전트 없이 본 세션이 함 (가장 흔함) |
 | scout | 위치 · 현황 파악 | Explore 1~3 병렬 |
 | research | 문서 · 사례 · 차이표 | researcher 1~N 병렬 |
 | sweep | 일괄 치환 · 이름 바꾸기 | mechanic N 병렬 |
@@ -101,7 +101,7 @@ flowchart LR
 | 틀렸을 때 비용 | 법 · 금액 · 데이터 삭제 · 보안처럼 되돌리기 어렵나 | **effort** 올림 |
 | 검증 쉬움 | 테스트 · grep · 눈으로 바로 확인되나 | 쉬우면 **effort** 내림 |
 
-실패하면 원인부터 가린다: 잘못 알아들었으면 브리프를, 추론이 부족하면 effort → model 순으로 올린다. 기준표 원본은 [`theSwarm/skills/pick_model/SKILL.md`](theSwarm/skills/pick_model/SKILL.md) 한 곳이다.
+실패하면 원인부터 가린다: 잘못 알아들었으면 브리프를, 추론이 부족하면 effort → model 순으로 올린다. 기준표 원본은 [`orchestra/skills/pick_model/SKILL.md`](orchestra/skills/pick_model/SKILL.md) 한 곳이다.
 
 ## 에이전트
 
@@ -109,16 +109,16 @@ flowchart LR
 
 | 에이전트 | 기본 | 역할 |
 |---|---|---|
-| `theSwarm:Explore` | haiku · low | 빠른 읽기 전용 탐색 |
-| `theSwarm:mechanic` | haiku · low | grep · 이름 바꾸기 · 재기 같은 기계적 일 |
-| `theSwarm:researcher` | sonnet · medium | 문서 · 사례 조사, 차이표 |
-| `theSwarm:builder` | sonnet · medium | 정해진 패턴을 따르는 구현 |
-| `theSwarm:ui-reviewer` | sonnet · medium | 앱을 띄워 UI 검수 (보고만) |
-| `theSwarm:ux-researcher` | sonnet · medium | 디자인 시스템 · 문서 검토, 근거 세기를 붙인 UX 제안 (보고서만) |
-| `theSwarm:builder-deep` | opus · high | 새 상태 모델 · 구조 변경 · 까다로운 로직 구현 |
-| `theSwarm:logic-reviewer` | opus · high | 업무 로직 검수 (읽기 전용) |
+| `orchestra:Explore` | haiku · low | 빠른 읽기 전용 탐색 |
+| `orchestra:mechanic` | haiku · low | grep · 이름 바꾸기 · 재기 같은 기계적 일 |
+| `orchestra:researcher` | sonnet · medium | 문서 · 사례 조사, 차이표 |
+| `orchestra:builder` | sonnet · medium | 정해진 패턴을 따르는 구현 |
+| `orchestra:ui-reviewer` | sonnet · medium | 앱을 띄워 UI 검수 (보고만) |
+| `orchestra:ux-researcher` | sonnet · medium | 디자인 시스템 · 문서 검토, 근거 세기를 붙인 UX 제안 (보고서만) |
+| `orchestra:builder-deep` | opus · high | 새 상태 모델 · 구조 변경 · 까다로운 로직 구현 |
+| `orchestra:logic-reviewer` | opus · high | 업무 로직 검수 (읽기 전용) |
 
-`theSwarm:Explore`는 내장 `Explore`와 별개다.
+`orchestra:Explore`는 내장 `Explore`와 별개다.
 
 ### 프로젝트 에이전트로 덮어쓰기
 
@@ -126,17 +126,18 @@ flowchart LR
 
 ## 검증 (eval)
 
-`theSwarm/evals/`에 `claude plugin eval` 사례 10개가 있다. 플러그인을 켠 상태와 끈 상태를 같은 사례로 비교한다. 판단용 요약은 [`theSwarm/evals/REPORT.md`](theSwarm/evals/REPORT.md), 차수별 상세는 [`theSwarm/evals/RESULTS.md`](theSwarm/evals/RESULTS.md). 측정 도구는 `claude plugin eval`(CLI 명령, 스킬 아님).
+`orchestra/evals/`에 `claude plugin eval` 사례 13개가 있다. 플러그인을 켠 상태와 끈 상태를 같은 사례로 비교한다. 판단용 요약은 [`orchestra/evals/REPORT.md`](orchestra/evals/REPORT.md), 차수별 상세는 [`orchestra/evals/RESULTS.md`](orchestra/evals/RESULTS.md). 측정 도구는 `claude plugin eval`(CLI 명령, 스킬 아님).
 
-| 기능 | 켬 vs 끔 (sonnet, 5회) |
+| 기능 | 켬 vs 끔 (sonnet) |
 |---|---|
 | `/inYourOwnWord` 의도 확인 | 1.00 vs 0.07 (opus 0.78 vs 0.33) |
+| `/conduct` 미정 사항 먼저 묻기 | 파일 안 고치고 질문 3/3 vs 바로 구현 3/3 |
 | `pick_model` model · effort 명시 | 1.00 vs 0.25 (opus 같음) |
 | `/toMeMyAgents` 프로젝트 맞춤 구성 | 1.00 vs 0.33 |
-| `/weAreTheSwarm` 비용 관문 | 결과 같음, 큰 검토 비용 절반(sonnet) · 약 40%(opus), 실제 오픈소스 5,600줄 검토는 기준선과 같은 비용에 더 빠름 |
-| `ux_verify` UX 검토 | 1.00 vs 0.88 (기준선이 강함, 비용 약 1.5배) |
+| `/conduct` 비용 관문 | 결과 같고 비용은 같거나 절반 (3,300 · 5,600 · 21,000줄 검토) |
+| `ux_verify` UX 검토 | 기준선이 강함. 차이는 '근거 없으면 시험 계획' (6/6 vs 2/6) |
 
-군단이 결과 자체를 낫게 만드는 일은 아직 입증하지 못했다. 자세한 내용은 RESULTS.md.
+에이전트 군단이 단독보다 결과를 낫게 만든 사례는 없었다.
 
 ## 훅
 
@@ -146,13 +147,13 @@ SessionStart 훅이 "에이전트를 띄울 때 model · effort를 명시한다"
 
 ```
 .claude-plugin/marketplace.json
-theSwarm/
+orchestra/
 ├── .claude-plugin/plugin.json
 ├── agents/            # 역할 에이전트 8종
 ├── hooks/             # SessionStart
 └── skills/
     ├── inYourOwnWord/
-    ├── weAreTheSwarm/
+    ├── conduct/
     ├── toMeMyAgents/
     ├── pick_model/
     ├── team_build/

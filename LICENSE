@@ -23,7 +23,7 @@ SOFTWARE.
 ---------------------------------------------------------------------------
 Third-party notice
 
-theSwarm/skills/inYourOwnWord is based on the `in-your-own-words` skill from
+orchestra/skills/inYourOwnWord is based on the `in-your-own-words` skill from
 pstack (https://github.com/cursor/plugins/tree/main/pstack), used under the
 MIT License:
 
