@@ -5,7 +5,7 @@
 **일마다 에이전트 군단을 편성하고, 에이전트마다 model · effort를 배정해 병렬로 돌리는 Claude Code 플러그인**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![version](https://img.shields.io/badge/version-0.3.1-orange)
+![version](https://img.shields.io/badge/version-0.4.0-orange)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
 
 </div>
@@ -39,6 +39,7 @@
 | 스킬 | 하는 일 |
 |---|---|
 | `theSwarm:pick_model` | model · effort 기준 원본: 띄울지 판단, 세 축, 표, 애매한 경우, 실패 원인별 조치 |
+| `theSwarm:ux_verify` | UX 검증 절차: 맥락 고정 → 주장 뽑기 → 근거 세기(규범 · 강함 · 보통 · 약함/통념 · 관행) → 맥락 옮김 검사 → 판정 → 시험 계획. 근거 참고표와 WCAG 대비 계산 스크립트 포함 |
 | `theSwarm:team_build` | 큰 변경(swarm 형태) 절차: 의도 확인 → 검토 팀 → 결정 문서 → P0 → 물결별 구현 → 통합 · 재검수 → 눈으로 확인 관문 |
 
 다른 플러그인과 이름이 겹치면 `/theSwarm:weAreTheSwarm`처럼 플러그인 이름을 붙여 부른다.
@@ -87,6 +88,7 @@ flowchart LR
 | fix | 버그 | Explore → builder → (위험하면) logic-reviewer |
 | feature | 중간 크기 기능 | builder 1~2 → reviewer |
 | ui | 화면 변경 | builder → ui-reviewer → 사용자 눈 확인 |
+| ux | 디자인 시스템 검토 · UX 제안 | ux-researcher 1~3 병렬 → `ux_verify` 형식으로 종합 |
 | swarm | 여러 조각으로 나눌 큰 변경 | `team_build` 절차 전체 |
 
 동시에 도는 에이전트는 최대 5개. 큰 일, 6개 이상, 되돌리기 어려운 일은 편성표를 보여주고 승인을 받는다.
@@ -103,7 +105,7 @@ flowchart LR
 
 ## 에이전트
 
-역할로 나눈 7종. frontmatter의 model · effort는 기본값이고, 띄울 때마다 세 축으로 다시 지정한다.
+역할로 나눈 8종. frontmatter의 model · effort는 기본값이고, 띄울 때마다 세 축으로 다시 지정한다.
 
 | 에이전트 | 기본 | 역할 |
 |---|---|---|
@@ -112,6 +114,7 @@ flowchart LR
 | `theSwarm:researcher` | sonnet · medium | 문서 · 사례 조사, 차이표 |
 | `theSwarm:builder` | sonnet · medium | 정해진 패턴을 따르는 구현 |
 | `theSwarm:ui-reviewer` | sonnet · medium | 앱을 띄워 UI 검수 (보고만) |
+| `theSwarm:ux-researcher` | sonnet · high | 디자인 시스템 · 문서 검토, 근거 세기를 붙인 UX 제안 (보고서만) |
 | `theSwarm:builder-deep` | opus · high | 새 상태 모델 · 구조 변경 · 까다로운 로직 구현 |
 | `theSwarm:logic-reviewer` | opus · high | 업무 로직 검수 (읽기 전용) |
 
@@ -131,14 +134,15 @@ SessionStart 훅이 "에이전트를 띄울 때 model · effort를 명시한다"
 .claude-plugin/marketplace.json
 theSwarm/
 ├── .claude-plugin/plugin.json
-├── agents/            # 역할 에이전트 7종
+├── agents/            # 역할 에이전트 8종
 ├── hooks/             # SessionStart
 └── skills/
     ├── inYourOwnWord/
     ├── weAreTheSwarm/
     ├── toMeMyAgents/
     ├── pick_model/
-    └── team_build/
+    ├── team_build/
+    └── ux_verify/     # references/evidence.md · scripts/contrast.py
 ```
 
 ## 출처 · 라이선스

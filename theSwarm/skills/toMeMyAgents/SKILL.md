@@ -24,11 +24,11 @@ disable-model-invocation: true
 - 이 대화에서 지금까지 한 일: 어떤 일이 반복됐고, 어디서 막혔고, 어떤 등급이 부족 · 과했는지
 
 ## 2. 판단
-- 플러그인 기본 역할(`Explore` · `mechanic` · `researcher` · `builder` · `builder-deep` · `logic-reviewer` · `ui-reviewer`) 중 **이 프로젝트에 필요한 것만** 고른다.
+- 플러그인 기본 역할(`Explore` · `mechanic` · `researcher` · `builder` · `builder-deep` · `logic-reviewer` · `ui-reviewer` · `ux-researcher`) 중 **이 프로젝트에 필요한 것만** 고른다.
 - 프로젝트 사정이 필요한 역할은 같은 이름으로 프로젝트 에이전트를 둬 덮어쓴다 (예: builder에 테스트 명령 · 포트 · 코딩 규칙을 넣음).
 - 기본 역할로 안 되는 반복 일이 있으면 새 역할을 제안한다 (예: `migration-checker`, `i18n-sweeper`). 남발하지 않는다. 역할은 적을수록 좋다.
 - model · effort는 `theSwarm:pick_model` 스킬의 세 축으로 정한다. 위험 영역을 다루는 역할은 effort를 올린다.
-- 화면이 없으면 `ui-reviewer`는 빼고, 도메인 규칙이 얕으면 `logic-reviewer`는 sonnet으로 내리는 식으로 프로젝트에 맞게 깎는다.
+- 화면이 없으면 `ui-reviewer` · `ux-researcher`는 빼고, 디자인 시스템이 있으면 `ux-researcher`에 그 경로 · 따라야 할 규범 · 사용자 맥락을 넣고, 도메인 규칙이 얕으면 `logic-reviewer`는 sonnet으로 내리는 식으로 프로젝트에 맞게 깎는다.
 
 ## 3. 추천 보고
 ```
