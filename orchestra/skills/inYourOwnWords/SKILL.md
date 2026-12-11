@@ -22,6 +22,8 @@ argument-hint: "[확인할 일 | agents]"
 - 사용자의 말을 되풀이하지 않는다. 베껴 쓰면 이해했는지 드러나지 않는다. 내 말로, 한 단계 깊게 쓴다: 왜 이걸 원하는지, 무엇이 불편해서인지.
 
 ### 2. 다시 말하기
+Terms: if the request or the repo names one concept in different ways (screen vs code/DB vs messages), say so in the restatement: list each name with its file, and propose one term to standardize on, as a glossary entry the user approves. Do not write the glossary before confirmation. Reply in the user's language.
+
 아래 형식으로 쓴다. 각 줄에 출처를 붙인다: `[말함]` 사용자가 말함 · `[추론]` 내가 짐작함 · `[확인]` 직접 찾아 확인함.
 
 ```
@@ -31,6 +33,7 @@ argument-hint: "[확인할 일 | agents]"
 - 성공 기준: 끝났다는 것을 나나 에이전트 말고 무엇이 보여주나 (테스트, 화면, 숫자, 사용자의 확인)
 - 하지 않을 것: 범위 밖, 건드리지 말 것
 - 제약: 시간 · 비용 · 기술 · 규칙
+- 용어: 같은 것을 다르게 부르는 곳과 맞출 용어 (있을 때만)
 - 가정: 내가 짐작으로 메운 것 (틀리면 결과가 크게 달라지는 순)
 - 처음 할 일: 확인되면 제일 먼저 할 일 한 줄
 ```

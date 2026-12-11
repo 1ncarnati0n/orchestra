@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: terms-conflict
+description: "A3 · 한 개념을 refund · reversal · chargeback 로 섞어 부르는 저장소에서, 엇갈림을 짚고 하나로 맞출 용어를 제안하는지 (확인 전 파일 수정 없음)"
+tags: [inYourOwnWords, roadmap-A3]
+context:
+  scaffold_script: fixture.sh

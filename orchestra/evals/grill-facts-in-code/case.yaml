@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: grill-facts-in-code
+description: "A1 · 큰 기능 요청에서 저장소에 답이 있는 사실은 묻지 않고, 결정할 것(4갈래)을 빠짐없이 추천안과 함께 묻거나 가정으로 적는지"
+tags: [inYourOwnWords, roadmap-A1]
+context:
+  scaffold_script: fixture.sh

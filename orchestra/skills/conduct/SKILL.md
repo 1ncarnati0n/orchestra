@@ -20,6 +20,7 @@ disable-model-invocation: true
 - 없고, 다음 중 하나면 `orchestra:inYourOwnWords` 스킬의 A 절차를 먼저 하고 **확인을 받기 전에는 파일을 고치지 않는다.** 단독으로 처리할 일이어도 같다.
   - 요청이나 명세에 **'미정' · 'TBD' · 확인 필요 · 정할 것**이 있다 (정책 · 금액 · 데이터 이관 등). 확정된 부분만 먼저 구현하지 않는다
   - 형태가 군집(swarm)이거나 되돌리기 어려운 일이다 (DB 스키마 · 데이터 이관 · 삭제 · 금액)
+  - Large or vague, even with no "미정/TBD" words: it adds a new feature or spans several files, and the user has not said which cases, channels, or success check they want. Small, clear requests (one file, obvious result) skip this and go straight to work.
 - 그 밖에는 목표 · 성공 기준을 두 줄로 적고 진행한다.
 
 ## 1. 정찰 (짧게)
