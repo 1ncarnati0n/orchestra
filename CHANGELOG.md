@@ -6,18 +6,18 @@
 
 ## 0.7.0 — 2026-12-11 (릴리스 전)
 
-의도 확인 명령 이름을 영어 관용구(in your own words)와 원본 pstack /in-your-own-words 에 맞춰 /inYourOwnWord → /inYourOwnWords 로 고쳤다.
+외부 주장(영상 4개 · pstack · mattpocock · 논문)을 후보로 두고 eval 로 하나씩 검증해 들이는 로드맵을 시작했다. 1 · 2단계에서 후보 6개를 재서 4개 채택(A2 · A3 · B3 · B2), 2개는 이미 됨(A1 · B1). 명령 이름을 /inYourOwnWords · /cue 로 바꿨다.
 
 ### 호환성 깨짐
-- 명령 /inYourOwnWord → /inYourOwnWords (스킬 orchestra:inYourOwnWords)
+- 명령 /inYourOwnWord → /inYourOwnWords (스킬 orchestra:inYourOwnWords). 영어 관용구 · 원본 pstack /in-your-own-words 에 맞춤
+- 명령 /conduct → /cue (지휘자가 들어올 때를 알리는 신호). 0.7.0 미릴리스라 옛 이름 별칭 없음. eval 사례 폴더 conduct-* · 지난 기록은 그대로
 
 ### 추가
-- 로드맵 1단계 A2: /conduct 0절 — '미정' 낱말이 없어도 크고 모호한 요청(새 기능 · 여러 파일, 범위 · 성공 기준 없음)은 의도 확인 먼저, 작은 일은 바로
+- 로드맵 1단계 A2: /cue(옛 /conduct) 0절 — '미정' 낱말이 없어도 크고 모호한 요청(새 기능 · 여러 파일, 범위 · 성공 기준 없음)은 의도 확인 먼저, 작은 일은 바로
 - 로드맵 1단계 A3: /inYourOwnWords — 한 개념의 다른 이름(화면 · 코드 · 메시지)을 짚고 맞출 용어를 제안 (확인 전 파일 안 씀)
 - 검증 로드맵: roadmap.yml → ROADMAP.md (외부 주장 → 가설 → eval → 채택/기각)
 - 스킬 본문 영어 원칙 (새로 쓰는 문장부터, 기존 번역은 L1 으로 따로 측정)
-- 명령 이름 /conduct → /cue (지휘자가 들어올 때를 알리는 신호). 0.7.0 미릴리스라 옛 이름 별칭 없음. eval 사례 폴더 conduct-* · 지난 기록은 그대로
-- 로드맵 2단계: prove 스킬 (모델이 부름) — PR 설명은 돌린 증거 · 되돌릴 수 없는 위험(B3), 버그 검토는 실행으로 증명한 지적만(B2)
+- 로드맵 2단계: prove 스킬 (모델이 스스로 부름, /prove 로 직접도 가능) — PR 설명은 돌린 증거 · 되돌릴 수 없는 위험(B3), 버그 검토는 실행으로 증명한 지적만(B2)
 
 ### 변경
 - eval 사례 inyourownword-ambiguous → inyourownwords-ambiguous (지난 측정 기록도 새 이름으로 묶음)

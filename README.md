@@ -15,6 +15,9 @@
 본 세션은 **지휘자**다. 시작 전에 사용자의 의도를 제대로 알아들었는지 확인하고, 직접 하는 편이 싼 일은 직접 하고, 에이전트가 필요할 때만 띄워 조각마다 맞는 model과 effort를 고른 뒤, 결과를 직접 검증한다.
 
 > 이전 이름은 theSwarm(`/weAreTheSwarm`)이었다. eval에서 에이전트 군단 자체는 단독보다 결과가 낫지 않았고, 효과는 지휘(의도 확인 · 등급 명시 · 맞춤 구성 · 불필요한 군단 막기)에서 나와서 이름을 바꿨다.
+> 0.7.0에서 `/conduct` → `/cue`, `/inYourOwnWord` → `/inYourOwnWords`로 바뀌었다 (옛 이름 별칭 없음).
+
+새 기능은 **외부 주장을 후보로 두고 eval로 재서 효과가 있는 것만** 들인다. 지금 바뀐 사실을 이미 하고 있으면 문장을 더하지 않는다. 후보 · 단계 · 결과는 [`ROADMAP.md`](ROADMAP.md).
 
 ## 설치
 
@@ -29,14 +32,15 @@
 
 | 명령 | 하는 일 |
 |---|---|
-| `/inYourOwnWords [일 \| agents]` | 오케스트레이터가 목표 · 문제 · 성공 기준 · 가정을 **자기 말로 다시 말해** 확인받고 '의도 카드'로 고정한다. `agents`면 에이전트들의 이해가 카드와 어긋나지 않았는지 검사한다 |
-| `/cue <맡길 일>` | 의도 확인(미정 사항이 있으면 먼저 질문) → 비용 관문(직접 할지 에이전트를 띄울지) → 띄우면 model · effort 배정 · 한 줄 알림 → 병렬 실행 → 검증 · 보고 |
+| `/inYourOwnWords [일 \| agents]` | 오케스트레이터가 목표 · 문제 · 성공 기준 · 가정을 **자기 말로 다시 말해** 확인받고 '의도 카드'로 고정한다. 같은 것을 화면 · 코드 · 메시지에서 다르게 부르면 짚고 맞출 용어를 제안한다. `agents`면 에이전트들의 이해가 카드와 어긋나지 않았는지 검사한다 |
+| `/cue <맡길 일>` | 의도 확인(미정 사항이 있거나, 크고 모호한 요청이면 먼저 확인 · 작고 분명한 일은 바로) → 비용 관문(직접 할지 에이전트를 띄울지) → 띄우면 model · effort 배정 · 한 줄 알림 → 병렬 실행 → 검증 · 보고 |
+| `/prove` | 보통은 부를 필요 없음: PR 설명을 쓰거나 버그를 검토할 때 Claude가 스스로 쓴다 (아래 스킬 표) |
 | `/toMeMyAgents [초점]` | 지금 프로젝트를 읽고 이 프로젝트에 맞는 에이전트 구성을 추천한다. 승인하면 `.claude/agents/`에 만든다 |
 
-### 숨은 스킬 (메뉴에 안 보임)
-이름 규칙: 사용자가 부르는 명령어는 `camelCase`, 숨긴 스킬은 `snake_case`.
+### Claude가 쓰는 스킬
+이름 규칙: 사용자가 부르는 명령어는 `camelCase`, 숨긴 스킬은 `snake_case`, 한 낱말이면 그대로.
 
-사용자가 부르는 명령어가 아니라, 위 명령어들과 Claude가 참고하는 부품이다. `user-invocable: false`라 슬래시 메뉴에는 나오지 않는다.
+위 명령어들과 Claude가 참고하는 부품이다. `prove` 말고는 `user-invocable: false`라 슬래시 메뉴에 나오지 않는다.
 
 | 스킬 | 하는 일 |
 |---|---|
@@ -57,6 +61,8 @@
    (큰 구현이면) 에이전트 2개 (구현 builder-deep opus · xhigh, 검수 logic-reviewer sonnet · medium) — 금액 계산
 /inYourOwnWords agents
    → 에이전트별 판정: 맞음 / 좁음 / 넘침 / 어긋남
+이 브랜치 PR 설명 써줘                       (prove 가 스스로 붙음)
+   → 테스트를 돌린 명령 · 결과(실패 포함) · 되돌릴 수 없는 위험(DROP COLUMN 등)과 사람 확인 요청
 ```
 
 프로젝트를 한동안 작업한 뒤 `/toMeMyAgents`를 부르면, 그 프로젝트의 테스트 명령 · 포트 · 위험 영역을 담은 에이전트 구성을 추천받는다.
@@ -171,7 +177,7 @@ orchestra/
 ├── .claude-plugin/plugin.json
 ├── agents/            # 역할 에이전트 8종
 ├── hooks/             # SessionStart
-├── evals/             # eval 사례 13개 · metrics.yml(지표 원본) · BENCHMARKS.md(생성 파일)
+├── evals/             # eval 사례 20개 · metrics.yml(지표 원본) · BENCHMARKS.md(생성 파일)
 └── skills/
     ├── inYourOwnWords/
     ├── cue/
@@ -187,3 +193,5 @@ orchestra/
 [MIT](LICENSE) © 2026 1ncarnati0n
 
 `/inYourOwnWords`는 Lauren Tan([@poteto](https://x.com/poteto))의 pstack [`/in-your-own-words`](https://github.com/cursor/plugins/tree/main/pstack) 스킬(MIT)을 바탕으로 성공 기준 · 가정 표시 · 의도 카드 · 에이전트 어긋남 검사를 더해 확장했다. 질문 라운드 방식은 Matt Pocock의 `grilling` 스킬을 참고했다.
+
+`prove`와 0.7.0 후보들은 Lauren Tan의 발표(실행 · 검증 중심), Matt Pocock의 `pr` · `grilling` 스킬, 관련 영상 · 논문의 주장을 후보로 삼아 직접 측정해 들였다. 출처별 주장과 측정 결과는 [`ROADMAP.md`](ROADMAP.md) 출처 표에 있다.
