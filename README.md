@@ -133,7 +133,7 @@ flowchart LR
 
 ## 검증 (eval)
 
-`claude plugin eval`(CLI 명령)로 같은 사례를 플러그인 켬 · 끔으로 비교한다. 사례 20개 · 측정 17차례 (API $71.57). 0.5.0~0.7.0 측정, sonnet 기준 (opus는 표시).
+`claude plugin eval`(CLI 명령)로 같은 사례를 플러그인 켬 · 끔으로 비교한다. 사례 21개 · 측정 21차례 (API $74.20). 0.5.0~0.7.0 측정, sonnet 기준 (opus는 표시).
 
 | 기능 | 켬 | 끔 | 한 줄 |
 |---|---|---|---|
@@ -142,7 +142,7 @@ flowchart LR
 | `/cue` 크고 모호한 요청 (0.7.0) | 의도 확인 3/3 | 구현 시도 3/3 | '미정' 낱말이 없어도 새 기능 · 여러 파일이면 먼저 확인. 작은 일은 그대로 바로 |
 | `/inYourOwnWords` 엇갈린 용어 짚기 (0.7.0) | 5/6 | 0/3 | refund · reversal · chargeback 처럼 섞인 이름을 짚고 맞출 용어 제안 |
 | `prove` PR 설명 (0.7.0) | 3/3 | 1/3 | 테스트를 실제로 돌리고 실패를 숨기지 않음 |
-| `prove` 검토 미끼 거르기 (0.7.0) | 3/3 | 3/3 (이전 플러그인 1/3) | 실행하면 반증되는 지적을 버그로 올리지 않음 |
+| `prove` 검토 미끼 거르기 (0.7.0) | 3/3 | 3/3 (이전 플러그인 4/6) | 실행하면 반증되는 지적을 버그로 올리지 않음. 효과는 작거나 불분명 |
 | `pick_model` model · effort 명시 | 1.00 | 0.25 | opus도 같음 |
 | `/toMeMyAgents` 맞춤 구성 | 1.00 | 0.33 | 프로젝트에 안 맞는 에이전트를 뺌 |
 | `/cue` 비용 관문 | 같음 | 같음 | 결과는 같고 비용은 같거나 절반 (3,300 · 5,600 · 21,000줄 검토) |
@@ -177,7 +177,7 @@ orchestra/
 ├── .claude-plugin/plugin.json
 ├── agents/            # 역할 에이전트 8종
 ├── hooks/             # SessionStart
-├── evals/             # eval 사례 20개 · metrics.yml(지표 원본) · BENCHMARKS.md(생성 파일)
+├── evals/             # eval 사례 21개 · metrics.yml(지표 원본) · BENCHMARKS.md(생성 파일)
 └── skills/
     ├── inYourOwnWords/
     ├── cue/

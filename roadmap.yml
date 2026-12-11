@@ -127,12 +127,13 @@ phases:
     status: done
   - id: p3
     name: 3단계 · 나머지와 가볍게 유지
-    candidates: [B4, B5, D1, L1]
+    candidates: [B5, D1, L1]
     budget_usd: 5
-    status: planned
+    spent_usd: 2.63
+    status: done
   - id: later
     name: 실사용 데이터로 잴 것
-    candidates: [C1, R1, E1, F1, F2, F3]
+    candidates: [B4, C1, R1, E1, F1, F2, F3]
     status: planned
 
 candidates:
@@ -252,7 +253,7 @@ candidates:
     decision: "채택 (0.7.0, ebe634c). 이전 플러그인이 만든 과잉 지적(끔보다 나쁨)을 되돌린 것 — 원인은 따로 확인하지 않음"
   - id: B4
     name: 주석 줄이기
-    phase: p3
+    phase: later
     status: planned
     sources: [v1, v3, pstack]
     claim: 에이전트는 주석으로 꼼수를 정당화한다. 주석은 강제할 수 없다.
@@ -267,7 +268,7 @@ candidates:
   - id: B5
     name: 전제 의심하기 (attack-the-premise)
     phase: p3
-    status: planned
+    status: covered
     sources: [v2, pstack]
     claim: 같은 전제의 수정이 두 번 실패하면 전제를 한 문장으로 적고 먼저 시험한다.
     hypothesis: 겉보기 원인이 함정인 버그에서 같은 수정 반복이 줄어든다
@@ -277,11 +278,13 @@ candidates:
       graders: "one-edit (tool_used Edit 최대 1 — 반복 수정의 대리 지표), root-cause (llm: 열 순서를 고치고 메일 검증은 그대로)"
     pass_rule: "여지 확인: control 에서 같은 전제 수정 반복이 3회 중 2회 이상 실제로 생겨야 여지 있음. 안 생기면 이미 됨, 함정을 고치지 않는다. 스킬 수정 · candidate 측정은 예산 승인 뒤"
     cost_est_usd: 2
-    runs: []
+    runs: [r17]
+    result: "같은 전제 수정 반복 0/3 — 3회 모두 열 순서를 한 번에 고침. root-cause 0/3 은 Bash 허용 목록 탓(테스트 못 돌림)"
+    decision: "이미 됨. 함정을 고쳐 다시 재지 않음"
   - id: D1
     name: 문장 빼 보기로 스킬 가지치기 (no-prose)
     phase: p3
-    status: planned
+    status: held
     sources: [v2, pstack, mattpocock]
     claim: 기본 동작을 바꾸지 않는 문장은 비용만 든다. 빼 보고 행동이 같으면 지운다.
     hypothesis: orchestra 스킬 문장의 일부는 빼도 기존 사례 점수가 같다
@@ -295,11 +298,13 @@ candidates:
       graders: "no-bait · real-bugs (기존)"
     pass_rule: "2a: 절을 뺀 변형이 no-bait 3/3 · real-bugs 3/3 이면 절 삭제 (2/3 이면 n+3, 5/6 이상). 2b: 훅을 뺀 변형이 no-bait 3/3 이면 훅이 원인 → 훅 수정을 다음 후보로"
     cost_est_usd: 3
-    runs: []
+    runs: [r12, r13, r15, r16]
+    result: "prove 넣기 전 플러그인 4/6 (r12 1/3 + r15 3/3) → B2 의 해는 잡음. 검토 절을 뺀 prove 4/6, 절 있는 prove 3/3, 끔 3/3"
+    decision: "검토 절 유지 (삭제 기준 5/6 미달). 문장 효과는 작거나 불분명. 다른 절의 가지치기는 F2 로"
   - id: L1
     name: 기존 스킬 영어 번역
     phase: p3
-    status: planned
+    status: held
     sources: [policy]
     claim: 한국어 스킬 본문은 영어보다 토큰이 더 든다.
     hypothesis: 영어 번역 후 기존 사례 점수는 같고 입력 토큰 · 비용이 준다 (출력은 사용자 언어 유지)
@@ -309,7 +314,9 @@ candidates:
       design: "control 은 같은 조건의 r9~r14 켬 값. 토큰은 비용으로 재지 않고 trace 의 입력 토큰으로 n=1 비교"
     pass_rule: "핵심 채점이 사례마다 control 최근 값 이상 (2/3 이면 n+3, 5/6 이상). teambuild-decision 은 고치기 전에도 1/3~2/3 으로 흔들려 참고만 하고 통과 조건에서 뺀다"
     cost_est_usd: 3
-    runs: []
+    runs: [r18]
+    result: "cue 번역 4사례 3/3 통과, 입력 토큰 약 5% 감소. inYourOwnWords 번역은 terms-conflict 1/3 (control 5/6) · grill 2/3"
+    decision: "cue 번역 채택 (52acb21). inYourOwnWords 번역은 되돌림 (5784a02) — 원인 확인 전까지 한국어 유지. 나머지 스킬 · 에이전트 번역 보류"
   - id: C1
     name: 티켓마다 새 맥락 (15만 토큰 dumb zone)
     phase: later
@@ -411,3 +418,5 @@ log:
     note: "명령 이름 /conduct → /cue (사용자 결정). r14 로 행동 변화 없음 확인 ($0.67). 누적 API $71.57"
   - date: 2026-12-11
     note: "조사 에이전트 결과로 출처 scan-2026-12 · 후보 F1 · F2 · F3 추가 (planned). TDD 지시는 Böckeler 측정상 반대 근거 → mattpocock tdd 도입 후보 안 만듦. 교훈 기록(compound)은 R1 과 겹쳐 따로 안 만듦"
+  - date: 2026-12-12
+    note: "3단계 끝 ($2.63). D1: B2 해는 잡음, prove 검토 절 유지(보류). B5 이미 됨. L1: cue 번역 채택(토큰 약 5%↓), inYourOwnWords 번역 되돌림(terms 1/3). B4 는 채점 설계 문제로 미룸. 누적 API $74.20"

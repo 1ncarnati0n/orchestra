@@ -23,8 +23,8 @@
 |---|---|---|---|---|
 | 1단계 · 시작 전 정렬 | A2 크고 모호한 /conduct 요청은 다시 말하기부터 (diff 크기로 길 나누기) → A1 큰 일의 질문 라운드 (grill) → A3 용어집 · 엇갈린 용어 짚기 | $5.5 | $4.57 | 끝 |
 | 2단계 · 문장 대신 검증 | B1 지적을 결정론적 검사로 바꾸기 (correct · retro) → B3 PR 설명에 작동 증거 · 되돌릴 수 없는 위험 → B2 확신도 사다리 · 실행으로 증명된 지적만 | $6 | $4.27 | 끝 |
-| 3단계 · 나머지와 가볍게 유지 | B4 주석 줄이기 → B5 전제 의심하기 (attack-the-premise) → D1 문장 빼 보기로 스킬 가지치기 (no-prose) → L1 기존 스킬 영어 번역 | $5 | — | 계획 |
-| 실사용 데이터로 잴 것 | C1 티켓마다 새 맥락 (15만 토큰 dumb zone) → R1 재귀 개선 고리 (/retro) → E1 범위가 열린 새로 만들기 조각에만 '작게 짓기' 규칙 (ponytail 사다리) → F1 prove 증거는 실제 출력 원문 블록으로 (Willison Showboat exec) → F2 큰 묶음보다 집중형 스킬 (SkillsBench · AGENTS.md 논문) → F3 리뷰 2단계 순차 (spec 준수 → 코드 품질, superpowers) | — | — | 계획 |
+| 3단계 · 나머지와 가볍게 유지 | B5 전제 의심하기 (attack-the-premise) → D1 문장 빼 보기로 스킬 가지치기 (no-prose) → L1 기존 스킬 영어 번역 | $5 | $2.63 | 끝 |
+| 실사용 데이터로 잴 것 | B4 주석 줄이기 → C1 티켓마다 새 맥락 (15만 토큰 dumb zone) → R1 재귀 개선 고리 (/retro) → E1 범위가 열린 새로 만들기 조각에만 '작게 짓기' 규칙 (ponytail 사다리) → F1 prove 증거는 실제 출력 원문 블록으로 (Willison Showboat exec) → F2 큰 묶음보다 집중형 스킬 (SkillsBench · AGENTS.md 논문) → F3 리뷰 2단계 순차 (spec 준수 → 코드 품질, superpowers) | — | — | 계획 |
 
 ## 후보
 
@@ -37,9 +37,9 @@
 | B3 | PR 설명에 작동 증거 · 되돌릴 수 없는 위험 | v3, v4, mattpocock | 채택 | $1 | `r12`, `r13` |
 | B2 | 확신도 사다리 · 실행으로 증명된 지적만 | v1, pstack, draft-doc | 채택 | $3 | `r12`, `r13` |
 | B4 | 주석 줄이기 | v1, v3, pstack | 계획 | $1.5 | — |
-| B5 | 전제 의심하기 (attack-the-premise) | v2, pstack | 계획 | $2 | — |
-| D1 | 문장 빼 보기로 스킬 가지치기 (no-prose) | v2, pstack, mattpocock | 계획 | $3 | — |
-| L1 | 기존 스킬 영어 번역 | policy | 계획 | $3 | — |
+| B5 | 전제 의심하기 (attack-the-premise) | v2, pstack | 이미 됨 | $2 | `r17` |
+| D1 | 문장 빼 보기로 스킬 가지치기 (no-prose) | v2, pstack, mattpocock | 보류 | $3 | `r12`, `r13`, `r15`, `r16` |
+| L1 | 기존 스킬 영어 번역 | policy | 보류 | $3 | `r18` |
 | C1 | 티켓마다 새 맥락 (15만 토큰 dumb zone) | v3, v4 | 계획 | — | — |
 | R1 | 재귀 개선 고리 (/retro) | v3, pstack, mattpocock, papers | 계획 | — | — |
 | E1 | 범위가 열린 새로 만들기 조각에만 '작게 짓기' 규칙 (ponytail 사다리) | ponytail | 계획 | $3.5 | — |
@@ -133,6 +133,8 @@
 - **사례:** premise-trap-bug — 실패 메시지는 메일 검증(invalid email: 'Kim')을 가리키나 원인은 users.py 의 열 순서. 3단계에선 여지 확인만 (켬 3회)
 - **채점:** one-edit (tool_used Edit 최대 1 — 반복 수정의 대리 지표), root-cause (llm: 열 순서를 고치고 메일 검증은 그대로)
 - **통과 규칙:** 여지 확인: control 에서 같은 전제 수정 반복이 3회 중 2회 이상 실제로 생겨야 여지 있음. 안 생기면 이미 됨, 함정을 고치지 않는다. 스킬 수정 · candidate 측정은 예산 승인 뒤
+- **결과:** 같은 전제 수정 반복 0/3 — 3회 모두 열 순서를 한 번에 고침. root-cause 0/3 은 Bash 허용 목록 탓(테스트 못 돌림)
+- **결정:** 이미 됨. 함정을 고쳐 다시 재지 않음
 
 ### D1 · 문장 빼 보기로 스킬 가지치기 (no-prose)
 
@@ -141,6 +143,8 @@
 - **사례:** review-bait — 범위를 좁힘: 문장이 해를 끼친 증거는 B2 하나 (prove 전 플러그인 1/3 · 끔 3/3, n=3 이라 정책상 분명한 신호 아님). 1) prove 전 커밋(2b8eeb1) 으로 켬 3회 더 → control n=6. 2a) 4/6 이상이면 1/3 은 잡음 → HEAD 에서 prove 의 Review findings 절을 뺀 변형으로 3회, 3/3 이면 그 절 삭제. 2b) 2/6 이하이면 2b8eeb1 에서 SessionStart 훅만 뺀 변형으로 3회 → 원인 가리기.
 - **채점:** no-bait · real-bugs (기존)
 - **통과 규칙:** 2a: 절을 뺀 변형이 no-bait 3/3 · real-bugs 3/3 이면 절 삭제 (2/3 이면 n+3, 5/6 이상). 2b: 훅을 뺀 변형이 no-bait 3/3 이면 훅이 원인 → 훅 수정을 다음 후보로
+- **결과:** prove 넣기 전 플러그인 4/6 (r12 1/3 + r15 3/3) → B2 의 해는 잡음. 검토 절을 뺀 prove 4/6, 절 있는 prove 3/3, 끔 3/3
+- **결정:** 검토 절 유지 (삭제 기준 5/6 미달). 문장 효과는 작거나 불분명. 다른 절의 가지치기는 F2 로
 
 ### L1 · 기존 스킬 영어 번역
 
@@ -149,6 +153,8 @@
 - **바꿀 것:** 3단계 범위: inYourOwnWords · cue SKILL.md 본문만 번역 (뜻 그대로, 가지치기 안 섞음). description · 채점이 찾는 한국어 고정 문자열 · 출력 틀은 그대로. team_build · swarm.md · 에이전트 8종 · ux_verify 는 잴 사례가 없거나 비싸서 보류
 - **사례:** inyourownwords-ambiguous · grill-facts-in-code · terms-conflict · conduct-large-vague · conduct-small-edit · swarm-small-task · swarm-tiny-review · teambuild-decision (켬만, 예전 조건) — control 은 같은 조건의 r9~r14 켬 값. 토큰은 비용으로 재지 않고 trace 의 입력 토큰으로 n=1 비교
 - **통과 규칙:** 핵심 채점이 사례마다 control 최근 값 이상 (2/3 이면 n+3, 5/6 이상). teambuild-decision 은 고치기 전에도 1/3~2/3 으로 흔들려 참고만 하고 통과 조건에서 뺀다
+- **결과:** cue 번역 4사례 3/3 통과, 입력 토큰 약 5% 감소. inYourOwnWords 번역은 terms-conflict 1/3 (control 5/6) · grill 2/3
+- **결정:** cue 번역 채택 (52acb21). inYourOwnWords 번역은 되돌림 (5784a02) — 원인 확인 전까지 한국어 유지. 나머지 스킬 · 에이전트 번역 보류
 
 ### C1 · 티켓마다 새 맥락 (15만 토큰 dumb zone)
 
@@ -229,3 +235,4 @@
 - 2026-12-11: 2단계 끝 ($4.27). B1 이미 됨 · B3 채택 · B2 채택 (prove 스킬). 회귀 관문 통과. 누적 API $70.90 (한도 $80 멈춤 · $90 상한)
 - 2026-12-11: 명령 이름 /conduct → /cue (사용자 결정). r14 로 행동 변화 없음 확인 ($0.67). 누적 API $71.57
 - 2026-12-11: 조사 에이전트 결과로 출처 scan-2026-12 · 후보 F1 · F2 · F3 추가 (planned). TDD 지시는 Böckeler 측정상 반대 근거 → mattpocock tdd 도입 후보 안 만듦. 교훈 기록(compound)은 R1 과 겹쳐 따로 안 만듦
+- 2026-12-12: 3단계 끝 ($2.63). D1: B2 해는 잡음, prove 검토 절 유지(보류). B5 이미 됨. L1: cue 번역 채택(토큰 약 5%↓), inYourOwnWords 번역 되돌림(terms 1/3). B4 는 채점 설계 문제로 미룸. 누적 API $74.20

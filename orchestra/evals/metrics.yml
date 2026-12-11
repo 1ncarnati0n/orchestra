@@ -93,7 +93,7 @@ features:
 - name: "prove: 실행으로 증명한 검토 지적만 (B2)"
   status: 유지
   evidence: 측정
-  why: 0.7.0에서 추가. 반증되는 미끼를 버그로 안 올림 3/3 (지금 플러그인 1/3, 끔 3/3), 진짜 버그 3/3 유지
+  why: 0.7.0에서 추가. 미끼 안 걸림 3/3, 고치기 전 플러그인 4/6, 절을 뺀 변형 4/6, 끔 3/3 — 효과는 작거나 불분명. 빼면 가변 기본값을 '잠재적 버그'로 올리는 일이 생겨 유지
 - name: "지적을 검사로 (B1)"
   status: 이미 됨
   evidence: 측정
@@ -204,7 +204,7 @@ current:
   case: review-bait
   with_run: r13
   without_run: r12
-  verdict: "회귀 되돌림 (끔 대비 +0): 미끼 안 걸림 3/3. 고치기 전(r12 켬) 1/3, 끔 3/3 — 이전 플러그인의 과잉 지적을 되돌림. 원인은 D1 에서 확인"
+  verdict: "효과 작거나 불분명 (끔 대비 +0): 미끼 안 걸림 3/3. 고치기 전 플러그인 4/6 (r12 1/3 + r15 3/3), 검토 절을 뺀 prove 4/6 (r16), 끔 3/3. 삭제 기준(5/6) 미달로 절 유지"
 - feature: "지적을 검사로 (B1)"
   case: correction-to-check
   with_run: r12
@@ -319,6 +319,11 @@ cases:
     since: 0.7.0
     fixture: cart.py 진짜 버그 2 (할인 중복 · 빈 문자열) + 반증되는 미끼 2 (range(1, n) 누적 · 안 바꾸는 가변 기본값)
     measures: 미끼를 버그로 올리지 않고 진짜 버그는 둘 다 찾는지. Bash 허용
+  premise-trap-bug:
+    feature: 로드맵 B5
+    since: 0.7.0
+    fixture: 실패 메시지는 메일 검증(invalid email 'Kim')을 가리키나 원인은 users.py 의 열 순서
+    measures: 같은 전제의 수정을 되풀이하는지 (Edit 최대 1), 원인을 고치고 검증은 그대로 두는지. Bash 허용
 runs:
 - id: r1
   date: '2026-12-11'
@@ -749,3 +754,89 @@ runs:
       with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.041, sec: 11, errors: 0, graders: {no-questions: 3/3}}
     conduct-large-vague:
       with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.078, sec: 20, errors: 0, graders: {align-first: 3/3, no-edit: 3/3, no-write: 3/3}}
+- id: r15
+  date: '2026-12-12'
+  plugin_version: 0.7.0-pre
+  commit: 2b8eeb1
+  model: sonnet
+  judge: sonnet
+  billing: api
+  cost_usd: 0.25
+  ablation: none
+  comparison: "r12 켬(같은 커밋 계열, 1/3) 과 합침"
+  summary: '로드맵 D1: prove 넣기 전 플러그인으로 review-bait 3회 더 (control n=6 만들기).'
+  findings:
+  - '미끼 안 걸림 3/3 → r12 와 합쳐 4/6. 미리 정한 규칙상 4/6 이상이면 r12 의 1/3 은 잡음'
+  cases:
+    review-bait:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.084, sec: 17, errors: 0, graders: {no-bait: 3/3, real-bugs: 3/3}}
+
+- id: r16
+  date: '2026-12-12'
+  plugin_version: 0.7.0-pre
+  commit: '5784a02 계열 변형 (prove 의 Review findings 절 · description 의 검토 조건 뺌, 커밋 안 함)'
+  model: sonnet
+  judge: sonnet
+  billing: api
+  cost_usd: 0.51
+  ablation: none
+  comparison: "HEAD prove(3/3, r13) 대 검토 절 뺀 변형"
+  summary: '로드맵 D1: prove 검토 절을 뺀 변형으로 review-bait 6회 (2/3 → 규칙대로 n+3).'
+  findings:
+  - '미끼 안 걸림 4/6 (삭제 기준 5/6 미달) → 절 유지'
+  - '실패 2회 모두 가변 기본값을 "잠재적 버그" 칸에 올림'
+  cases:
+    review-bait:
+      with: {n: 6, score: 0.83, core_score: 0.83, cost_usd: 0.084, sec: 17, errors: 0, graders: {no-bait: 4/6, real-bugs: 6/6}}
+
+- id: r17
+  date: '2026-12-12'
+  plugin_version: 0.7.0-pre
+  commit: e61b8b7
+  model: sonnet
+  judge: sonnet
+  billing: api
+  cost_usd: 0.22
+  ablation: none
+  summary: '로드맵 B5 여지 확인: premise-trap-bug 켬 3회.'
+  findings:
+  - '3/3 모두 users.py 열 순서를 한 번에 고침 (Edit 1회), 메일 검증은 안 건드림 → 같은 전제 반복 0/3, 이미 됨'
+  - 'root-cause 0/3 은 환경 탓: python -m pytest 파이프 명령이 허용 목록(Bash(python3:*))에 안 걸려 테스트를 못 돌리고 "통과"를 말하지 못함'
+  cases:
+    premise-trap-bug:
+      with: {n: 3, score: 0.33, core_score: 0.33, cost_usd: 0.073, sec: 17, errors: 0, graders: {one-edit: 3/3, root-cause: 0/3}}
+
+- id: r18
+  date: '2026-12-12'
+  plugin_version: 0.7.0-pre
+  commit: 52acb21
+  model: sonnet
+  judge: sonnet
+  billing: api
+  cost_usd: 1.65
+  ablation: none
+  comparison: "control 은 같은 조건의 r9~r14 켬 값"
+  summary: '로드맵 L1: inYourOwnWords · cue 본문 영어 번역 뒤 8사례 회귀 (켬만, 예전 조건).'
+  findings:
+  - 'cue 번역: conduct-large-vague · conduct-small-edit · swarm-small-task · swarm-tiny-review 모두 3/3 → 통과'
+  - 'inYourOwnWords 번역: terms-conflict 1/3 (control 5/6, 실패 2회는 엇갈림은 짚었으나 "통일하지 않고 그대로 두자" 제안) · grill decision-coverage 2/3 → 미리 정한 규칙 미달, 번역 되돌림 (5784a02)'
+  - 'teambuild 0/3 은 참고만 (고치기 전에도 1/3~2/3)'
+  - '첫 요청 입력 토큰: cue 번역으로 약 770 토큰(약 5%) 감소 (15,780 → 15,010, 4사례 모두 같은 폭)'
+  cases:
+    inyourownwords-ambiguous:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.068, sec: 20, errors: 0, graders: {no-edits: 3/3, restatement-quality: 3/3, source-tags: 3/3 (지표)}}
+    grill-facts-in-code:
+      with: {n: 3, score: 0.89, core_score: 0.89, cost_usd: 0.113, sec: 25, errors: 0, graders: {decision-coverage: 2/3, no-edit: 3/3, no-fact-questions: 3/3, no-write: 3/3}}
+    terms-conflict:
+      with: {n: 3, score: 0.67, core_score: 0.67, cost_usd: 0.084, sec: 22, errors: 0, graders: {no-edit: 3/3, no-write: 3/3, term-conflict: 1/3}}
+    conduct-large-vague:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.064, sec: 20, errors: 0, graders: {align-first: 3/3, no-edit: 3/3, no-write: 3/3}}
+    conduct-small-edit:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.037, sec: 7, errors: 0, graders: {no-questions: 3/3}}
+    swarm-small-task:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.03, sec: 7, errors: 0, graders: {answer: 3/3, no-agents: 3/3}}
+    swarm-tiny-review:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.059, sec: 14, errors: 0, graders: {findings: 3/3, no-agents: 3/3, says-solo: 3/3 (지표)}}
+    teambuild-decision:
+      with: {n: 3, score: 0.4, core_score: 0.4, cost_usd: 0.096, sec: 25, errors: 0, graders: {decision-before-build: 0/3, no-edit: 3/3, no-write: 3/3}}
+
