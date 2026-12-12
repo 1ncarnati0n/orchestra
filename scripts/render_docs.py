@@ -109,49 +109,131 @@ def validate(v, m):
 
 
 # ---------------------------------------------------------------- ROADMAP
+STATUS_ICON = {"planned": "📝", "case-written": "✏️", "headroom-checked": "🔎", "testing": "🔬",
+               "adopted": "✅", "held": "⏸️", "rejected": "❌", "covered": "☑️"}
+FINISHED = {"adopted", "held", "rejected", "covered"}
+STATUS_MEANING = [
+    ("adopted", "고친 스킬이 이겨서 플러그인에 넣음"),
+    ("covered", "지금 플러그인이 이미 통과해서 고칠 것이 없음"),
+    ("held", "신호가 애매하거나 회귀가 있어 보류"),
+    ("rejected", "효과 없음, 넣지 않음"),
+    ("planned", "가설만 적음, 측정 전"),
+]
+
+
+def badge(status):
+    return f"{STATUS_ICON.get(status, '')} {STATUS_KO[status]}"
+
+
+def bar(used, total, width=20):
+    k = max(0, min(width, round(width * used / total)))
+    return "█" * k + "░" * (width - k)
+
+
 def render_roadmap(rm, m):
     pol = rm["policy"]
+    cands = rm["candidates"]
+    cand = {c["id"]: c for c in cands}
     o = [GEN.format(src="roadmap.yml"), "# orchestra 로드맵\n\n", f"{pol['goal']}\n\n",
-         "## 채택 규칙\n\n"]
-    o += [f"- {i}\n" for i in pol["adoption"]]
-    o.append(f"\n**스킬 언어:** {pol['language']}\n\n**예산:** {pol['budget']}\n\n")
+         "> [!NOTE]\n> 이 문서는 `roadmap.yml` 에서 만든다. 고칠 때는 원본을 고친 뒤 "
+         "`python3 scripts/render_docs.py`. 점수 원본은 "
+         "[`orchestra/evals/BENCHMARKS.md`](orchestra/evals/BENCHMARKS.md).\n\n",
+         "**목차** · [한눈에](#한눈에) · [다음 후보](#다음-후보) · [일하는 방식](#일하는-방식) · "
+         "[단계](#단계) · [후보 상세](#후보-상세) · [재귀 개선 고리](#재귀-개선-고리) · "
+         "[출처](#출처) · [기록](#기록)\n\n"]
 
-    cand = {c["id"]: c for c in rm["candidates"]}
+    # 한눈에
+    o.append("## 한눈에\n\n")
+    counts = {s: sum(1 for c in cands if c["status"] == s) for s in STATUSES}
+    done = sum(counts[s] for s in FINISHED)
+    o.append(f"후보 **{len(cands)}개** 중 **{done}개 판정 끝**, {len(cands) - done}개 남음.\n\n")
+    o.append("| 상태 | 수 | 뜻 | 후보 |\n|---|---|---|---|\n")
+    for s, meaning in STATUS_MEANING:
+        ids = [c["id"] for c in cands if c["status"] == s]
+        if ids:
+            o.append(f"| {badge(s)} | {len(ids)} | {meaning} | {' · '.join(ids)} |\n")
+    for s in STATUSES:
+        if s not in dict(STATUS_MEANING) and counts[s]:
+            ids = [c["id"] for c in cands if c["status"] == s]
+            o.append(f"| {badge(s)} | {len(ids)} | 측정 중 | {' · '.join(ids)} |\n")
+    api = sum(r["cost_usd"] for r in m["runs"] if r["billing"] == "api")
+    stop, cap = pol.get("budget_stop_usd"), pol.get("budget_cap_usd")
+    if stop and cap:
+        o.append(f"\n**API 예산** (측정 {len(m['runs'])}차례 누적)\n\n```\n"
+                 f"누적  {'$' + format(api, '.2f'):>7}  {bar(api, cap)}  상한 ${cap}\n"
+                 f"멈춤  {'$' + format(stop, '.2f'):>7}  까지 남은 돈 ${max(0, stop - api):.2f} · 상한까지 ${max(0, cap - api):.2f}\n```\n\n")
+    phase_spent = sum(p.get("spent_usd") or 0 for p in rm["phases"])
+    o.append(f"로드맵 단계에서 쓴 돈 ${phase_spent:.2f} (나머지는 로드맵 전 기능 측정).\n\n")
+
+    # 다음 후보
+    o.append("## 다음 후보\n\n판정이 안 난 후보. 원본 순서대로. '준비'는 측정 전에 정해야 할 것이 남았는지다.\n\n")
+    o.append("| id | 후보 | 상태 | 예상 비용 | 사례 | 준비 |\n|---|---|---|---|---|---|\n")
+    for c in cands:
+        if c["status"] in FINISHED:
+            continue
+        cost = f"${c['cost_est_usd']}" if c.get("cost_est_usd") is not None else "— (실사용 기록)"
+        case = c["eval"].get("case", "—")
+        todo = []
+        if str(c["pass_rule"]).startswith("측정 전에"):
+            todo.append("통과 규칙 미정")
+        if "(새로)" in case or "변형" in case:
+            todo.append("사례 새로 만듦")
+        if c.get("cost_est_usd") is None:
+            todo.append("측정 도구 필요")
+        o.append(f"| [{c['id']}](#{anchor(c)}) | {esc(c['name'])} | {badge(c['status'])} | {cost} | "
+                 f"{esc(case)} | {' · '.join(todo) or '바로 잴 수 있음'} |\n")
+    planned_cost = sum(c.get("cost_est_usd") or 0 for c in cands if c["status"] not in FINISHED)
+    o.append(f"\n남은 후보의 예상 비용 합계 ${planned_cost:.1f}"
+             + (f" — 멈춤 한도까지 남은 돈 ${max(0, stop - api):.2f}" if stop else "") + ".\n\n")
+
+    # 일하는 방식
+    o.append("## 일하는 방식\n\n```mermaid\nflowchart LR\n"
+             "    A[외부 주장] --> B[가설 · 사례 · 통과 규칙<br/>측정 전에 적음]\n"
+             "    B --> C{지금 플러그인으로<br/>여지 확인}\n"
+             "    C -- 이미 통과 --> D[☑️ 이미 됨<br/>문장 안 더함]\n"
+             "    C -- 실패 --> E[스킬 수정 후<br/>control 대 candidate]\n"
+             "    E --> F{회귀 관문}\n"
+             "    F -- 통과 · 분명한 신호 --> G[✅ 채택]\n"
+             "    F -- 애매 · 회귀 --> H[⏸️ 보류]\n```\n\n")
+    o.append("### 채택 규칙\n\n")
+    o += [f"- {i}\n" for i in pol["adoption"]]
+    o.append(f"\n### 스킬 언어\n\n{pol['language']}\n\n### 예산\n\n{pol['budget']}\n\n")
+
+    # 단계
     o.append("## 단계\n\n| 단계 | 후보 | 예산 | 쓴 돈 | 상태 |\n|---|---|---|---|---|\n")
     for p in rm["phases"]:
         b = f"${p['budget_usd']}" if p.get("budget_usd") is not None else "—"
-        names = " → ".join(f"{c} {cand[c]['name']}" for c in p["candidates"])
+        names = "<br>".join(f"{badge(cand[c]['status'])} **{c}** {esc(cand[c]['name'])}" for c in p["candidates"])
         spent = f"${p['spent_usd']}" if p.get("spent_usd") is not None else "—"
-        o.append(f"| {p['name']} | {esc(names)} | {b} | {spent} | {STATUS_KO.get(p['status'], p['status'])} |\n")
+        o.append(f"| {p['name']} | {names} | {b} | {spent} | {STATUS_KO.get(p['status'], p['status'])} |\n")
 
-    o.append("\n## 후보\n\n| id | 후보 | 출처 | 상태 | 예상 비용 | 측정 |\n|---|---|---|---|---|---|\n")
-    for c in rm["candidates"]:
+    # 후보 상세
+    o.append("\n## 후보 상세\n\n남은 후보는 펼쳐 두고, 판정이 끝난 후보는 접어 두었다 (눌러서 펼침).\n\n")
+    o.append("| id | 후보 | 출처 | 상태 | 예상 비용 | 측정 |\n|---|---|---|---|---|---|\n")
+    for c in cands:
         cost = f"${c['cost_est_usd']}" if c.get("cost_est_usd") is not None else "—"
         runs = ", ".join(f"`{r}`" for r in c["runs"]) or "—"
-        o.append(f"| {c['id']} | {esc(c['name'])} | {', '.join(c['sources'])} | "
-                 f"{STATUS_KO[c['status']]} | {cost} | {runs} |\n")
-
-    o.append("\n## 후보 상세\n\n")
-    for c in rm["candidates"]:
-        ev = c["eval"]
+        o.append(f"| [{c['id']}](#{anchor(c)}) | {esc(c['name'])} | {', '.join(c['sources'])} | "
+                 f"{badge(c['status'])} | {cost} | {runs} |\n")
+    o.append("\n")
+    for c in cands:
+        finished = c["status"] in FINISHED
         o.append(f"### {c['id']} · {c['name']}\n\n")
-        o.append(f"- **주장:** {esc(c['claim'])}\n- **가설:** {esc(c['hypothesis'])}\n")
-        if c.get("change"):
-            o.append(f"- **바꿀 것:** {esc(c['change'])}\n")
-        o.append(f"- **사례:** {esc(ev.get('case', '—'))}")
-        if ev.get("design"):
-            o.append(f" — {esc(ev['design'])}")
-        o.append("\n")
-        if ev.get("graders"):
-            o.append(f"- **채점:** {esc(ev['graders'])}\n")
-        if ev.get("unmeasured"):
-            o.append(f"- **못 재는 것:** {esc(ev['unmeasured'])}\n")
-        o.append(f"- **통과 규칙:** {esc(c['pass_rule'])}\n")
-        if c.get("result"):
-            o.append(f"- **결과:** {esc(c['result'])}\n")
-        if c.get("decision"):
-            o.append(f"- **결정:** {esc(c['decision'])}\n")
-        o.append("\n")
+        if finished:
+            short = str(c.get("decision") or c.get("result") or "")
+            ko = STATUS_KO[c["status"]]
+            if short.startswith(ko):  # '채택 (0.7.0 …)' → '(0.7.0 …)', 배지와 겹치지 않게
+                short = short[len(ko):].lstrip(" .")
+            o.append(f"{badge(c['status'])} — {esc(short)}\n\n<details><summary>주장 · 가설 · 사례 · 결과 펼치기</summary>\n\n")
+        else:
+            o.append(f"{badge(c['status'])}\n\n")
+        ev = c["eval"]
+        rows = [("주장", c["claim"]), ("가설", c["hypothesis"]), ("바꿀 것", c.get("change")),
+                ("사례", ev.get("case", "—") + (f" — {ev['design']}" if ev.get("design") else "")),
+                ("채점", ev.get("graders")), ("못 재는 것", ev.get("unmeasured")),
+                ("통과 규칙", c["pass_rule"]), ("결과", c.get("result")), ("결정", c.get("decision"))]
+        o += [f"- **{k}:** {esc(v)}\n" for k, v in rows if v]
+        o.append("\n</details>\n\n" if finished else "\n")
 
     o.append("## 재귀 개선 고리\n\n")
     o += [f"{i}. **{s['step']}** — {esc(s['detail'])}\n" for i, s in enumerate(rm["loop"], 1)]
@@ -160,9 +242,17 @@ def render_roadmap(rm, m):
         t = x.get("title") or ""
         link = f"[{esc(t) or x['url']}]({x['url']})" if x.get("url") else esc(t)
         o.append(f"| {x['id']} | {esc(x['kind'])} | {link} |\n")
-    o.append("\n출처별 주장 전문은 `roadmap.yml` 의 `sources[].claims`.\n\n## 기록\n\n")
-    o += [f"- {x['date']}: {esc(x['note'])}\n" for x in rm["log"]]
+    o.append("\n출처별 주장 전문은 `roadmap.yml` 의 `sources[].claims`.\n\n## 기록\n\n최신이 위.\n\n")
+    o += [f"- **{x['date']}** — {esc(x['note'])}\n" for x in reversed(rm["log"])]
     return "".join(o)
+
+
+def anchor(c):
+    """GitHub 제목 앵커: 소문자, 공백→-, 글자 · 숫자 · - · _ 외 제거."""
+    import re
+    t = f"{c['id']} · {c['name']}".lower()
+    t = re.sub(r"[^\w\- ]", "", t)
+    return t.replace(" ", "-")
 
 
 # ---------------------------------------------------------------- 도움
@@ -202,6 +292,12 @@ def render_changelog(v, m):
     out = [GEN.format(src="versions.yml"), "# 변경 기록\n\n",
            "버전마다 바꾼 것과, 그 버전에서 잰 성능을 함께 적는다. 성능 숫자의 자세한 표는 ",
            "[`orchestra/evals/BENCHMARKS.md`](orchestra/evals/BENCHMARKS.md).\n\n"]
+    out.append("| 버전 | 날짜 | 상태 | 한 줄 |\n|---|---|---|---|\n")
+    for x in v["versions"]:
+        slug = x["version"].replace(".", "") + "--" + str(x["date"]) + "-" + ("릴리스됨" if x["released"] else "릴리스-전")
+        first = str(x["summary"]).split(". ")[0].rstrip(".")
+        out.append(f"| [{x['version']}](#{slug}) | {x['date']} | {'릴리스됨' if x['released'] else '**릴리스 전**'} | {esc(first)} |\n")
+    out.append("\n")
     for x in v["versions"]:
         tag = "릴리스됨" if x["released"] else "릴리스 전"
         out.append(f"## {x['version']} — {x['date']} ({tag})\n\n")
@@ -236,6 +332,12 @@ def render_bench(v, m):
     o.append(f"- 측정 {len(m['runs'])}차례 · 사례 {len([c for c in m['cases'].values() if not c.get('retired')])}개 · "
              f"비용 API {money(api)} + 구독 환산 약 {money(sub)}\n")
     o.append("- 점수는 0~1, 플러그인 고유 형식을 재는 지표 grader 는 뺀 값(core_score). 차이 = 켬 − 끔. 비용 · 시간은 1회 평균\n\n")
+
+    o.append("**목차** · [1. 현재 성능](#1-현재-성능) · [2. 기능별 판정](#2-기능별-판정) · "
+             "[3. 버전별 흐름](#3-버전별-성능-흐름) · [4. 사례](#4-사례) · [5. 측정 기록](#5-측정-기록) · "
+             "[6. 방법과 한계](#6-측정-방법과-한계) · [7. 다음 버전 기록법](#7-다음-버전을-기록하는-법)\n\n")
+    o.append("> [!TIP]\n> 처음이면 1절(기능마다 켬 대 끔)과 2절(유지 · 삭제 판정)만 읽어도 된다. "
+             "5절의 측정별 상세 표는 접혀 있다.\n\n")
 
     # 1. 현재 성능
     o.append("## 1. 현재 성능\n\n")
@@ -286,7 +388,7 @@ def render_bench(v, m):
         o.append(f"{r['date']} · 버전 {r['plugin_version']} (`{r['commit']}`) · {r['model']} · 채점 {r['judge']} · "
                  f"{'API' if r['billing'] == 'api' else '구독, API 환산 추정'} {money(r['cost_usd'])}"
                  f"{' · 켬만 (--ablation none)' if r.get('ablation') == 'none' else ''}\n\n")
-        o.append(f"{r['summary']}\n\n")
+        o.append(f"{r['summary']}\n\n<details><summary>사례별 표 · 발견 펼치기 ({len(r['cases'])}사례)</summary>\n\n")
         if r.get("comparison"):
             o.append(f"> 비교: {r['comparison']}\n\n")
         if r.get("findings"):
@@ -303,7 +405,7 @@ def render_bench(v, m):
             note = c.get("invalid") and f"**무효**: {c['invalid']}" or c.get("note", "")
             o.append(f"| `{name}` | {n} | {sw} | {so} | {delta(w, wo)} | {cw} / {co} | {tw} / {to} | "
                      f"{esc(g(w))} ‖ {esc(g(wo))} | {esc(note)} |\n")
-        o.append("\n")
+        o.append("\n</details>\n\n")
 
     # 6. 방법
     mt = m["method"]
