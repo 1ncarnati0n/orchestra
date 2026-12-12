@@ -30,10 +30,10 @@ orchestra는 Claude Code의 본 세션을 **지휘자**로 만듭니다. 지휘�
 | 항목 | 지금 |
 |---|---|
 | 버전 | **0.7.0** (릴리스 전) — [변경 기록](CHANGELOG.md) |
-| 구성 | 명령 3 · Claude가 쓰는 스킬 4 · 역할 에이전트 8 · SessionStart 훅 1 |
+| 구성 | 명령 4 · Claude가 쓰는 스킬 4 · 역할 에이전트 8 · SessionStart 훅 1 |
 | 검증 | eval 사례 21개 · 측정 22차례 · API $74.78 — [성능 지표](orchestra/evals/BENCHMARKS.md) |
-| 로드맵 | 후보 16개 중 9개 판정 끝 (✅ 채택 4 · ☑️ 이미 됨 3 · ⏸️ 보류 2), 📝 7개 남음 — [로드맵](ROADMAP.md) |
-| 아직 못 잰 것 | 실제로 코드를 쓰는 병렬 군단(`team_build`) |
+| 로드맵 | 후보 17개 중 9개 판정 끝 (✅ 채택 4 · ☑️ 이미 됨 3 · ⏸️ 보류 2), 📝 8개 남음 — [로드맵](ROADMAP.md) |
+| 아직 못 잰 것 | 실제로 코드를 쓰는 병렬 군단(`team_build`), 한국어 교정 `/han_gul` |
 
 새 기능은 **외부 주장을 후보로 두고 eval로 재 본 뒤, 효과가 확인된 것만** 넣습니다. 모델이 이미 잘하고 있는 일이라면 스킬에 문장을 더하지 않습니다.
 
@@ -64,7 +64,7 @@ orchestra는 Claude Code의 본 세션을 **지휘자**로 만듭니다. 지휘�
 
 ## 명령어
 
-사용자가 직접 부르는 명령은 세 개입니다. 다른 플러그인과 이름이 겹치면 `/orchestra:cue`처럼 앞에 플러그인 이름을 붙여 부르세요.
+사용자가 직접 부르는 명령은 네 개입니다. 다른 플러그인과 이름이 겹치면 `/orchestra:cue`처럼 앞에 플러그인 이름을 붙여 부르세요.
 
 ### `/inYourOwnWords [일 | agents]` — 알아들었는지 확인
 
@@ -89,6 +89,18 @@ orchestra는 Claude Code의 본 세션을 **지휘자**로 만듭니다. 지휘�
 ### `/toMeMyAgents [초점]` — 이 프로젝트에 맞는 에이전트
 
 지금 프로젝트를 읽고 알맞은 에이전트 구성을 추천합니다. 승인하면 `.claude/agents/`에 파일을 만듭니다. 프로젝트에 맞지 않는 에이전트(예: 화면이 없는 프로젝트의 ui-reviewer)는 뺍니다.
+
+### `/han_gul [문체 | 교정 | 다듬기] <파일 · 글>` — 한국어 문체 · 교정
+
+| | |
+|---|---|
+| 언제 | 한국어 문서를 합니다체 · 해요체 · 이다체로 바꿀 때, 교정할 때, 쉬운 우리말로 다듬을 때 |
+| 문체 | 문장 끝 어미만 바꿉니다. 제목 · 명사형 표 칸 · 코드 · 인용 · 고정 문자열은 그대로 둡니다 |
+| 교정 (기본) | 맞춤법 · 사전에 없는 이중 피동(잊혀진 → 잊힌) 같은 오류와, 여러 자료가 같이 권하는 군더더기('-에 있어서', '모든 ~들')를 고칩니다 |
+| 다듬기 | 이오덕식 쉬운 말 바꾸기(사용한다 → 쓴다)는 **제안으로만** 보여 주고, 사용자가 원할 때만 적용합니다 |
+| 근거 | 이오덕 『이오덕의 글쓰기』 원칙과 고친 예, 이수열 · 김정선 · 국립국어원 자료. 규칙마다 출처와 확인 수준을 적었습니다 |
+
+이름 `han_gul`은 사용자가 정한 이름이라, 명령은 `camelCase`로 짓는 규칙의 예외입니다. Claude도 한국어 문서를 고칠 때 스스로 씁니다. 아직 eval로 재지 않았습니다.
 
 ### Claude가 스스로 쓰는 스킬
 
@@ -257,6 +269,7 @@ orchestra/
     ├── pick_model/
     ├── team_build/
     ├── prove_it/      # PR 설명 · 검토 지적은 실행으로 증명
+    ├── han_gul/       # 한국어 문체 · 교정. references/munche.md · rules.md · ioduk.md
     └── ux_verify/     # references/evidence.md · full-review.md · scripts/contrast.py
 ```
 
@@ -267,3 +280,5 @@ orchestra/
 `/inYourOwnWords`는 Lauren Tan([@poteto](https://x.com/poteto))의 pstack [`/in-your-own-words`](https://github.com/cursor/plugins/tree/main/pstack) 스킬(MIT)을 바탕으로, 성공 기준 · 가정 표시 · 의도 카드 · 에이전트 어긋남 검사를 더해 확장했습니다. 질문 라운드 방식은 Matt Pocock의 `grilling` 스킬을 참고했습니다.
 
 `prove_it`과 0.7.0 후보들은 Lauren Tan의 발표(실행 · 검증 중심), Matt Pocock의 `pr` · `grilling` 스킬, 관련 영상 · 논문의 주장을 후보로 삼아 직접 측정한 뒤 들였습니다. 출처별 주장과 측정 결과는 [ROADMAP.md](ROADMAP.md)의 출처 표에 있습니다.
+
+`/han_gul`은 이오덕의 글쓰기 원칙(입말로, 쉽고 정확하게, 꾸미지 않고)을 바탕으로 합니다. [`references/ioduk.md`](orchestra/skills/han_gul/references/ioduk.md)에 실은 이오덕, 『이오덕의 글쓰기』(양철북, 2017)의 인용문은 저작권자와 출판사의 허락을 받아 실었으며, **MIT 라이선스에 포함되지 않습니다.** 다른 저자(이수열 · 김정선 등)의 주장은 요약으로만 적고 출처를 달았습니다.

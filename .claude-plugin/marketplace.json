@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "orchestra",
-      "description": "지휘 키트: 의도 확인, 직접 할지 에이전트를 띄울지 판단, 에이전트마다 model · effort 지정, 프로젝트 맞춤 에이전트 구성.",
+      "description": "지휘 키트: 의도 확인, 직접 할지 에이전트를 띄울지 판단, 에이전트마다 model · effort 지정, 프로젝트 맞춤 에이전트 구성, 한국어 문체 · 교정(/han_gul).",
       "version": "0.7.0",
       "author": {
         "name": "1ncarnati0n"
