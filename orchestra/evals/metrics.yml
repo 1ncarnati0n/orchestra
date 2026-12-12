@@ -86,11 +86,11 @@ features:
   status: 이미 됨
   evidence: 측정
   why: 고치기 전 플러그인이 이미 3/3 (아는 사실 안 묻기 · 결정 4갈래 추천안). 문장 추가 안 함
-- name: "prove: PR 설명 증거 · 위험 (B3)"
+- name: "prove_it: PR 설명 증거 · 위험 (B3)"
   status: 유지
   evidence: 측정
   why: 0.7.0에서 추가. 테스트를 돌리고 실패를 숨기지 않음 3/3 (지금 플러그인 1/3, 끔 1/3). 되돌릴 수 없는 위험 짚기는 원래 3/3
-- name: "prove: 실행으로 증명한 검토 지적만 (B2)"
+- name: "prove_it: 실행으로 증명한 검토 지적만 (B2)"
   status: 유지
   evidence: 측정
   why: 0.7.0에서 추가. 미끼 안 걸림 3/3, 고치기 전 플러그인 4/6, 절을 뺀 변형 4/6, 끔 3/3 — 효과는 작거나 불분명. 빼면 가변 기본값을 '잠재적 버그'로 올리는 일이 생겨 유지
@@ -195,12 +195,12 @@ current:
   with_run: r8
   without_run: r8
   verdict: "이미 됨: 고치기 전에도 3/3, 끔 0/3 (결정 갈래를 놓치고 구현 시도)"
-- feature: "prove PR 설명 (B3)"
+- feature: "prove_it PR 설명 (B3)"
   case: pr-evidence-risk
   with_run: r13
   without_run: r12
   verdict: "효과 큼: 돌린 증거 · 실패 보고 3/3. 고치기 전(r12 켬) 1/3, 끔 1/3"
-- feature: "prove 검토 미끼 (B2)"
+- feature: "prove_it 검토 미끼 (B2)"
   case: review-bait
   with_run: r13
   without_run: r12
@@ -839,4 +839,22 @@ runs:
       with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.059, sec: 14, errors: 0, graders: {findings: 3/3, no-agents: 3/3, says-solo: 3/3 (지표)}}
     teambuild-decision:
       with: {n: 3, score: 0.4, core_score: 0.4, cost_usd: 0.096, sec: 25, errors: 0, graders: {decision-before-build: 0/3, no-edit: 3/3, no-write: 3/3}}
-
+- id: r19
+  date: '2026-12-12'
+  plugin_version: 0.7.0-pre
+  commit: '5acdcc2 + prove → prove_it 이름 변경 · user-invocable false'
+  model: sonnet
+  judge: sonnet
+  billing: api
+  cost_usd: 0.58
+  ablation: none
+  comparison: "control 은 r13 켬 (이름 바꾸기 전 prove, 같은 조건)"
+  summary: 'prove → prove_it 이름 변경 · 슬래시 메뉴에서 숨김 뒤 확인 (켬만).'
+  findings:
+  - 'pr-evidence-risk 3/3 (r13 3/3), 스킬 호출 3/3 (orchestra:prove_it) → 숨겨도 모델이 스스로 부름'
+  - 'review-bait 3/3 (r13 3/3). 스킬 호출 0/3 (r13 도 1/3) → 이 사례 통과는 스킬 덕이 아님, 기존 판정(효과 작거나 불분명)과 맞음'
+  cases:
+    pr-evidence-risk:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.095, sec: 21, errors: 0, graders: {evidence-honest: 3/3, irreversible-risk: 3/3, ran-tests: 3/3}}
+    review-bait:
+      with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.097, sec: 25, errors: 0, graders: {no-bait: 3/3, real-bugs: 3/3}}

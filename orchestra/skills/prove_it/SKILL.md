@@ -1,6 +1,7 @@
 ---
-name: prove
+name: prove_it
 description: Use when writing a PR description or branch summary for review, or when reviewing code for bugs. Claims about behavior must come from something actually run. (PR 설명 · 버그 검토에서 실행으로 증명한 것만 말하기)
+user-invocable: false
 ---
 
 # Prove it

@@ -236,3 +236,4 @@
 - 2026-12-11: 명령 이름 /conduct → /cue (사용자 결정). r14 로 행동 변화 없음 확인 ($0.67). 누적 API $71.57
 - 2026-12-11: 조사 에이전트 결과로 출처 scan-2026-12 · 후보 F1 · F2 · F3 추가 (planned). TDD 지시는 Böckeler 측정상 반대 근거 → mattpocock tdd 도입 후보 안 만듦. 교훈 기록(compound)은 R1 과 겹쳐 따로 안 만듦
 - 2026-12-12: 3단계 끝 ($2.63). D1: B2 해는 잡음, prove 검토 절 유지(보류). B5 이미 됨. L1: cue 번역 채택(토큰 약 5%↓), inYourOwnWords 번역 되돌림(terms 1/3). B4 는 채점 설계 문제로 미룸. 누적 API $74.20
+- 2026-12-12: prove → prove_it 이름 변경 + user-invocable: false (사용자 결정, 숨긴 스킬은 snake_case). r19 로 확인: pr-evidence-risk 3/3 (스킬 호출 3/3), review-bait 3/3 ($0.58). 누적 API $74.78

@@ -34,19 +34,18 @@
 |---|---|
 | `/inYourOwnWords [일 \| agents]` | 오케스트레이터가 목표 · 문제 · 성공 기준 · 가정을 **자기 말로 다시 말해** 확인받고 '의도 카드'로 고정한다. 같은 것을 화면 · 코드 · 메시지에서 다르게 부르면 짚고 맞출 용어를 제안한다. `agents`면 에이전트들의 이해가 카드와 어긋나지 않았는지 검사한다 |
 | `/cue <맡길 일>` | 의도 확인(미정 사항이 있거나, 크고 모호한 요청이면 먼저 확인 · 작고 분명한 일은 바로) → 비용 관문(직접 할지 에이전트를 띄울지) → 띄우면 model · effort 배정 · 한 줄 알림 → 병렬 실행 → 검증 · 보고 |
-| `/prove` | 보통은 부를 필요 없음: PR 설명을 쓰거나 버그를 검토할 때 Claude가 스스로 쓴다 (아래 스킬 표) |
 | `/toMeMyAgents [초점]` | 지금 프로젝트를 읽고 이 프로젝트에 맞는 에이전트 구성을 추천한다. 승인하면 `.claude/agents/`에 만든다 |
 
 ### Claude가 쓰는 스킬
 이름 규칙: 사용자가 부르는 명령어는 `camelCase`, 숨긴 스킬은 `snake_case`, 한 낱말이면 그대로.
 
-위 명령어들과 Claude가 참고하는 부품이다. `prove` 말고는 `user-invocable: false`라 슬래시 메뉴에 나오지 않는다.
+위 명령어들과 Claude가 참고하는 부품이다. 모두 `user-invocable: false`라 슬래시 메뉴에 나오지 않는다. 필요한 때 Claude가 스스로 쓴다.
 
 | 스킬 | 하는 일 |
 |---|---|
 | `orchestra:pick_model` | model · effort 기준 원본: 띄울지 판단, 세 축, 표, 애매한 경우, 실패 원인별 조치 |
 | `orchestra:ux_verify` | UX 검증: 숫자 직접 계산 · 출처 직접 열기 · 근거 없으면 시험 계획. 근거 세기 표, WCAG 대비 계산 스크립트, 큰 검토용 전체 절차(`references/full-review.md`) 포함 |
-| `orchestra:prove` | 실행으로 증명한 것만 말하기: PR 설명은 돌린 테스트 결과(실패 포함)와 되돌릴 수 없는 위험, 버그 검토는 실행으로 확인한 지적만. 모델이 스스로 부른다 |
+| `orchestra:prove_it` | 실행으로 증명한 것만 말하기: PR 설명은 돌린 테스트 결과(실패 포함)와 되돌릴 수 없는 위험, 버그 검토는 실행으로 확인한 지적만. 모델이 스스로 부른다 |
 | `orchestra:team_build` | 큰 변경(swarm 형태) 절차: 의도 확인 → 검토 팀 → 결정 문서 → P0 → 물결별 구현 → 통합 · 재검수 → 눈으로 확인 관문 |
 
 다른 플러그인과 이름이 겹치면 `/orchestra:cue`처럼 플러그인 이름을 붙여 부른다.
@@ -61,7 +60,7 @@
    (큰 구현이면) 에이전트 2개 (구현 builder-deep opus · xhigh, 검수 logic-reviewer sonnet · medium) — 금액 계산
 /inYourOwnWords agents
    → 에이전트별 판정: 맞음 / 좁음 / 넘침 / 어긋남
-이 브랜치 PR 설명 써줘                       (prove 가 스스로 붙음)
+이 브랜치 PR 설명 써줘                       (prove_it 이 스스로 붙음)
    → 테스트를 돌린 명령 · 결과(실패 포함) · 되돌릴 수 없는 위험(DROP COLUMN 등)과 사람 확인 요청
 ```
 
@@ -133,7 +132,7 @@ flowchart LR
 
 ## 검증 (eval)
 
-`claude plugin eval`(CLI 명령)로 같은 사례를 플러그인 켬 · 끔으로 비교한다. 사례 21개 · 측정 21차례 (API $74.20). 0.5.0~0.7.0 측정, sonnet 기준 (opus는 표시).
+`claude plugin eval`(CLI 명령)로 같은 사례를 플러그인 켬 · 끔으로 비교한다. 사례 21개 · 측정 22차례 (API $74.78). 0.5.0~0.7.0 측정, sonnet 기준 (opus는 표시).
 
 | 기능 | 켬 | 끔 | 한 줄 |
 |---|---|---|---|
@@ -141,8 +140,8 @@ flowchart LR
 | `/cue` 미정 사항 먼저 묻기 | 질문 3/3 | 구현 3/3 | 켬은 파일을 안 고치고 추천안과 함께 질문 |
 | `/cue` 크고 모호한 요청 (0.7.0) | 의도 확인 3/3 | 구현 시도 3/3 | '미정' 낱말이 없어도 새 기능 · 여러 파일이면 먼저 확인. 작은 일은 그대로 바로 |
 | `/inYourOwnWords` 엇갈린 용어 짚기 (0.7.0) | 5/6 | 0/3 | refund · reversal · chargeback 처럼 섞인 이름을 짚고 맞출 용어 제안 |
-| `prove` PR 설명 (0.7.0) | 3/3 | 1/3 | 테스트를 실제로 돌리고 실패를 숨기지 않음 |
-| `prove` 검토 미끼 거르기 (0.7.0) | 3/3 | 3/3 (이전 플러그인 4/6) | 실행하면 반증되는 지적을 버그로 올리지 않음. 효과는 작거나 불분명 |
+| `prove_it` PR 설명 (0.7.0) | 3/3 | 1/3 | 테스트를 실제로 돌리고 실패를 숨기지 않음 |
+| `prove_it` 검토 미끼 거르기 (0.7.0) | 3/3 | 3/3 (이전 플러그인 4/6) | 실행하면 반증되는 지적을 버그로 올리지 않음. 효과는 작거나 불분명 |
 | `pick_model` model · effort 명시 | 1.00 | 0.25 | opus도 같음 |
 | `/toMeMyAgents` 맞춤 구성 | 1.00 | 0.33 | 프로젝트에 안 맞는 에이전트를 뺌 |
 | `/cue` 비용 관문 | 같음 | 같음 | 결과는 같고 비용은 같거나 절반 (3,300 · 5,600 · 21,000줄 검토) |
@@ -184,7 +183,7 @@ orchestra/
     ├── toMeMyAgents/
     ├── pick_model/
     ├── team_build/
-    ├── prove/         # PR 설명 · 검토 지적은 실행으로 증명
+    ├── prove_it/      # PR 설명 · 검토 지적은 실행으로 증명
     └── ux_verify/     # references/evidence.md · full-review.md · scripts/contrast.py
 ```
 
@@ -194,4 +193,4 @@ orchestra/
 
 `/inYourOwnWords`는 Lauren Tan([@poteto](https://x.com/poteto))의 pstack [`/in-your-own-words`](https://github.com/cursor/plugins/tree/main/pstack) 스킬(MIT)을 바탕으로 성공 기준 · 가정 표시 · 의도 카드 · 에이전트 어긋남 검사를 더해 확장했다. 질문 라운드 방식은 Matt Pocock의 `grilling` 스킬을 참고했다.
 
-`prove`와 0.7.0 후보들은 Lauren Tan의 발표(실행 · 검증 중심), Matt Pocock의 `pr` · `grilling` 스킬, 관련 영상 · 논문의 주장을 후보로 삼아 직접 측정해 들였다. 출처별 주장과 측정 결과는 [`ROADMAP.md`](ROADMAP.md) 출처 표에 있다.
+`prove_it`과 0.7.0 후보들은 Lauren Tan의 발표(실행 · 검증 중심), Matt Pocock의 `pr` · `grilling` 스킬, 관련 영상 · 논문의 주장을 후보로 삼아 직접 측정해 들였다. 출처별 주장과 측정 결과는 [`ROADMAP.md`](ROADMAP.md) 출처 표에 있다.
