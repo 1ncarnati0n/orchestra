@@ -2,44 +2,44 @@
 
 # 변경 기록
 
-버전마다 바꾼 것과, 그 버전에서 잰 성능을 함께 적는다. 성능 숫자의 자세한 표는 [`orchestra/evals/BENCHMARKS.md`](orchestra/evals/BENCHMARKS.md).
+버전마다 바꾼 것과 그 버전에서 잰 성능을 함께 적습니다. 성능 숫자의 자세한 표는 [`orchestra/evals/BENCHMARKS.md`](orchestra/evals/BENCHMARKS.md)에 있습니다.
 
 | 버전 | 날짜 | 상태 | 한 줄 |
 |---|---|---|---|
-| [0.7.0](#070--2026-12-11-릴리스-전) | 2026-12-11 | **릴리스 전** | 외부 주장(영상 4개 · pstack · mattpocock · 논문)을 후보로 두고 eval 로 하나씩 검증해 들이는 로드맵을 시작했다 |
-| [0.6.0](#060--2026-12-11-릴리스됨) | 2026-12-11 | 릴리스됨 | 이름을 theSwarm → orchestra, /weAreTheSwarm → /conduct 로 바꿨다 |
-| [0.5.0](#050--2026-12-11-릴리스-전) | 2026-12-11 | **릴리스 전** | eval 을 만들고 돌려서 나온 결과로 비용 관문 · 등급 규칙 · UX 스킬을 고쳤다 |
-| [0.4.0](#040--2026-12-11-릴리스됨) | 2026-12-11 | 릴리스됨 | UX 검증 스킬과 UX 전문 에이전트를 더했다 |
-| [0.3.1](#031--2026-12-11-릴리스됨) | 2026-12-11 | 릴리스됨 | 이름 규칙: 사용자가 부르는 명령은 camelCase, 숨긴 스킬은 snake_case |
-| [0.3.0](#030--2026-12-11-릴리스됨) | 2026-12-11 | 릴리스됨 | 모델 선택 · 팀 구성 스킬을 고치고 슬래시 메뉴에서 숨겼다 |
-| [0.2.0](#020--2026-12-11-릴리스됨) | 2026-12-11 | 릴리스됨 | orchestra 를 theSwarm 으로 바꾸고 명령어 3종을 더했다 |
-| [0.1.0](#010--2026-12-10-릴리스-전) | 2026-12-10 | **릴리스 전** | incarnation-plugins 마켓플레이스의 orchestra 플러그인으로 시작했다 |
+| [0.7.0](#070--2026-12-11-릴리스-전) | 2026-12-11 | **릴리스 전** | 외부 주장(영상 4개 · pstack · mattpocock · 논문)을 후보로 두고 eval로 하나씩 검증해 채택하는 로드맵을 시작했습니다 |
+| [0.6.0](#060--2026-12-11-릴리스됨) | 2026-12-11 | 릴리스됨 | 이름을 theSwarm → orchestra, /weAreTheSwarm → /conduct로 바꿨습니다 |
+| [0.5.0](#050--2026-12-11-릴리스-전) | 2026-12-11 | **릴리스 전** | eval을 만들어 돌린 결과를 바탕으로 비용 관문 · 등급 규칙 · UX 스킬을 고쳤습니다 |
+| [0.4.0](#040--2026-12-11-릴리스됨) | 2026-12-11 | 릴리스됨 | UX 검증 스킬과 UX 전문 에이전트를 더했습니다 |
+| [0.3.1](#031--2026-12-11-릴리스됨) | 2026-12-11 | 릴리스됨 | 이름 규칙을 정했습니다 |
+| [0.3.0](#030--2026-12-11-릴리스됨) | 2026-12-11 | 릴리스됨 | 모델 선택 · 팀 구성 스킬을 고치고 슬래시 메뉴에서 숨겼습니다 |
+| [0.2.0](#020--2026-12-11-릴리스됨) | 2026-12-11 | 릴리스됨 | orchestra를 theSwarm으로 바꾸고 명령어 3종을 더했습니다 |
+| [0.1.0](#010--2026-12-10-릴리스-전) | 2026-12-10 | **릴리스 전** | incarnation-plugins 마켓플레이스의 orchestra 플러그인으로 시작했습니다 |
 
 ## 0.7.0 — 2026-12-11 (릴리스 전)
 
-외부 주장(영상 4개 · pstack · mattpocock · 논문)을 후보로 두고 eval 로 하나씩 검증해 들이는 로드맵을 시작했다. 1 · 2단계에서 후보 6개를 재서 4개 채택(A2 · A3 · B3 · B2), 2개는 이미 됨(A1 · B1). 명령 이름을 /inYourOwnWords · /cue 로 바꿨다.
+외부 주장(영상 4개 · pstack · mattpocock · 논문)을 후보로 두고 eval로 하나씩 검증해 채택하는 로드맵을 시작했습니다. 1 · 2단계에서 후보 6개를 측정해 4개를 채택했고(A2 · A3 · B3 · B2), 2개는 이미 되어 있었습니다(A1 · B1). 명령 이름은 /inYourOwnWords · /cue로 바꿨습니다.
 
 ### 호환성 깨짐
-- 명령 /inYourOwnWord → /inYourOwnWords (스킬 orchestra:inYourOwnWords). 영어 관용구 · 원본 pstack /in-your-own-words 에 맞춤
-- 명령 /conduct → /cue (지휘자가 들어올 때를 알리는 신호). 0.7.0 미릴리스라 옛 이름 별칭 없음. eval 사례 폴더 conduct-* · 지난 기록은 그대로
+- 명령 /inYourOwnWord → /inYourOwnWords (스킬 orchestra:inYourOwnWords). 영어 관용구 · 원본 pstack /in-your-own-words에 맞춤
+- 명령 /conduct → /cue (지휘자가 들어올 때를 알리는 신호). 0.7.0 미릴리스라 옛 이름 별칭 없음. eval 사례 폴더 conduct-* 와 지난 기록은 그대로 둠
 
 ### 추가
-- 로드맵 1단계 A2: /cue(옛 /conduct) 0절 — '미정' 낱말이 없어도 크고 모호한 요청(새 기능 · 여러 파일, 범위 · 성공 기준 없음)은 의도 확인 먼저, 작은 일은 바로
+- 로드맵 1단계 A2: /cue(옛 /conduct) 0절 — '미정' 낱말이 없어도 크고 모호한 요청(새 기능 · 여러 파일, 범위 · 성공 기준 없음)은 의도를 먼저 확인하고, 작은 일은 바로 처리
 - 로드맵 1단계 A3: /inYourOwnWords — 한 개념의 다른 이름(화면 · 코드 · 메시지)을 짚고 맞출 용어를 제안 (확인 전 파일 안 씀)
 - 검증 로드맵: roadmap.yml → ROADMAP.md (외부 주장 → 가설 → eval → 채택/기각)
-- 스킬 본문 영어 원칙 (새로 쓰는 문장부터, 기존 번역은 L1 으로 따로 측정). cue 본문은 영어로 옮김 (L1)
-- 로드맵 2단계: prove_it 스킬 (모델만 부름, 슬래시 메뉴에 안 나옴) — PR 설명은 돌린 증거 · 되돌릴 수 없는 위험(B3), 버그 검토는 실행으로 증명한 지적만(B2)
+- 스킬 본문 영어 원칙 (새로 쓰는 문장부터, 기존 번역은 L1으로 따로 측정). cue 본문은 영어로 옮김 (L1)
+- 로드맵 2단계: prove_it 스킬 (모델만 부름, 슬래시 메뉴에 안 나옴) — PR 설명에는 돌린 증거와 되돌릴 수 없는 위험을 쓰게 하고(B3), 버그 검토는 실행으로 증명한 지적만 인정(B2)
 - /han_gul 스킬: 한국어 문체 바꾸기(이다체 ↔ 합니다체 · 해요체) · 교정(A 고침 · B 교정 · C 제안만) · 이오덕식 다듬기. 『이오덕의 글쓰기』 인용은 허락받아 실음(MIT 범위 밖). 측정 전 도입, 측정은 로드맵 H1
 
 ### 변경
 - eval 사례 inyourownword-ambiguous → inyourownwords-ambiguous (지난 측정 기록도 새 이름으로 묶음)
-- 검토자 등급을 하나로: logic-reviewer 기본 opus · high → sonnet · medium (도메인 판단이 깊으면 opus · medium). 읽기 전용 검수자에게 xhigh 안 씀, '만든 에이전트보다 낮은 등급 금지' 규칙 삭제 (pick_model · team_build · README)
+- 검토자 등급을 하나로: logic-reviewer 기본 opus · high → sonnet · medium (도메인 판단이 깊으면 opus · medium). 읽기 전용 검수자에게는 xhigh를 쓰지 않고, '만든 에이전트보다 낮은 등급 금지' 규칙은 삭제 (pick_model · team_build · README)
 - builder · builder-deep: 브리프가 준 worktree · 작업 브랜치에서만 커밋. 없으면 커밋하지 않고 바꾼 파일 목록만 보고
 
 ### 수정
 - inYourOwnWords 제목 'In Your Own Word' → 'In Your Own Words'
-- ux_verify evidence.md 가 없는 'SKILL.md 3절 · 6절'을 가리키던 것 → full-review.md 3절 · 6절
-- contrast.py: --alpha 를 앞에 쓰면 죽던 것, --alpha 범위 (0~1) · 값 빠짐 · hex 아닌 글자 검사 (argparse)
+- ux_verify evidence.md가 없는 'SKILL.md 3절 · 6절'을 가리키던 것 → full-review.md 3절 · 6절
+- contrast.py: --alpha를 앞에 쓰면 죽던 것, --alpha 범위 (0~1) · 값 빠짐 · hex 아닌 글자 검사 (argparse)
 - 조사: /conduct으로 · /conduct이 · /conduct과 → 로 · 가 · 와
 
 ### 측정 · 채점
@@ -51,7 +51,7 @@
 - A2 부작용 없음: 작은 수정(conduct-small-edit) 질문 없이 3/3
 - B3 PR 설명: 돌린 증거 · 실패 보고 3/3 (고치기 전 1/3)
 - B2 검토 미끼: 안 걸림 3/3, 고치기 전 플러그인 4/6, 절을 뺀 변형 4/6, 끔 3/3 — 효과 작거나 불분명, 절 유지
-- L1 cue 본문 영어: 4사례 3/3, 첫 요청 입력 토큰 약 5% 감소. inYourOwnWords 번역은 terms-conflict 1/3 로 되돌림
+- L1 cue 본문 영어: 4사례 3/3, 첫 요청 입력 토큰 약 5% 감소. inYourOwnWords 번역은 terms-conflict 1/3로 되돌림
 - B5 전제 의심: 이미 됨 (같은 전제 반복 0/3)
 - B1 지적을 검사로: 이미 됨 (켬 · 끔 3/3)
 - /cue 이름 변경 뒤 행동 같음: 작은 일 · 짧은 검토 · 작은 수정 · 큰 요청 4사례 핵심 채점 3/3 (r14)
@@ -61,10 +61,10 @@
 
 ## 0.6.0 — 2026-12-11 (릴리스됨)
 
-이름을 theSwarm → orchestra, /weAreTheSwarm → /conduct 로 바꿨다. eval 에서 에이전트 군단 자체는 단독 · 기본 편성보다 결과가 낫지 않았고, 효과는 지휘(의도 확인 · 등급 명시 · 맞춤 구성 · 불필요한 군단 막기)에서 나왔다.
+이름을 theSwarm → orchestra, /weAreTheSwarm → /conduct로 바꿨습니다. eval에서 에이전트 군단 자체는 단독 · 기본 편성보다 결과가 낫지 않았고, 효과는 지휘(의도 확인 · 등급 명시 · 맞춤 구성 · 불필요한 군단 막기)에서 나왔습니다.
 
 ### 호환성 깨짐
-- 설치 이름이 orchestra@orchestra 로 바뀜. 기존 theSwarm 은 지우고 다시 설치
+- 설치 이름이 orchestra@orchestra로 바뀜. 기존 theSwarm은 지우고 다시 설치
 - 명령 /weAreTheSwarm → /conduct, 에이전트 · 스킬 접두어 theSwarm: → orchestra:
 
 ### 추가
@@ -75,12 +75,12 @@
 ### 변경
 - /conduct: 읽기 · 검토 · 조사는 군단 절차를 쓰지 않음. 1만 줄 초과는 영역만 나누고 검토자 등급은 sonnet · medium
 - pick_model: 읽기 전용 보안 · 금액 검토 sonnet · high → sonnet · medium
-- ux_verify: contrast.py 를 스킬 Base directory 절대경로로, cd · 변수 · 반복문 없이 부르도록 명시
+- ux_verify: contrast.py를 스킬 Base directory 절대경로로, cd · 변수 · 반복문 없이 부르도록 명시
 - README · 설명을 '지휘' 중심으로
 
 ### 제거
 - 편성표 규칙("편성표 없이 Agent 호출 금지")과 편성표 형식 — 준수 0/3
-- evals/RESULTS.md · REPORT.md — 내용은 metrics.yml 로 옮김 (원문은 git 기록 3be96fb 에 있음)
+- evals/RESULTS.md · REPORT.md — 내용은 metrics.yml로 옮김 (원문은 git 기록 3be96fb에 있음)
 
 ### 측정 · 채점
 - contrast-script-ran 지표: 대비 스크립트가 실제로 돌았는지
@@ -95,25 +95,25 @@
 
 ## 0.5.0 — 2026-12-11 (릴리스 전)
 
-> 버전 번호만 올렸고 태그 · 릴리스는 하지 않았다. 0.6.0 릴리스에 포함된다.
+> 버전 번호만 올렸고 태그 · 릴리스는 하지 않았습니다. 0.6.0 릴리스에 포함됩니다.
 
-eval 을 만들고 돌려서 나온 결과로 비용 관문 · 등급 규칙 · UX 스킬을 고쳤다.
+eval을 만들어 돌린 결과를 바탕으로 비용 관문 · 등급 규칙 · UX 스킬을 고쳤습니다.
 
 ### 추가
 - eval 사례 13개 (evals/), 실제 오픈소스 사례 2개 (requests 5,600줄, werkzeug 21,000줄)
-- weAreTheSwarm 비용 관문: 작은 일은 /weAreTheSwarm 으로 불려도 단독, 이유를 한 줄로 알림
+- weAreTheSwarm 비용 관문: 작은 일은 /weAreTheSwarm으로 불려도 단독, 이유를 한 줄로 알림
 - ux_verify 빠른 경로와 '빠뜨리지 않는 세 가지' (직접 계산 · 출처 직접 열기 · 시험 계획)
 
 ### 변경
 - weAreTheSwarm 본문을 나눔 (7.8KB → 4.0KB, 군단 절차는 references/swarm.md)
-- pick_model: effort 는 바꾸거나 실행하는 일이 되돌리기 어려울 때만 올림. 읽기 전용 검토는 기본값
+- pick_model: effort는 바꾸거나 실행하는 일이 되돌리기 어려울 때만 올림. 읽기 전용 검토는 기본값
 - weAreTheSwarm: 읽기 · 검토만 하는 일이고 약 1만 줄 · 30파일 이하면 단독
 - ux_verify 본문 축소 (6.6KB → 2.5KB), 전체 절차는 references/full-review.md
 - ux-researcher 기본 effort high → medium
-- inYourOwnWord 를 다른 스킬이 열 수 있게 disable-model-invocation 제거
+- inYourOwnWord를 다른 스킬이 열 수 있게 disable-model-invocation 제거
 
 ### 측정 · 채점
-- 플러그인 고유 형식(출처 표시 · 편성 글자 · 에이전트 수) grader 를 점수에서 빼고 지표로
+- 플러그인 고유 형식(출처 표시 · 편성 글자 · 에이전트 수) grader를 점수에서 빼고 지표로 옮김
 - swarm-formation → swarm-tiny-review (단독이 정답)
 
 ### 성능
@@ -126,14 +126,14 @@ eval 을 만들고 돌려서 나온 결과로 비용 관문 · 등급 규칙 · 
 
 ## 0.4.0 — 2026-12-11 (릴리스됨)
 
-UX 검증 스킬과 UX 전문 에이전트를 더했다.
+UX 검증 스킬과 UX 전문 에이전트를 더했습니다.
 
 ### 추가
 - ux_verify 스킬: 근거 세기(규범 · 강함 · 보통 · 약함/통념 · 관행) · 맥락 옮김 · 판정 · 시험 계획, references/evidence.md, scripts/contrast.py (WCAG 대비)
 - ux-researcher 에이전트 (sonnet · high)
 
 ### 변경
-- ui-reviewer 가 ux_verify 를 쓰도록
+- ui-reviewer가 ux_verify를 쓰도록
 
 ### 성능
 - 의도 확인 1.00 대 0.12, pick_model 1.00 대 0.25, toMeMyAgents 1.00 대 0.33 (sonnet, 2회)
@@ -144,7 +144,7 @@ UX 검증 스킬과 UX 전문 에이전트를 더했다.
 
 ## 0.3.1 — 2026-12-11 (릴리스됨)
 
-이름 규칙: 사용자가 부르는 명령은 camelCase, 숨긴 스킬은 snake_case.
+이름 규칙을 정했습니다. 사용자가 부르는 명령은 camelCase, 숨긴 스킬은 snake_case로 씁니다.
 
 ### 변경
 - pick-model → pick_model, team-build → team_build
@@ -153,7 +153,7 @@ UX 검증 스킬과 UX 전문 에이전트를 더했다.
 
 ## 0.3.0 — 2026-12-11 (릴리스됨)
 
-모델 선택 · 팀 구성 스킬을 고치고 슬래시 메뉴에서 숨겼다.
+모델 선택 · 팀 구성 스킬을 고치고 슬래시 메뉴에서 숨겼습니다.
 
 ### 변경
 - pick-model: 띄울지 판단 · 세 축 · 표 · 애매한 경우 · 실패 원인별 조치
@@ -164,7 +164,7 @@ UX 검증 스킬과 UX 전문 에이전트를 더했다.
 
 ## 0.2.0 — 2026-12-11 (릴리스됨)
 
-orchestra 를 theSwarm 으로 바꾸고 명령어 3종을 더했다.
+orchestra를 theSwarm으로 바꾸고 명령어 3종을 더했습니다.
 
 ### 추가
 - /weAreTheSwarm (편성 · 실행), /toMeMyAgents (프로젝트 맞춤 에이전트 구성), /inYourOwnWord (의도 확인, Lauren Tan pstack /in-your-own-words 바탕, MIT)
@@ -177,7 +177,7 @@ orchestra 를 theSwarm 으로 바꾸고 명령어 3종을 더했다.
 
 ## 0.1.0 — 2026-12-10 (릴리스 전)
 
-incarnation-plugins 마켓플레이스의 orchestra 플러그인으로 시작했다.
+incarnation-plugins 마켓플레이스의 orchestra 플러그인으로 시작했습니다.
 
 ### 추가
 - 에이전트 7종: Explore, mechanic, researcher, builder, builder-deep, logic-reviewer, ui-reviewer

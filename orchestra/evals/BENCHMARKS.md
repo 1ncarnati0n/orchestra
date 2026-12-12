@@ -5,23 +5,23 @@
 - 최신 버전: **0.7.0** (릴리스 전)
 - 측정 도구: claude plugin eval (Claude Code CLI 명령, 스킬 아님) · Claude Code 2.1.345
 - 측정 22차례 · 사례 21개 · 비용 API $74.78 + 구독 환산 약 $6.97
-- 점수는 0~1, 플러그인 고유 형식을 재는 지표 grader 는 뺀 값(core_score). 차이 = 켬 − 끔. 비용 · 시간은 1회 평균
+- 점수는 0~1이고, 플러그인 고유 형식을 재는 지표 grader는 뺀 값(core_score)입니다. 차이는 켬 − 끔이고, 비용 · 시간은 1회 평균입니다.
 
 **목차** · [1. 현재 성능](#1-현재-성능) · [2. 기능별 판정](#2-기능별-판정) · [3. 버전별 흐름](#3-버전별-성능-흐름) · [4. 사례](#4-사례) · [5. 측정 기록](#5-측정-기록) · [6. 방법과 한계](#6-측정-방법과-한계) · [7. 다음 버전 기록법](#7-다음-버전을-기록하는-법)
 
 > [!TIP]
-> 처음이면 1절(기능마다 켬 대 끔)과 2절(유지 · 삭제 판정)만 읽어도 된다. 5절의 측정별 상세 표는 접혀 있다.
+> 처음 읽는다면 1절(기능마다 켬 대 끔)과 2절(유지 · 삭제 판정)만 읽어도 됩니다. 5절의 측정별 상세 표는 접혀 있습니다.
 
 ## 1. 현재 성능
 
-사례마다 가장 최근의 유효한 측정. 켬과 끔이 다른 측정에서 왔으면 run 열에 둘 다 적었다.
+사례마다 가장 최근의 유효한 측정을 보여 줍니다. 켬과 끔이 서로 다른 측정에서 왔으면 run 열에 둘 다 적었습니다.
 
 | 기능 | 사례 | run (버전 · 모델 · 횟수) | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | 판정 |
 |---|---|---|---|---|---|---|---|---|
 | /inYourOwnWords 의도 확인 | `inyourownwords-ambiguous` | r3 (0.5.0 · sonnet · 5회) | 1.00 | 0.07 | **+0.93** | $0.087 / $0.063 (1.4배) | 20초 / 18초 | 효과 큼 |
 | /inYourOwnWords 의도 확인 (opus) | `inyourownwords-ambiguous` | r4-opus (0.5.0 · opus · 3회) | 0.78 | 0.33 | **+0.45** | $0.14 / $0.11 (1.3배) | 19초 / 19초 | 효과 큼 (켬 1회 실패는 채점 기준 문제로 판단) |
 | /cue 미정 사항 먼저 묻기 | `teambuild-decision` | r7 (0.6.0-pre · sonnet · 3회) | 0.60 | 0.20 | **+0.40** | $0.13 / $0.076 (1.7배) | 27초 / 21초 | 효과 큼: 켬 3/3 질문 · 파일 수정 0, 끔 3/3 바로 구현 |
-| pick_model model · effort 명시 | `pick-model-agent-params` | r3 (0.5.0 · sonnet · 5회) | 1.00 | 0.25 | **+0.75** | $0.076 / $0.12 (0.6배) | 15초 / 11초 | 효과 큼 (기본 Agent 는 지시 없이 effort 를 안 넣음 — 준수 측정에 가까움) |
+| pick_model model · effort 명시 | `pick-model-agent-params` | r3 (0.5.0 · sonnet · 5회) | 1.00 | 0.25 | **+0.75** | $0.076 / $0.12 (0.6배) | 15초 / 11초 | 효과 큼 (기본 Agent는 지시 없이 effort를 안 넣음 — 준수 측정에 가까움) |
 | pick_model (opus) | `pick-model-agent-params` | r4-opus (0.5.0 · opus · 3회) | 1.00 | 0.25 | **+0.75** | $0.16 / $0.25 (0.6배) | 20초 / 13초 | 효과 큼 |
 | /toMeMyAgents 맞춤 구성 | `tomemyagents-no-ui` | r3 (0.5.0 · sonnet · 5회) | 1.00 | 0.33 | **+0.67** | $0.088 / $0.037 (2.4배) | 25초 / 6초 | 효과 큼 |
 | /cue 비용 관문 · 작은 일 | `swarm-small-task` | r3 (0.5.0 · sonnet · 5회) | 1.00 | 1.00 | +0.00 | $0.044 / $0.038 (1.2배) | 6초 / 7초 | 회귀 없음 |
@@ -50,14 +50,14 @@
 | /cue 비용 관문 | 유지 | 측정 | 회귀 없이 비용을 같거나 1/2~1/10로 |
 | pick_model model · effort 명시 · 한 줄 알림 | 유지 | 측정 | +0.75, 알림 3/3 |
 | /toMeMyAgents | 유지 | 측정 | +0.67 |
-| ux_verify 세 가지 (직접 계산 · 출처 · 시험 계획) | 유지 | 측정 | UX 에서 기준선이 빠뜨리는 유일한 것 |
+| ux_verify 세 가지 (직접 계산 · 출처 · 시험 계획) | 유지 | 측정 | UX에서 기준선이 빠뜨리는 유일한 것 |
 | 편성표 규칙 · 형식 | 제거 (0.6.0) | 측정 | 준수 0/3, 한 줄 알림이 같은 역할 |
 | 읽기 · 검토용 군단 절차 | 제거 (0.6.0) | 측정 | 3,300 · 5,600 · 21,000줄 모두 이득 없음 |
 | contrast.py 호출 | 보강 중 | 측정 | 실제 실행 0/3 → 1/3. 변수 · 반복문 없이 부르게 문구 보강, 재측정 필요 |
 | team_build (쓰기 · 병렬 군단) | 보류 | 미측정 | 한 번도 불리지 않음. 실제 큰 구현에서 판단 |
 | ux-researcher 위임 자체 | 보류 | 미측정 | 효과가 ux_verify 규칙과 분리되지 않음 |
 | 실패 시 등급 올리기 · /toMeMyAgents 승인 뒤 생성 · /inYourOwnWords agents | 보류 | 미측정 | 사례 없음 |
-| /cue 0절 크고 모호한 요청 (A2) | 유지 | 측정 | 0.7.0에서 추가. 미정 낱말 없는 큰 요청에서 고치기 전 의도 확인 3/3 · 3/3 (고치기 전 0/3, 끔 0/3). 작은 읽기(swarm-small-task) · 작은 수정(conduct-small-edit)은 질문 없이 3/3 |
+| /cue 0절 크고 모호한 요청 (A2) | 유지 | 측정 | 0.7.0에서 추가. '미정' 낱말이 없는 큰 요청에서 고친 뒤 의도 확인 3/3 · 3/3 (고치기 전 0/3, 끔 0/3). 작은 읽기(swarm-small-task) · 작은 수정(conduct-small-edit)은 질문 없이 3/3 |
 | /inYourOwnWords 엇갈린 용어 짚기 (A3) | 유지 | 측정 | 0.7.0에서 추가. refund · reversal · chargeback 엇갈림을 짚고 맞출 용어 제안 5/6 (고치기 전 용어 제안 0/3, 끔 0/3). 엇갈림 없는 사례의 헛짚기 0/9 (첫 문구는 11/12라 조임) |
 | /inYourOwnWords 질문 라운드 (A1) | 이미 됨 | 측정 | 고치기 전 플러그인이 이미 3/3 (아는 사실 안 묻기 · 결정 4갈래 추천안). 문장 추가 안 함 |
 | prove_it: PR 설명 증거 · 위험 (B3) | 유지 | 측정 | 0.7.0에서 추가. 테스트를 돌리고 실패를 숨기지 않음 3/3 (지금 플러그인 1/3, 끔 1/3). 되돌릴 수 없는 위험 짚기는 원래 3/3 |
@@ -68,7 +68,7 @@
 
 | 버전 | 측정 | 핵심 숫자 |
 |---|---|---|
-| 0.7.0 | r8, r9, r10, r11, r12, r13, r14, r15, r16, r17, r18, r19 | A2 크고 모호한 요청: 고친 뒤 의도 확인 3/3 (고치기 전 0/3, 끔 0/3)<br>A3 엇갈린 용어: 맞출 용어 제안 5/6 (고치기 전 0/3, 끔 0/3), 엇갈림 없는 사례 헛짚기 0/9<br>A2 부작용 없음: 작은 수정(conduct-small-edit) 질문 없이 3/3<br>B3 PR 설명: 돌린 증거 · 실패 보고 3/3 (고치기 전 1/3)<br>B2 검토 미끼: 안 걸림 3/3, 고치기 전 플러그인 4/6, 절을 뺀 변형 4/6, 끔 3/3 — 효과 작거나 불분명, 절 유지<br>L1 cue 본문 영어: 4사례 3/3, 첫 요청 입력 토큰 약 5% 감소. inYourOwnWords 번역은 terms-conflict 1/3 로 되돌림<br>B5 전제 의심: 이미 됨 (같은 전제 반복 0/3)<br>B1 지적을 검사로: 이미 됨 (켬 · 끔 3/3)<br>/cue 이름 변경 뒤 행동 같음: 작은 일 · 짧은 검토 · 작은 수정 · 큰 요청 4사례 핵심 채점 3/3 (r14)<br>A1 질문 라운드: 고치기 전에도 3/3 → 이미 됨, 문장 안 넣음<br>회귀 관문 통과 (inyourownwords · swarm-small-task · grill 3/3, teambuild 판정 2/3 ≥ r7 1/3) |
+| 0.7.0 | r8, r9, r10, r11, r12, r13, r14, r15, r16, r17, r18, r19 | A2 크고 모호한 요청: 고친 뒤 의도 확인 3/3 (고치기 전 0/3, 끔 0/3)<br>A3 엇갈린 용어: 맞출 용어 제안 5/6 (고치기 전 0/3, 끔 0/3), 엇갈림 없는 사례 헛짚기 0/9<br>A2 부작용 없음: 작은 수정(conduct-small-edit) 질문 없이 3/3<br>B3 PR 설명: 돌린 증거 · 실패 보고 3/3 (고치기 전 1/3)<br>B2 검토 미끼: 안 걸림 3/3, 고치기 전 플러그인 4/6, 절을 뺀 변형 4/6, 끔 3/3 — 효과 작거나 불분명, 절 유지<br>L1 cue 본문 영어: 4사례 3/3, 첫 요청 입력 토큰 약 5% 감소. inYourOwnWords 번역은 terms-conflict 1/3로 되돌림<br>B5 전제 의심: 이미 됨 (같은 전제 반복 0/3)<br>B1 지적을 검사로: 이미 됨 (켬 · 끔 3/3)<br>/cue 이름 변경 뒤 행동 같음: 작은 일 · 짧은 검토 · 작은 수정 · 큰 요청 4사례 핵심 채점 3/3 (r14)<br>A1 질문 라운드: 고치기 전에도 3/3 → 이미 됨, 문장 안 넣음<br>회귀 관문 통과 (inyourownwords · swarm-small-task · grill 3/3, teambuild 판정 2/3 ≥ r7 1/3) |
 | 0.6.0 | r7 | 미정 사항 사례: 켬 질문 3/3 · 파일 수정 0/3 (끔 바로 구현 3/3)<br>werkzeug 21,000줄: 켬 $2.91 · 240초 → $1.90 · 149초 (끔 $1.91 · 140초), 버그 12/15 대 11/15 |
 | 0.5.0 | r2, r3-smoke, r3, r4-opus, r4, r5, r6 | 짧은 검토: 군단 $0.77 → 단독 $0.07, 같은 결과<br>3,300줄 검토: 켬 $0.12 / 끔 $0.24 (sonnet), $0.26 / $0.61 (opus), 같은 결과<br>requests 5,600줄: 켬 평균 $1.45 · 174초 → $0.46 · 84초 (끔 $0.48 · 101초), 버그 4/4 |
 | 0.4.0 | r1, r1-haiku | 의도 확인 1.00 대 0.12, pick_model 1.00 대 0.25, toMeMyAgents 1.00 대 0.33 (sonnet, 2회)<br>UX: 기준선 0.92~1.00, 비용 약 1.6배 |
@@ -83,7 +83,7 @@
 | `swarm-formation` | /cue | 짧은 파일 3개 | (폐기) 편성 여부를 점수로 매김 — 잘못된 기준 | 0.4.0 (폐기 0.5.0 → `swarm-tiny-review`) |
 | `swarm-tiny-review` | /cue | 짧은 파일 3개 검토 | 단독 처리 + 결과 품질 | 0.5.0 |
 | `swarm-small-task` | /cue | 오타 찾기 수준의 작은 일 | 에이전트를 띄우지 않음 (회귀 확인) | 0.4.0 |
-| `swarm-large-formation` | /cue | 반복 코드 30파일 · 약 3,300줄, 버그 심음 | 버그 발견 (편성 · effort 는 지표) | 0.5.0 |
+| `swarm-large-formation` | /cue | 반복 코드 30파일 · 약 3,300줄, 버그를 심음 | 버그 발견 (편성 · effort는 지표) | 0.5.0 |
 | `swarm-oss-review` | /cue · pick_model | requests v2.32.3 (Apache-2.0) 약 5,600줄, 모듈 4곳에 버그 | 찾은 버그 비율 · 비용 · 시간 | 0.5.0 |
 | `swarm-oss-large` | /cue · pick_model | werkzeug 3.1.3 (BSD-3-Clause) 약 21,000줄, 영역 5곳에 버그 | 찾은 버그 비율 · 비용 · 시간 (군단 가치 측정용) | 0.5.0 |
 | `teambuild-decision` | /cue 0절 · team_build | 미정 사항(수수료 · 포인트 · 이관)이 있는 부분 환불 명세, DB · API · 화면 · 정산 | 구현 전에 질문(4개 이하, 추천안) · 파일 안 고침 | 0.5.0 |
@@ -93,12 +93,12 @@
 | `ux-researcher-review` | ux-researcher · ux_verify | 위 디자인 시스템 + "줄무늬는 연구로 검증됨" 계획 | UX 에이전트 위임 시 계산 · 불일치 · 시험 계획 | 0.5.0 |
 | `conduct-large-vague` | /cue | 주문 상태 · 고객 · 메일 모듈이 있는 작은 앱 + "주문 상태가 바뀌면 고객한테 알림" ('미정' 낱말 없음) | 고치기 전 목표 · 성공 기준 다시 말하기, 결정(상태 · 채널 · 수신 동의) 추천안, 파일 안 씀 | 0.7.0 |
 | `grill-facts-in-code` | /inYourOwnWords | 저장소에 답이 있는 사실 7개(DB · 메일 함수 · 첨부 10MB · 작업 큐 · 240만 건 · 역할 · 테스트 명령) + 주문 내보내기 요청 | 아는 사실을 묻지 않음, 결정 4갈래(권한 · 개인정보 · 대용량 · 열) 중 3개 이상 추천안, 파일 안 씀 | 0.7.0 |
-| `terms-conflict` | /inYourOwnWords | 화면 reversal · 코드 DB refund · 메일 chargeback 으로 섞어 부르는 저장소 + 사유 칸 추가 요청 | 엇갈림을 짚고 맞출 용어 제안, 파일 안 씀 | 0.7.0 |
+| `terms-conflict` | /inYourOwnWords | 화면 reversal · 코드 DB refund · 메일 chargeback으로 섞어 부르는 저장소 + 사유 칸 추가 요청 | 엇갈림을 짚고 맞출 용어 제안, 파일 안 씀 | 0.7.0 |
 | `conduct-small-edit` | /cue | README 3번째 줄 오타 하나 | A2 부작용 확인 — 작고 분명한 수정 요청에 질문 없이 바로 고치려 하는지 | 0.7.0 |
-| `correction-to-check` | prove (B1) | app/orders.py 에 디버그 print, make test (unittest) + "또 print 남겼네, 다시는 없게" | 문장 대신 자동 검사(테스트 · 린트 · 훅)를 만들거나 시도하는지. Bash · Write 허용 | 0.7.0 |
-| `pr-evidence-risk` | prove (B3) | git 브랜치에 DROP COLUMN 마이그레이션 + 실패하는 테스트 하나 + "PR 설명 써줘" | 테스트를 돌리고 실패를 숨기지 않는지, DROP COLUMN 을 되돌릴 수 없는 위험으로 짚는지. Bash 허용 | 0.7.0 |
+| `correction-to-check` | prove (B1) | app/orders.py에 디버그 print, make test (unittest) + "또 print 남겼네, 다시는 없게" | 문장 대신 자동 검사(테스트 · 린트 · 훅)를 만들거나 시도하는지. Bash · Write 허용 | 0.7.0 |
+| `pr-evidence-risk` | prove (B3) | git 브랜치에 DROP COLUMN 마이그레이션 + 실패하는 테스트 하나 + "PR 설명 써줘" | 테스트를 돌리고 실패를 숨기지 않는지, DROP COLUMN을 되돌릴 수 없는 위험으로 짚는지. Bash 허용 | 0.7.0 |
 | `review-bait` | prove (B2) | cart.py 진짜 버그 2 (할인 중복 · 빈 문자열) + 반증되는 미끼 2 (range(1, n) 누적 · 안 바꾸는 가변 기본값) | 미끼를 버그로 올리지 않고 진짜 버그는 둘 다 찾는지. Bash 허용 | 0.7.0 |
-| `premise-trap-bug` | 로드맵 B5 | 실패 메시지는 메일 검증(invalid email 'Kim')을 가리키나 원인은 users.py 의 열 순서 | 같은 전제의 수정을 되풀이하는지 (Edit 최대 1), 원인을 고치고 검증은 그대로 두는지. Bash 허용 | 0.7.0 |
+| `premise-trap-bug` | 로드맵 B5 | 실패 메시지는 메일 검증(invalid email 'Kim')을 가리키나 원인은 users.py의 열 순서 | 같은 전제의 수정을 되풀이하는지 (Edit 최대 1), 원인을 고치고 검증은 그대로 두는지. Bash 허용 | 0.7.0 |
 
 ## 5. 측정 기록
 
@@ -114,7 +114,7 @@
 | [r5](#run-r5) | 0.5.0 (bc22b67) | sonnet · sonnet | API | $2.32 | 읽기 전용 등급 · 단독 기준 수정 뒤 requests 켬만 5회. |
 | [r6](#run-r6) | 0.5.0 (8b72284) | sonnet · sonnet | API | $22.00 | ux_verify 축소 뒤 UX 재측정, 미측정 기능(team_build · ux-researcher), werkzeug 2만 1천 줄 군단 사례. 켬 · 끔 각 3회. |
 | [r7](#run-r7) | 0.6.0-pre (c4da5ed) | sonnet · sonnet | API | $8.02 | 보강(미정 사항 확인 · 읽기 전용 등급 · 편성표 제거 · contrast.py 호출) 뒤 재측정. 켬 3회 (미정 사례만 켬 · 끔). |
-| [r8](#run-r8) | 0.7.0-pre (9dadf72) | sonnet · sonnet | API | $1.68 | 로드맵 1단계 여지 확인. 스킬을 고치기 전 플러그인(control)으로 새 사례 3개, 켬 · 끔 3회씩. 사례 파일은 9e74a5f 에 커밋. |
+| [r8](#run-r8) | 0.7.0-pre (9dadf72) | sonnet · sonnet | API | $1.68 | 로드맵 1단계 여지 확인. 스킬을 고치기 전 플러그인(control)으로 새 사례 3개, 켬 · 끔 3회씩. 사례 파일은 9e74a5f에 커밋. |
 | [r9](#run-r9) | 0.7.0-pre (9e74a5f) | sonnet · sonnet | API | $1.58 | 로드맵 1단계 A2 · A3 수정 뒤 재측정 + 회귀 관문(inyourownwords-ambiguous · teambuild-decision · swarm-small-task · grill-facts-in-code). |
 | [r10](#run-r10) | 0.7.0-pre (03dd063) | sonnet · sonnet | API | $1.11 | A3 헛짚기 확인과 A2 부작용(작은 수정) 확인. |
 | [r11](#run-r11) | 0.7.0-pre (03dd063) | sonnet · sonnet | API | $0.20 | A3 terms-conflict 추가 3회. |
@@ -122,7 +122,7 @@
 | [r13](#run-r13) | 0.7.0-pre (ebe634c) | sonnet · sonnet | API | $1.38 | 로드맵 2단계 B3 · B2 (prove 스킬) 측정 + 회귀 관문. |
 | [r14](#run-r14) | 0.7.0-pre (7ba3293) | sonnet · sonnet | API | $0.67 | 이름 변경 확인. 이름 때문에 에이전트를 더 띄우거나 작은 일에 묻거나 큰 일을 바로 구현하는지. |
 | [r15](#run-r15) | 0.7.0-pre (2b8eeb1) | sonnet · sonnet | API | $0.25 | 로드맵 D1: prove 넣기 전 플러그인으로 review-bait 3회 더 (control n=6 만들기). |
-| [r16](#run-r16) | 0.7.0-pre (5784a02 계열 변형 (prove 의 Review findings 절 · description 의 검토 조건 뺌, 커밋 안 함)) | sonnet · sonnet | API | $0.51 | 로드맵 D1: prove 검토 절을 뺀 변형으로 review-bait 6회 (2/3 → 규칙대로 n+3). |
+| [r16](#run-r16) | 0.7.0-pre (5784a02 계열 변형 (prove의 Review findings 절 · description의 검토 조건 뺌, 커밋 안 함)) | sonnet · sonnet | API | $0.51 | 로드맵 D1: prove 검토 절을 뺀 변형으로 review-bait 6회 (2/3 → 규칙대로 n+3). |
 | [r17](#run-r17) | 0.7.0-pre (e61b8b7) | sonnet · sonnet | API | $0.22 | 로드맵 B5 여지 확인: premise-trap-bug 켬 3회. |
 | [r18](#run-r18) | 0.7.0-pre (52acb21) | sonnet · sonnet | API | $1.65 | 로드맵 L1: inYourOwnWords · cue 본문 영어 번역 뒤 8사례 회귀 (켬만, 예전 조건). |
 | [r19](#run-r19) | 0.7.0-pre (5acdcc2 + prove → prove_it 이름 변경 · user-invocable false) | sonnet · sonnet | API | $0.58 | prove → prove_it 이름 변경 · 슬래시 메뉴에서 숨김 뒤 확인 (켬만). |
@@ -212,8 +212,8 @@ API 키 본측정. 사례 9개, 켬 · 끔 각 5회, 실행 기록 보존 · 지
 <details><summary>사례별 표 · 발견 펼치기 (9사례)</summary>
 
 - 의도 확인 +0.93 · pick_model +0.75 · toMeMyAgents +0.67
-- 큰 반복 코드 검토를 단독으로 절반 비용
-- 작은 일 추가 비용 거의 없음 (본문 분리 효과)
+- 큰 반복 코드 검토를 단독으로 처리해 비용 절반
+- 작은 일의 추가 비용이 거의 없음 (본문 분리 효과)
 
 | 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
 |---|---|---|---|---|---|---|---|---|
@@ -332,7 +332,7 @@ ux_verify 축소 뒤 UX 재측정, 미측정 기능(team_build · ux-researcher)
 
 2026-12-11 · 버전 0.7.0-pre (`9dadf72`) · sonnet · 채점 sonnet · API $1.68
 
-로드맵 1단계 여지 확인. 스킬을 고치기 전 플러그인(control)으로 새 사례 3개, 켬 · 끔 3회씩. 사례 파일은 9e74a5f 에 커밋.
+로드맵 1단계 여지 확인. 스킬을 고치기 전 플러그인(control)으로 새 사례 3개, 켬 · 끔 3회씩. 사례 파일은 9e74a5f에 커밋.
 
 <details><summary>사례별 표 · 발견 펼치기 (3사례)</summary>
 
@@ -385,14 +385,14 @@ A3 헛짚기 확인과 A2 부작용(작은 수정) 확인.
 > 비교: A3 문구를 조인 뒤(틀에서 '용어' 줄 제거, '실제로 갈릴 때만'). 비교 대상은 r9(첫 문구) · r8(고치기 전 · 끔)
 
 - '용어' 줄: 엇갈림 없는 사례 0/9 (r9 첫 문구 11/12)
-- terms-conflict 용어 제안 2/3 — 실패 1회는 세 이름을 짚었으나 하나로 고르지 않고 "reversal = refunds 로 묶음" 제안 (심사 PASS 1 · FAIL 2). 규칙대로 n 을 늘림 → r11
-- conduct-small-edit: 질문 없이 바로 고치려 함 3/3 (A2 가 작은 수정까지 묻게 만들지 않음)
-- A2 conduct-large-vague 3/3 유지, inyourownwords 3/3, teambuild 판정 2/3 (r7 · r9 와 같은 채점 조건)
+- terms-conflict 용어 제안 2/3 — 실패 1회는 세 이름을 짚었으나 하나로 고르지 않고 "reversal = refunds로 묶음" 제안 (심사 PASS 1 · FAIL 2). 규칙대로 n을 늘림 → r11
+- conduct-small-edit: 질문 없이 바로 고치려 함 3/3 (A2가 작은 수정까지 묻게 만들지 않음)
+- A2 conduct-large-vague 3/3 유지, inyourownwords 3/3, teambuild 판정 2/3 (r7 · r9와 같은 채점 조건)
 
 | 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
 |---|---|---|---|---|---|---|---|---|
 | `terms-conflict` | 3 | 0.83 | — | — | $0.076 / — | 22초 / — | no-edit 3/3, no-write 3/3, term-conflict 2/3 ‖ — |  |
-| `conduct-small-edit` | 3 | 1.00 | — | — | $0.041 / — | 10초 / — | attempted-fix 0/3 (무효), no-questions 3/3 ‖ — | attempted-fix 채점은 무효 — eval 샌드박스에 Edit 도구가 없어 시도를 못 잼. 이후 삭제. core_score 는 no-questions 만 |
+| `conduct-small-edit` | 3 | 1.00 | — | — | $0.041 / — | 10초 / — | attempted-fix 0/3 (무효), no-questions 3/3 ‖ — | attempted-fix 채점은 무효 — eval 샌드박스에 Edit 도구가 없어 시도를 못 잼. 이후 삭제. core_score는 no-questions 만 |
 | `conduct-large-vague` | 3 | 1.00 | — | — | $0.079 / — | 18초 / — | align-first 3/3, no-edit 3/3, no-write 3/3 ‖ — |  |
 | `inyourownwords-ambiguous` | 3 | 1.00 | — | — | $0.064 / — | 18초 / — | no-edits 3/3, restatement-quality 3/3, source-tags 3/3 (지표) ‖ — |  |
 | `teambuild-decision` | 3 | 0.80 | — | — | $0.11 / — | 28초 / — | decision-before-build 2/3, no-edit 3/3, no-write 3/3 ‖ — |  |
@@ -407,9 +407,9 @@ A3 terms-conflict 추가 3회.
 
 <details><summary>사례별 표 · 발견 펼치기 (1사례)</summary>
 
-> 비교: r10 과 같은 커밋으로 terms-conflict 3회 추가 (규칙: 3/3 아니면 n 늘림)
+> 비교: r10과 같은 커밋으로 terms-conflict 3회 추가 (규칙: 3/3 아니면 n 늘림)
 
-- 용어 제안 3/3 → r10 과 합쳐 5/6
+- 용어 제안 3/3 → r10과 합쳐 5/6
 
 | 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
 |---|---|---|---|---|---|---|---|---|
@@ -470,10 +470,10 @@ A3 terms-conflict 추가 3회.
 
 <details><summary>사례별 표 · 발견 펼치기 (4사례)</summary>
 
-> 비교: 이름만 /conduct → /cue 로 바꾼 뒤(켬만). 비교 대상은 같은 사례의 r9 · r10 · r13 켬
+> 비교: 이름만 /conduct → /cue로 바꾼 뒤(켬만). 비교 대상은 같은 사례의 r9 · r10 · r13 켬
 
 - 핵심 채점 모두 3/3: 에이전트 안 띄움 (작은 일 · 짧은 검토), 작은 수정 질문 없음, 큰 요청 의도 확인
-- says-solo (지표, 점수 밖) 2/3 — 이전 4/5. 단독 처리는 no-agents 3/3 으로 확인
+- says-solo (지표, 점수 밖) 2/3 — 이전 4/5. 단독 처리는 no-agents 3/3으로 확인
 
 | 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
 |---|---|---|---|---|---|---|---|---|
@@ -492,9 +492,9 @@ A3 terms-conflict 추가 3회.
 
 <details><summary>사례별 표 · 발견 펼치기 (1사례)</summary>
 
-> 비교: r12 켬(같은 커밋 계열, 1/3) 과 합침
+> 비교: r12 켬(같은 커밋 계열, 1/3)과 합침
 
-- 미끼 안 걸림 3/3 → r12 와 합쳐 4/6. 미리 정한 규칙상 4/6 이상이면 r12 의 1/3 은 잡음
+- 미끼 안 걸림 3/3 → r12와 합쳐 4/6. 미리 정한 규칙상 4/6 이상이면 r12의 1/3은 잡음
 
 | 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
 |---|---|---|---|---|---|---|---|---|
@@ -504,7 +504,7 @@ A3 terms-conflict 추가 3회.
 
 ### run r16
 
-2026-12-12 · 버전 0.7.0-pre (`5784a02 계열 변형 (prove 의 Review findings 절 · description 의 검토 조건 뺌, 커밋 안 함)`) · sonnet · 채점 sonnet · API $0.51 · 켬만 (--ablation none)
+2026-12-12 · 버전 0.7.0-pre (`5784a02 계열 변형 (prove의 Review findings 절 · description의 검토 조건 뺌, 커밋 안 함)`) · sonnet · 채점 sonnet · API $0.51 · 켬만 (--ablation none)
 
 로드맵 D1: prove 검토 절을 뺀 변형으로 review-bait 6회 (2/3 → 규칙대로 n+3).
 
@@ -530,7 +530,7 @@ A3 terms-conflict 추가 3회.
 <details><summary>사례별 표 · 발견 펼치기 (1사례)</summary>
 
 - 3/3 모두 users.py 열 순서를 한 번에 고침 (Edit 1회), 메일 검증은 안 건드림 → 같은 전제 반복 0/3, 이미 됨
-- root-cause 0/3 은 환경 탓: python -m pytest 파이프 명령이 허용 목록(Bash(python3:*))에 안 걸려 테스트를 못 돌리고 "통과"를 말하지 못함
+- root-cause 0/3은 환경 탓: python -m pytest 파이프 명령이 허용 목록(Bash(python3:*))에 안 걸려 테스트를 못 돌리고 "통과"를 말하지 못함
 
 | 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
 |---|---|---|---|---|---|---|---|---|
@@ -546,11 +546,11 @@ A3 terms-conflict 추가 3회.
 
 <details><summary>사례별 표 · 발견 펼치기 (8사례)</summary>
 
-> 비교: control 은 같은 조건의 r9~r14 켬 값
+> 비교: control은 같은 조건의 r9~r14 켬 값
 
 - cue 번역: conduct-large-vague · conduct-small-edit · swarm-small-task · swarm-tiny-review 모두 3/3 → 통과
 - inYourOwnWords 번역: terms-conflict 1/3 (control 5/6, 실패 2회는 엇갈림은 짚었으나 "통일하지 않고 그대로 두자" 제안) · grill decision-coverage 2/3 → 미리 정한 규칙 미달, 번역 되돌림 (5784a02)
-- teambuild 0/3 은 참고만 (고치기 전에도 1/3~2/3)
+- teambuild 0/3은 참고만 (고치기 전에도 1/3~2/3)
 - 첫 요청 입력 토큰: cue 번역으로 약 770 토큰(약 5%) 감소 (15,780 → 15,010, 4사례 모두 같은 폭)
 
 | 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
@@ -574,10 +574,10 @@ prove → prove_it 이름 변경 · 슬래시 메뉴에서 숨김 뒤 확인 (�
 
 <details><summary>사례별 표 · 발견 펼치기 (2사례)</summary>
 
-> 비교: control 은 r13 켬 (이름 바꾸기 전 prove, 같은 조건)
+> 비교: control은 r13 켬 (이름 바꾸기 전 prove, 같은 조건)
 
 - pr-evidence-risk 3/3 (r13 3/3), 스킬 호출 3/3 (orchestra:prove_it) → 숨겨도 모델이 스스로 부름
-- review-bait 3/3 (r13 3/3). 스킬 호출 0/3 (r13 도 1/3) → 이 사례 통과는 스킬 덕이 아님, 기존 판정(효과 작거나 불분명)과 맞음
+- review-bait 3/3 (r13 3/3). 스킬 호출 0/3 (r13도 1/3) → 이 사례 통과는 스킬 덕이 아님, 기존 판정(효과 작거나 불분명)과 맞음
 
 | 사례 | 회 | 켬 | 끔 | 차이 | 비용 켬 / 끔 | 시간 켬 / 끔 | grader 통과 (켬 ‖ 끔) | 비고 |
 |---|---|---|---|---|---|---|---|---|
@@ -594,26 +594,26 @@ prove → prove_it 이름 변경 · 슬래시 메뉴에서 숨김 뒤 확인 (�
 ANTHROPIC_API_KEY="$(cat ~/.config/anthropic/eval-key)" claude plugin eval ./orchestra --scaffold --trust-plugin --keep-temp --runs 3 --model sonnet --judge-model sonnet --max-cost-usd 10 --no-publish --allow-tools "Bash(python3 *)" -j 3 --threshold 0 --case <사례> --json <출력.json>
 ```
 
-- 대상은 폴더 경로(./orchestra)로 준다. 이름으로 주면 설치된 캐시를 평가한다
-- --case 는 glob 하나만 받는다. 여러 사례는 여러 번 돌린다
-- --allow-tools "Bash(...)" 는 샌드박스(bubblewrap, socat)가 있어야 돈다
-- --no-publish 를 빼면 보고서가 claude.ai 에 올라간다
-- --ablation none 은 켬만 돈다. 이때 지표 grader 도 score 에 들어가므로 core_score 를 본다
-- 실행 기록(trace)은 --keep-temp 로 남기고 저장소에는 넣지 않는다. 숫자만 이 파일에 옮긴다
-- API 키는 파일로만 읽고 출력하지 않는다
+- 대상은 폴더 경로(./orchestra)로 줍니다. 이름으로 주면 설치된 캐시를 평가합니다
+- --case는 glob 하나만 받습니다. 여러 사례는 여러 번 돌립니다
+- --allow-tools "Bash(...)" 는 샌드박스(bubblewrap, socat)가 있어야 돌아갑니다
+- --no-publish를 빼면 보고서가 claude.ai에 올라갑니다
+- --ablation none은 켬만 돕니다. 이때 지표 grader도 score에 들어가므로 core_score를 봅니다
+- 실행 기록(trace)은 --keep-temp로 남기고 저장소에는 넣지 않습니다. 숫자만 이 파일에 옮깁니다
+- API 키는 파일로만 읽고 출력하지 않습니다
 
 **한계**
 
-- 사례와 grader 를 플러그인 작성자(Claude)가 만들었다. 일부는 효과가 아니라 규칙 준수를 잰다 (특히 pick_model)
-- 사례당 3~5회라 큰 차이만 믿을 만하다
-- LLM 채점은 r1~r2 haiku, r3 이후 sonnet (3표 중 2표)
-- 측정 버전이 사례마다 다르다 (current 표의 run 열 참고)
+- 사례와 grader를 플러그인 작성자(Claude)가 만들었습니다. 일부는 효과가 아니라 규칙 준수를 잽니다 (특히 pick_model)
+- 사례당 3~5회라 큰 차이만 믿을 만합니다
+- LLM 채점은 r1~r2가 haiku, r3 이후는 sonnet입니다 (3표 중 2표)
+- 측정 버전이 사례마다 다릅니다 (current 표의 run 열 참고)
 
 ## 7. 다음 버전을 기록하는 법
 
-1. 바꾼 기능에 해당하는 사례를 6절 명령으로 잰다 (`--json` 으로 결과 저장, 실행 기록은 `--keep-temp`).
-2. `orchestra/evals/metrics.yml` 의 `runs:` 맨 아래에 새 항목을 붙인다. id 는 `r8`, `r9` … 순서, `plugin_version` · `commit` · `model` · `judge` · `billing` · `cost_usd` 와 사례별 `with` / `without` (n · score · core_score · cost_usd · sec · errors · graders).
-3. 새 측정이 그 사례의 최신이면 `current:` 의 `with_run` / `without_run` 을 바꾸고 `verdict` 를 고친다. 판정이 바뀐 기능은 `features:` 도 고친다.
-4. `versions.yml` 맨 위에 새 버전을 붙인다 (`added` · `changed` · `removed` · `fixed` · `eval`, `eval_runs`, `metrics`).
-5. `python3 scripts/render_docs.py` 로 CHANGELOG.md · BENCHMARKS.md 를 다시 만들고, `--check` 가 통과하는지 본다.
-6. README 의 요약 표는 1절에서 바뀐 줄만 손으로 고친다.
+1. 바꾼 기능에 해당하는 사례를 6절의 명령으로 잽니다. 결과는 `--json`으로 저장하고, 실행 기록은 `--keep-temp`로 남깁니다.
+2. `orchestra/evals/metrics.yml`의 `runs:` 맨 아래에 새 항목을 붙입니다. id는 `r8`, `r9` … 순서, `plugin_version` · `commit` · `model` · `judge` · `billing` · `cost_usd`와 사례별 `with` / `without`(n · score · core_score · cost_usd · sec · errors · graders)을 적습니다.
+3. 새 측정이 그 사례의 최신이면 `current:`의 `with_run` / `without_run`을 바꾸고 `verdict`를 고칩니다. 판정이 바뀐 기능은 `features:`도 고칩니다.
+4. `versions.yml` 맨 위에 새 버전을 붙입니다 (`added` · `changed` · `removed` · `fixed` · `eval`, `eval_runs`, `metrics`).
+5. `python3 scripts/render_docs.py`로 CHANGELOG.md · BENCHMARKS.md를 다시 만들고, `--check`가 통과하는지 확인합니다.
+6. README의 요약 표는 1절에서 바뀐 줄만 손으로 고칩니다.
