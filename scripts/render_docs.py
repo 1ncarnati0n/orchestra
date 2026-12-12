@@ -197,7 +197,10 @@ def render_roadmap(rm, m):
              "    F -- 애매 · 회귀 --> H[⏸️ 보류]\n```\n\n")
     o.append("### 채택 규칙\n\n")
     o += [f"- {i}\n" for i in pol["adoption"]]
-    o.append(f"\n### 스킬 언어\n\n{pol['language']}\n\n### 예산\n\n{pol['budget']}\n\n")
+    o.append(f"\n### 스킬 언어\n\n{pol['language']}\n\n")
+    if pol.get("format"):
+        o.append(f"### 파일 형식\n\n{pol['format']}\n\n")
+    o.append(f"### 예산\n\n{pol['budget']}\n\n")
 
     # 단계
     o.append("## 단계\n\n| 단계 | 후보 | 예산 | 쓴 돈 | 상태 |\n|---|---|---|---|---|\n")
