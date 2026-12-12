@@ -27,6 +27,7 @@ versions:
       - "검증 로드맵: roadmap.yml → ROADMAP.md (외부 주장 → 가설 → eval → 채택/기각)"
       - "스킬 본문 영어 원칙 (새로 쓰는 문장부터, 기존 번역은 L1 으로 따로 측정). cue 본문은 영어로 옮김 (L1)"
       - "로드맵 2단계: prove_it 스킬 (모델만 부름, 슬래시 메뉴에 안 나옴) — PR 설명은 돌린 증거 · 되돌릴 수 없는 위험(B3), 버그 검토는 실행으로 증명한 지적만(B2)"
+      - "/han_gul 스킬: 한국어 문체 바꾸기(이다체 ↔ 합니다체 · 해요체) · 교정(A 고침 · B 교정 · C 제안만) · 이오덕식 다듬기. 『이오덕의 글쓰기』 인용은 허락받아 실음(MIT 범위 밖). 측정 전 도입, 측정은 로드맵 H1"
     fixed:
       - "inYourOwnWords 제목 'In Your Own Word' → 'In Your Own Words'"
       - "ux_verify evidence.md 가 없는 'SKILL.md 3절 · 6절'을 가리키던 것 → full-review.md 3절 · 6절"
