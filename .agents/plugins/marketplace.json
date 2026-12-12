@@ -1,0 +1,12 @@
+{
+  "name": "orchestra",
+  "interface": { "displayName": "Orchestra" },
+  "plugins": [
+    {
+      "name": "orchestra",
+      "source": { "source": "local", "path": "./orchestra" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools"
+    }
+  ]
+}
