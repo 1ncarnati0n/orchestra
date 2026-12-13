@@ -14,7 +14,7 @@
 
 ---
 
-orchestra는 Claude Code의 본 세션을 **지휘자**로 만듭니다. 지휘자는 일을 받으면 다음 네 가지를 합니다.
+orchestra는 Claude Code와 Codex의 본 세션을 **지휘자**로 만듭니다. 지휘자는 일을 받으면 다음 네 가지를 합니다.
 
 1. **제대로 알아들었는지 확인합니다** — 목표 · 문제 · 성공 기준을 자기 말로 다시 말하고, 사용자가 고칠 수 있게 합니다.
 2. **직접 하는 편이 싸면 직접 합니다** — 에이전트는 비용보다 이득이 클 때만 띄웁니다.
@@ -34,6 +34,26 @@ orchestra는 Claude Code의 본 세션을 **지휘자**로 만듭니다. 지휘�
 새 기능은 **외부 주장을 후보로 두고 eval로 재 본 뒤, 효과가 확인된 것만** 넣습니다. 모델이 이미 잘하고 있는 일이라면 스킬에 문장을 더하지 않습니다.
 
 ## 설치
+
+### Codex
+
+```sh
+codex plugin marketplace add 1ncarnati0n/orchestra
+codex plugin add orchestra@orchestra
+```
+
+새 세션에서 `$orchestra:cue 테스트 실패 원인을 찾아 주세요`처럼 요청합니다.
+의도 확인은 `$orchestra:in-your-own-words`, 프로젝트 역할 추천은
+`$orchestra:to-me-my-agents`, 한국어 교정은 `$orchestra:han-gul`을 사용합니다.
+
+아래 명령어와 모델 예시는 Claude Code 기준입니다. Codex는 Claude 세션 시작 훅을 실행하지 않습니다.
+스킬을 호출하면 [Codex 적용 규칙](orchestra/CODEX.md)에 따라 공통 절차와 역할 문서를 읽습니다.
+위임과 모델 선택은 세션에서 허용한 범위로 제한됩니다.
+
+개발 중에는 저장소 루트에서 `python3 scripts/check_codex.py`로 임시 설치와 등록 상태를 확인합니다.
+공통 절차는 `orchestra/skills`에서 수정하고 두 플러그인 버전을 함께 갱신합니다.
+
+### Claude Code
 
 ```
 /plugin marketplace add 1ncarnati0n/orchestra
