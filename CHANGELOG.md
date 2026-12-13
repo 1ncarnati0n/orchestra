@@ -6,7 +6,7 @@
 
 | 버전 | 날짜 | 상태 | 한 줄 |
 |---|---|---|---|
-| [0.7.0](#070--2026-12-11-릴리스-전) | 2026-12-11 | **릴리스 전** | 외부 주장(영상 4개 · pstack · mattpocock · 논문)을 후보로 두고 eval로 하나씩 검증해 채택하는 로드맵을 시작했습니다 |
+| [0.7.0](#070--2026-12-13-릴리스됨) | 2026-12-13 | 릴리스됨 | 외부 주장(영상 4개 · pstack · mattpocock · 논문)을 후보로 두고 eval로 하나씩 검증해 채택하는 로드맵을 시작했습니다 |
 | [0.6.0](#060--2026-12-11-릴리스됨) | 2026-12-11 | 릴리스됨 | 이름을 theSwarm → orchestra, /weAreTheSwarm → /conduct로 바꿨습니다 |
 | [0.5.0](#050--2026-12-11-릴리스-전) | 2026-12-11 | **릴리스 전** | eval을 만들어 돌린 결과를 바탕으로 비용 관문 · 등급 규칙 · UX 스킬을 고쳤습니다 |
 | [0.4.0](#040--2026-12-11-릴리스됨) | 2026-12-11 | 릴리스됨 | UX 검증 스킬과 UX 전문 에이전트를 더했습니다 |
@@ -15,15 +15,16 @@
 | [0.2.0](#020--2026-12-11-릴리스됨) | 2026-12-11 | 릴리스됨 | orchestra를 theSwarm으로 바꾸고 명령어 3종을 더했습니다 |
 | [0.1.0](#010--2026-12-10-릴리스-전) | 2026-12-10 | **릴리스 전** | incarnation-plugins 마켓플레이스의 orchestra 플러그인으로 시작했습니다 |
 
-## 0.7.0 — 2026-12-11 (릴리스 전)
+## 0.7.0 — 2026-12-13 (릴리스됨)
 
-외부 주장(영상 4개 · pstack · mattpocock · 논문)을 후보로 두고 eval로 하나씩 검증해 채택하는 로드맵을 시작했습니다. 1 · 2단계에서 후보 6개를 측정해 4개를 채택했고(A2 · A3 · B3 · B2), 2개는 이미 되어 있었습니다(A1 · B1). 명령 이름은 /inYourOwnWords · /cue로 바꿨습니다.
+외부 주장(영상 4개 · pstack · mattpocock · 논문)을 후보로 두고 eval로 하나씩 검증해 채택하는 로드맵을 시작했습니다. 1 · 2단계에서 후보 6개를 측정해 4개를 채택했고(A2 · A3 · B3 · B2), 2개는 이미 되어 있었습니다(A1 · B1). 명령 이름은 /inYourOwnWords · /cue로 바꿨습니다. Codex에서도 같은 절차를 쓸 수 있게 했고, 한국어 교정 스킬 /han_gul을 더했습니다.
 
 ### 호환성 깨짐
 - 명령 /inYourOwnWord → /inYourOwnWords (스킬 orchestra:inYourOwnWords). 영어 관용구 · 원본 pstack /in-your-own-words에 맞춤
 - 명령 /conduct → /cue (지휘자가 들어올 때를 알리는 신호). 0.7.0 미릴리스라 옛 이름 별칭 없음. eval 사례 폴더 conduct-* 와 지난 기록은 그대로 둠
 
 ### 추가
+- Codex 지원: orchestra/.codex-plugin · codex-skills(cue · in-your-own-words · to-me-my-agents · han-gul)는 공통 절차(orchestra/skills)를 읽는 얇은 연결 파일, 적용 규칙은 orchestra/CODEX.md. 설치 검사 scripts/check_codex.py. Codex는 세션 시작 훅을 실행하지 않음
 - 로드맵 1단계 A2: /cue(옛 /conduct) 0절 — '미정' 낱말이 없어도 크고 모호한 요청(새 기능 · 여러 파일, 범위 · 성공 기준 없음)은 의도를 먼저 확인하고, 작은 일은 바로 처리
 - 로드맵 1단계 A3: /inYourOwnWords — 한 개념의 다른 이름(화면 · 코드 · 메시지)을 짚고 맞출 용어를 제안 (확인 전 파일 안 씀)
 - 검증 로드맵: roadmap.yml → ROADMAP.md (외부 주장 → 가설 → eval → 채택/기각)
@@ -32,6 +33,8 @@
 - /han_gul 스킬: 한국어 문체 바꾸기(이다체 ↔ 합니다체 · 해요체) · 교정(A 고침 · B 교정 · C 제안만) · 이오덕식 다듬기. 『이오덕의 글쓰기』 인용은 허락받아 실음(MIT 범위 밖). 측정 전 도입, 측정은 로드맵 H1
 
 ### 변경
+- README · ROADMAP · CHANGELOG · BENCHMARKS를 합니다체로 교정 · 교열 (원본 YAML과 render_docs.py 고정 문장 포함)
+- 파일 형식 정책: 기본값 없이 데이터 효율로 고름 (roadmap.yml policy.format)
 - eval 사례 inyourownword-ambiguous → inyourownwords-ambiguous (지난 측정 기록도 새 이름으로 묶음)
 - 검토자 등급을 하나로: logic-reviewer 기본 opus · high → sonnet · medium (도메인 판단이 깊으면 opus · medium). 읽기 전용 검수자에게는 xhigh를 쓰지 않고, '만든 에이전트보다 낮은 등급 금지' 규칙은 삭제 (pick_model · team_build · README)
 - builder · builder-deep: 브리프가 준 worktree · 작업 브랜치에서만 커밋. 없으면 커밋하지 않고 바꾼 파일 목록만 보고
@@ -58,6 +61,8 @@
 - A1 질문 라운드: 고치기 전에도 3/3 → 이미 됨, 문장 안 넣음
 - 회귀 관문 통과 (inyourownwords · swarm-small-task · grill 3/3, teambuild 판정 2/3 ≥ r7 1/3)
 - 측정 기록: `r8`, `r9`, `r10`, `r11`, `r12`, `r13`, `r14`, `r15`, `r16`, `r17`, `r18`, `r19` (BENCHMARKS.md 측정 기록 절)
+
+<sub>커밋: 9396eee</sub>
 
 ## 0.6.0 — 2026-12-11 (릴리스됨)
 
