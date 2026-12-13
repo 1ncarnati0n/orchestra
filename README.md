@@ -7,6 +7,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![version](https://img.shields.io/badge/version-0.7.0-orange)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
+![Codex plugin](https://img.shields.io/badge/Codex-plugin-10a37f)
 
 [설치](#설치) · [빠른 시작](#빠른-시작) · [명령어](#명령어) · [동작 방식](#동작-방식) · [검증 결과](#검증-결과) · [로드맵](#개선-방식과-로드맵) · [문서 지도](#문서-지도)
 
@@ -35,32 +36,69 @@ orchestra는 Claude Code와 Codex의 본 세션을 **지휘자**로 만듭니다
 
 ## 설치
 
-### Codex
+orchestra는 저장소 하나로 **Claude Code**와 **Codex**에 모두 설치됩니다. 지휘 절차(`orchestra/skills`)는 두 도구가 같이 쓰고, 부르는 법과 설치 명령만 다릅니다. 쓰는 도구의 절을 따라 하세요.
 
-```sh
-codex plugin marketplace add 1ncarnati0n/orchestra
-codex plugin add orchestra@orchestra
-```
-
-새 세션에서 `$orchestra:cue 테스트 실패 원인을 찾아 주세요`처럼 요청합니다.
-의도 확인은 `$orchestra:in-your-own-words`, 프로젝트 역할 추천은
-`$orchestra:to-me-my-agents`, 한국어 교정은 `$orchestra:han-gul`을 사용합니다.
-
-아래 명령어와 모델 예시는 Claude Code 기준입니다. Codex는 Claude 세션 시작 훅을 실행하지 않습니다.
-스킬을 호출하면 [Codex 적용 규칙](orchestra/CODEX.md)에 따라 공통 절차와 역할 문서를 읽습니다.
-위임과 모델 선택은 세션에서 허용한 범위로 제한됩니다.
-
-개발 중에는 저장소 루트에서 `python3 scripts/check_codex.py`로 임시 설치와 등록 상태를 확인합니다.
-공통 절차는 `orchestra/skills`에서 수정하고 두 플러그인 버전을 함께 갱신합니다.
+| | Claude Code | Codex |
+|---|---|---|
+| 설치 | `/plugin install orchestra@orchestra` | `codex plugin add orchestra@orchestra` |
+| 부르는 법 | `/cue 맡길 일` | `$orchestra:cue 맡길 일` |
+| 업데이트 | `/plugin marketplace update orchestra` | `codex plugin marketplace upgrade orchestra` |
+| 지우기 | `/plugin uninstall orchestra@orchestra` | `codex plugin remove orchestra@orchestra` |
 
 ### Claude Code
 
-```
-/plugin marketplace add 1ncarnati0n/orchestra
-/plugin install orchestra@orchestra
-```
+1. Claude Code 프롬프트에 마켓플레이스를 추가하고 플러그인을 설치합니다.
 
-사용자 범위로 설치하면 모든 프로젝트에 적용됩니다. 업데이트는 `/plugin marketplace update orchestra`로 합니다.
+   ```
+   /plugin marketplace add 1ncarnati0n/orchestra
+   /plugin install orchestra@orchestra
+   ```
+
+   설치 범위를 물으면 **사용자 범위**를 고르세요. 모든 프로젝트에 적용됩니다.
+
+2. `/reload-plugins`를 실행하거나 새 세션을 엽니다.
+3. `/cue 테스트 실패 원인을 찾아 주세요`처럼 불러 봅니다. 명령 목록은 [명령어](#명령어)에 있습니다.
+
+**업데이트:** `/plugin marketplace update orchestra`를 실행한 뒤 `/reload-plugins`를 실행합니다.
+
+### Codex
+
+1. 터미널에서 마켓플레이스를 추가하고 플러그인을 설치합니다.
+
+   ```sh
+   codex plugin marketplace add 1ncarnati0n/orchestra
+   codex plugin add orchestra@orchestra
+   ```
+
+2. 새 Codex 세션을 엽니다. `codex plugin list`에서 `orchestra@orchestra installed, enabled`가 보이면 설치된 것입니다.
+3. `$orchestra:cue 테스트 실패 원인을 찾아 주세요`처럼 불러 봅니다.
+
+**업데이트:** `codex plugin marketplace upgrade orchestra`를 실행한 뒤 `codex plugin add orchestra@orchestra`를 다시 실행하고, 새 세션을 엽니다.
+
+Codex에서는 명령 이름이 다릅니다. 이 문서의 명령어는 Claude Code 기준이므로 아래 표로 바꿔 읽으세요.
+
+| Claude Code | Codex | 하는 일 |
+|---|---|---|
+| `/cue` | `$orchestra:cue` | 지휘 |
+| `/inYourOwnWords` | `$orchestra:in-your-own-words` | 알아들었는지 확인 |
+| `/toMeMyAgents` | `$orchestra:to-me-my-agents` | 프로젝트에 맞는 에이전트 추천 |
+| `/han_gul` | `$orchestra:han-gul` | 한국어 문체 · 교정 |
+
+Codex에서 달라지는 점은 다음과 같습니다.
+
+- **세션 시작 훅이 없습니다.** Claude Code는 세션을 열 때 "에이전트마다 model · effort를 지정하라"는 알림을 넣지만, Codex는 위 스킬을 불렀을 때만 지휘 절차를 따릅니다.
+- **스킬은 위 네 개만 등록됩니다.** Claude Code에서 스스로 붙는 `prove_it` 같은 스킬은 Codex에서 저절로 붙지 않습니다.
+- **모델 이름은 Codex 기준을 따릅니다.** 이 문서의 opus · sonnet · haiku 예시는 Claude 모델입니다. Codex는 판단량과 검증 비용 기준만 가져다 쓰고, 세션이 허용하는 모델과 추론 강도 안에서 고릅니다. 위임할 수 없는 세션에서는 직접 처리합니다.
+- 자세한 적용 규칙은 [`orchestra/CODEX.md`](orchestra/CODEX.md)에 있습니다. 에이전트 구성을 저장하는 곳도 `.claude/agents/`가 아니라 `.codex/agents/<이름>.toml`입니다.
+
+<details>
+<summary>플러그인을 고치는 분께</summary>
+
+- 지휘 절차는 `orchestra/skills`에서만 고칩니다. Codex 쪽 `orchestra/codex-skills`는 그 절차를 읽게 하는 연결 파일입니다.
+- 버전을 올릴 때는 `orchestra/.claude-plugin/plugin.json`과 `orchestra/.codex-plugin/plugin.json`을 함께 올립니다.
+- Codex 설치 검사: 저장소 루트에서 `python3 scripts/check_codex.py`를 실행합니다. 임시 Codex 홈에 설치해 스킬 네 개가 등록되는지 확인하고, 사용자 설정은 건드리지 않습니다.
+
+</details>
 
 ## 빠른 시작
 
@@ -270,11 +308,16 @@ README를 뺀 세 문서는 원본 YAML에서 자동으로 만듭니다. 고칠 
 ## 구조
 
 ```
-.claude-plugin/marketplace.json
+.claude-plugin/marketplace.json     # Claude Code 마켓플레이스
+.agents/plugins/marketplace.json    # Codex 마켓플레이스
 roadmap.yml · versions.yml   # 원본 → ROADMAP.md · CHANGELOG.md (생성 파일)
 scripts/render_docs.py       # YAML → md 렌더 · 검사
+scripts/check_codex.py       # Codex 설치 검사 (임시 홈)
 orchestra/
 ├── .claude-plugin/plugin.json
+├── .codex-plugin/plugin.json   # Codex 플러그인 (세션 시작 훅 없음)
+├── CODEX.md       # Codex 적용 규칙
+├── codex-skills/  # Codex용 연결 파일 4개 → skills/의 공통 절차를 읽음
 ├── agents/            # 역할 에이전트 8종
 ├── hooks/             # SessionStart
 ├── evals/             # eval 사례 21개 · metrics.yml(지표 원본) · BENCHMARKS.md(생성 파일)
