@@ -1,0 +1,280 @@
+From 9396eee35d9ff1423b433fdf797230cf3114c41b Mon Sep 17 00:00:00 2001
+From: 1ncarnati0n <pattern.langue@gmail.com>
+Date: Sun, 13 Dec 2026 00:25:41 +0900
+Subject: [PATCH] =?UTF-8?q?feat:=20=EA=B3=B5=ED=86=B5=20Orchestra=20?=
+ =?UTF-8?q?=EC=A0=88=EC=B0=A8=EB=A5=BC=20=EC=82=AC=EC=9A=A9=ED=95=98?=
+ =?UTF-8?q?=EB=8A=94=20Codex=20=ED=94=8C=EB=9F=AC=EA=B7=B8=EC=9D=B8=20?=
+ =?UTF-8?q?=EC=B6=94=EA=B0=80?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ .agents/plugins/marketplace.json              | 12 ++++
+ README.md                                     | 22 ++++++-
+ orchestra/.codex-plugin/hooks.json            |  1 +
+ orchestra/.codex-plugin/plugin.json           |  7 +++
+ orchestra/CODEX.md                            | 10 +++
+ orchestra/codex-skills/cue/SKILL.md           |  7 +++
+ orchestra/codex-skills/cue/agents/openai.yaml |  2 +
+ orchestra/codex-skills/han-gul/SKILL.md       |  7 +++
+ .../codex-skills/in-your-own-words/SKILL.md   |  7 +++
+ .../in-your-own-words/agents/openai.yaml      |  2 +
+ .../codex-skills/to-me-my-agents/SKILL.md     |  7 +++
+ .../to-me-my-agents/agents/openai.yaml        |  2 +
+ scripts/check_codex.py                        | 62 +++++++++++++++++++
+ 13 files changed, 147 insertions(+), 1 deletion(-)
+ create mode 100644 .agents/plugins/marketplace.json
+ create mode 100644 orchestra/.codex-plugin/hooks.json
+ create mode 100644 orchestra/.codex-plugin/plugin.json
+ create mode 100644 orchestra/CODEX.md
+ create mode 100644 orchestra/codex-skills/cue/SKILL.md
+ create mode 100644 orchestra/codex-skills/cue/agents/openai.yaml
+ create mode 100644 orchestra/codex-skills/han-gul/SKILL.md
+ create mode 100644 orchestra/codex-skills/in-your-own-words/SKILL.md
+ create mode 100644 orchestra/codex-skills/in-your-own-words/agents/openai.yaml
+ create mode 100644 orchestra/codex-skills/to-me-my-agents/SKILL.md
+ create mode 100644 orchestra/codex-skills/to-me-my-agents/agents/openai.yaml
+ create mode 100644 scripts/check_codex.py
+
+diff --git a/.agents/plugins/marketplace.json b/.agents/plugins/marketplace.json
+new file mode 100644
+index 0000000..2281e53
+--- /dev/null
++++ b/.agents/plugins/marketplace.json
+@@ -0,0 +1,12 @@
++{
++  "name": "orchestra",
++  "interface": { "displayName": "Orchestra" },
++  "plugins": [
++    {
++      "name": "orchestra",
++      "source": { "source": "local", "path": "./orchestra" },
++      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
++      "category": "Developer Tools"
++    }
++  ]
++}
+diff --git a/README.md b/README.md
+index eb1d00e..36ab4a5 100644
+--- a/README.md
++++ b/README.md
+@@ -14,7 +14,7 @@
+ 
+ ---
+ 
+-orchestra는 Claude Code의 본 세션을 **지휘자**로 만듭니다. 지휘자는 일을 받으면 다음 네 가지를 합니다.
++orchestra는 Claude Code와 Codex의 본 세션을 **지휘자**로 만듭니다. 지휘자는 일을 받으면 다음 네 가지를 합니다.
+ 
+ 1. **제대로 알아들었는지 확인합니다** — 목표 · 문제 · 성공 기준을 자기 말로 다시 말하고, 사용자가 고칠 수 있게 합니다.
+ 2. **직접 하는 편이 싸면 직접 합니다** — 에이전트는 비용보다 이득이 클 때만 띄웁니다.
+@@ -35,6 +35,26 @@ orchestra는 Claude Code의 본 세션을 **지휘자**로 만듭니다. 지휘
+ 
+ ## 설치
+ 
++### Codex
++
++```sh
++codex plugin marketplace add 1ncarnati0n/orchestra
++codex plugin add orchestra@orchestra
++```
++
++새 세션에서 `$orchestra:cue 테스트 실패 원인을 찾아 주세요`처럼 요청합니다.
++의도 확인은 `$orchestra:in-your-own-words`, 프로젝트 역할 추천은
++`$orchestra:to-me-my-agents`, 한국어 교정은 `$orchestra:han-gul`을 사용합니다.
++
++아래 명령어와 모델 예시는 Claude Code 기준입니다. Codex는 Claude 세션 시작 훅을 실행하지 않습니다.
++스킬을 호출하면 [Codex 적용 규칙](orchestra/CODEX.md)에 따라 공통 절차와 역할 문서를 읽습니다.
++위임과 모델 선택은 세션에서 허용한 범위로 제한됩니다.
++
++개발 중에는 저장소 루트에서 `python3 scripts/check_codex.py`로 임시 설치와 등록 상태를 확인합니다.
++공통 절차는 `orchestra/skills`에서 수정하고 두 플러그인 버전을 함께 갱신합니다.
++
++### Claude Code
++
+ ```
+ /plugin marketplace add 1ncarnati0n/orchestra
+ /plugin install orchestra@orchestra
+diff --git a/orchestra/.codex-plugin/hooks.json b/orchestra/.codex-plugin/hooks.json
+new file mode 100644
+index 0000000..2d48749
+--- /dev/null
++++ b/orchestra/.codex-plugin/hooks.json
+@@ -0,0 +1 @@
++{"hooks": {}}
+diff --git a/orchestra/.codex-plugin/plugin.json b/orchestra/.codex-plugin/plugin.json
+new file mode 100644
+index 0000000..82be25d
+--- /dev/null
++++ b/orchestra/.codex-plugin/plugin.json
+@@ -0,0 +1,7 @@
++{
++  "name": "orchestra",
++  "version": "0.7.0",
++  "description": "작업 지휘, 의도 확인, 프로젝트 에이전트 추천과 한국어 교정",
++  "hooks": "./.codex-plugin/hooks.json",
++  "skills": "./codex-skills/"
++}
+diff --git a/orchestra/CODEX.md b/orchestra/CODEX.md
+new file mode 100644
+index 0000000..9dfe67a
+--- /dev/null
++++ b/orchestra/CODEX.md
+@@ -0,0 +1,10 @@
++# Codex에서 공통 절차 읽기
++
++이 파일이 있는 디렉터리가 플러그인 루트다. 아래 규칙은 공통 문서와 그 참조 전체에 적용한다.
++
++- `$ARGUMENTS`는 사용자가 함께 준 요청이다. `orchestra:<스킬>`은 루트의 `skills/<스킬>/SKILL.md`를 읽는다. 상대 참조는 참조를 적은 문서 기준으로 찾는다.
++- 프로젝트 규칙은 적용 범위에 맞는 AGENTS.md에서 확인한다. AskUserQuestion은 사용 가능한 질문 도구나 대화로 대신한다. 승인이 필요한 단계에서는 답을 기다린다.
++- 위임은 세션 정책과 사용자의 허용 범위 안에서만 한다. 위임할 수 없으면 직접 처리하고 독립 검증이 불가능한 부분을 밝힌다. 병렬 수는 세션 한도와 공통 절차 중 작은 값을 따른다.
++- Agent 호출에는 사용 가능한 Codex 하위 에이전트 도구를 쓴다. 같은 이름의 프로젝트 역할을 우선한다. 없으면 `agents/<역할>.md` 본문을 브리프에 반영한다. tools 목록은 권한을 부여하지 않는다. 읽기 전용 등 필요한 제한을 지킬 수 없으면 위임하지 않는다.
++- pick_model의 판단량과 검증 비용 기준만 사용한다. Claude 모델명이나 도구 인자를 전달하지 않는다. 허용된 경우에만 지원 모델과 추론 강도를 지정한다. 그 외에는 세션 기본값을 사용하고 실제 선택을 알린다. UX 판단에는 skills/ux_verify/SKILL.md를 적용한다.
++- toMeMyAgents의 탐색 및 저장 위치는 프로젝트의 `.codex/agents/<이름>.toml`이다. 승인 후 name, description, developer_instructions 문자열을 TOML로 작성한다. 역할 본문과 프로젝트 검증 명령을 developer_instructions에 담는다. 읽기 전용 역할은 sandbox_mode = "read-only"로 제한한다. 기존 파일을 덮어쓰기 전에 차이를 보여주고 확인한다.
+diff --git a/orchestra/codex-skills/cue/SKILL.md b/orchestra/codex-skills/cue/SKILL.md
+new file mode 100644
+index 0000000..a8b32aa
+--- /dev/null
++++ b/orchestra/codex-skills/cue/SKILL.md
+@@ -0,0 +1,7 @@
++---
++name: cue
++description: 작업 의도를 확인하고 직접 처리할지 위임할지 판단한 뒤 결과를 검증합니다.
++---
++
++이 파일 기준으로 [Codex 적용 규칙](../../CODEX.md)을 먼저 읽고
++[공통 절차](../../skills/cue/SKILL.md)를 그 규칙에 맞게 수행한다.
+diff --git a/orchestra/codex-skills/cue/agents/openai.yaml b/orchestra/codex-skills/cue/agents/openai.yaml
+new file mode 100644
+index 0000000..5b1f887
+--- /dev/null
++++ b/orchestra/codex-skills/cue/agents/openai.yaml
+@@ -0,0 +1,2 @@
++policy:
++  allow_implicit_invocation: false
+diff --git a/orchestra/codex-skills/han-gul/SKILL.md b/orchestra/codex-skills/han-gul/SKILL.md
+new file mode 100644
+index 0000000..86e717a
+--- /dev/null
++++ b/orchestra/codex-skills/han-gul/SKILL.md
+@@ -0,0 +1,7 @@
++---
++name: han-gul
++description: 한국어 글의 문체를 바꾸거나 교정하고 쉬운 우리말로 다듬습니다.
++---
++
++이 파일 기준으로 [Codex 적용 규칙](../../CODEX.md)을 먼저 읽고
++[공통 절차](../../skills/han_gul/SKILL.md)를 그 규칙에 맞게 수행한다.
+diff --git a/orchestra/codex-skills/in-your-own-words/SKILL.md b/orchestra/codex-skills/in-your-own-words/SKILL.md
+new file mode 100644
+index 0000000..eba1dca
+--- /dev/null
++++ b/orchestra/codex-skills/in-your-own-words/SKILL.md
+@@ -0,0 +1,7 @@
++---
++name: in-your-own-words
++description: 구현 전에 요청을 다시 설명하고 사용자와 의도를 확인합니다.
++---
++
++이 파일 기준으로 [Codex 적용 규칙](../../CODEX.md)을 먼저 읽고
++[공통 절차](../../skills/inYourOwnWords/SKILL.md)를 그 규칙에 맞게 수행한다.
+diff --git a/orchestra/codex-skills/in-your-own-words/agents/openai.yaml b/orchestra/codex-skills/in-your-own-words/agents/openai.yaml
+new file mode 100644
+index 0000000..5b1f887
+--- /dev/null
++++ b/orchestra/codex-skills/in-your-own-words/agents/openai.yaml
+@@ -0,0 +1,2 @@
++policy:
++  allow_implicit_invocation: false
+diff --git a/orchestra/codex-skills/to-me-my-agents/SKILL.md b/orchestra/codex-skills/to-me-my-agents/SKILL.md
+new file mode 100644
+index 0000000..5f3ab7a
+--- /dev/null
++++ b/orchestra/codex-skills/to-me-my-agents/SKILL.md
+@@ -0,0 +1,7 @@
++---
++name: to-me-my-agents
++description: 프로젝트에 필요한 Codex 에이전트를 추천하고 승인한 역할만 구성합니다.
++---
++
++이 파일 기준으로 [Codex 적용 규칙](../../CODEX.md)을 먼저 읽고
++[공통 절차](../../skills/toMeMyAgents/SKILL.md)를 그 규칙에 맞게 수행한다.
+diff --git a/orchestra/codex-skills/to-me-my-agents/agents/openai.yaml b/orchestra/codex-skills/to-me-my-agents/agents/openai.yaml
+new file mode 100644
+index 0000000..5b1f887
+--- /dev/null
++++ b/orchestra/codex-skills/to-me-my-agents/agents/openai.yaml
+@@ -0,0 +1,2 @@
++policy:
++  allow_implicit_invocation: false
+diff --git a/scripts/check_codex.py b/scripts/check_codex.py
+new file mode 100644
+index 0000000..7de0dac
+--- /dev/null
++++ b/scripts/check_codex.py
+@@ -0,0 +1,62 @@
++"""Smoke-test the local marketplace without changing the user's Codex home."""
++import json
++import os
++from pathlib import Path
++import re
++import subprocess
++import tempfile
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def request(server, number, method, **params):
++    message = dict(id=number, method=method, params=params)
++    print(json.dumps(message), file=server.stdin, flush=True)
++    for line in server.stdout:
++        reply = json.loads(line)
++        if reply.get("id") == number:
++            if "error" in reply:
++                raise RuntimeError(reply["error"])
++            return reply["result"]
++    raise RuntimeError(f"Server closed during {method}")
++
++
++def check(home):
++    env = dict(os.environ, CODEX_HOME=home)
++
++    def install(*args):
++        return subprocess.check_output(
++            ["codex", "plugin", *args, "--json"], env=env, cwd=ROOT
++        )
++
++    install("marketplace", "add", str(ROOT))
++    plugin = json.loads(install("add", "orchestra@orchestra"))
++    root = Path(plugin["installedPath"])
++    claude = json.loads((root / ".claude-plugin/plugin.json").read_text())
++    assert plugin["version"] == claude["version"]
++    expected = {"cue", "han-gul", "in-your-own-words", "to-me-my-agents"}
++    for name in expected:
++        skill = root / "codex-skills" / name / "SKILL.md"
++        links = re.findall(r"\]\(([^)]+)\)", skill.read_text())
++        assert len(links) == 2 and all((skill.parent / link).is_file() for link in links)
++
++    with subprocess.Popen(
++        ["codex", "app-server"], env=env, cwd=ROOT, text=True,
++        stdin=subprocess.PIPE, stdout=subprocess.PIPE,
++    ) as server:
++        try:
++            request(server, 0, "initialize", clientInfo=dict(name="test", version="1"),
++                    capabilities=dict(experimentalApi=True))
++            skills = request(server, 1, "skills/list", cwds=[str(ROOT)])["data"][0]
++            names = {s["name"] for s in skills["skills"] if s["name"].startswith("orchestra:")}
++            assert names == {"orchestra:" + name for name in expected}, names
++            hooks = request(server, 2, "hooks/list", cwds=[str(ROOT)])["data"][0]
++            assert not any("orchestra@orchestra" in h["key"] for h in hooks["hooks"])
++            print("OK", *sorted(names))
++        finally:
++            server.terminate()
++
++
++if __name__ == "__main__":
++    with tempfile.TemporaryDirectory() as home:
++        check(home)
+-- 
+2.43.0
+
