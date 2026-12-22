@@ -588,13 +588,13 @@ candidates:
       unmeasured: "며칠 걸리는 실제 작업"
     pass_rule: "(측정 전에 정함) mattpocock 판보다 낮지 않음. 끔이 95% 이상이면 이미 됨"
     cost_est_usd: 0
-    runs: [r31, r32]
-    result: "넘겨주기 6/6: orchestra 판 · mattpocock 판 · 끔 모두 같음"
+    runs: [r31, r32, r39]
+    result: "메모 내용 6/6, 실제 이어받기 숨긴 확인 10/10: 켬 · 끔 모두 같음"
     decision: "이미 됨. 플러그인을 지울 때 빈자리를 메우는 명령으로만 둡니다 (사용자 결정)"
   - id: T1
     name: 가르치기 /teachMe와 깊게 묻기 /inYourOwnWords deep
     phase: later
-    status: covered
+    status: adopted
     sources: [mattpocock, pstack]
     claim: "기억에서 꺼내기 · 나눠 복습하기 · 이해한 증거가 있을 때만 기록하기를 지키게 하면 더 잘 가르칩니다"
     hypothesis: "짧은 질문에는 파일 없이 바로 답하고, 연습할 때는 답 대신 힌트를 주는 일이 끔이나 mattpocock teach보다 늘어납니다"
@@ -605,9 +605,9 @@ candidates:
       unmeasured: "사용자가 며칠 뒤에도 기억하는지"
     pass_rule: "(측정 전에 정함) 가르치기 90% 이상이고 mattpocock teach보다 높음. 끔이 95% 이상이면 이미 됨"
     cost_est_usd: 0
-    runs: [r31, r32, r33]
-    result: "가르치기: 켬 36/36, 끔 24/24, mattpocock 23/24. 이어 배우기: 켬 · 끔 모두 2/2"
-    decision: "이미 됨. mattpocock 플러그인을 대신할 명령으로 두되 본문을 40% 줄였습니다 (사용자 결정)"
+    runs: [r31, r32, r33, r35, r36, r37, r38]
+    result: "한 번짜리 시험: 모두 만점이라 차이 없음. 실제 대화: 가르치기 켬 14/14, 끔 6/14, mattpocock 5/14. deep은 결정 11.0개, 끔 10.3개, grilling 10.5개"
+    decision: "/teachMe 채택(가르치는 방식이 분명히 다름, 기억에 남는지는 실사용 시험). deep은 효과가 작고 grilling을 대신하는 용도로 둡니다"
   - id: T2
     name: builder에 디버깅 · 테스트 규칙 (diagnosing-bugs · tdd에서)
     phase: later
@@ -683,3 +683,5 @@ log:
     note: "H2 채택: 사용자 결정으로 /han_gul을 줄이지 않고 이오덕 저서로 보완. 고침 9/30 → 29/30, 지나친 교정 0. API 비용 $0"
   - date: 2026-12-22
     note: "mattpocock 플러그인을 지울 준비 (사용자 결정): /teachMe · /handoff · /inYourOwnWords deep 추가. 셋 다 끔과 차이가 없어 '이미 됨'이고 대신할 명령으로만 둠. builder 규칙은 넣지 않음. API 비용 $0"
+  - date: 2026-12-22
+    note: "사용자 요청으로 실제 명령 · 여러 차례 대화로 다시 검증. 한 번짜리 시험의 '/teachMe 이미 됨' 판정을 뒤집어 채택. deep은 처음 판이 grilling보다 못해 고침. /handoff는 그대로 이미 됨. 2주 실사용 시험(evals/teach-me-direct/trial.md)이 끝날 때까지 병합과 mattpocock 끄기를 미룸. API 비용 $0"

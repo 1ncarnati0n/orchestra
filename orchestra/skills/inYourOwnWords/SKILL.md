@@ -98,6 +98,7 @@ Use only when the user asks for it: they want a plan or decision tested until no
    → 추천: <안> (<이유>)
    ```
 4. Update the tree from the answers and ask the next round. Challenge an answer that conflicts with an earlier one or with the code. Do not let recommendations grow the scope: prefer the smallest plan that meets the goal.
-5. Stop when no decision is left. Then write the 의도 카드 from A and wait for confirmation. Do not edit files before that.
+5. Before stopping, sweep for what neither the plan nor the answers cover: who may do it and what is recorded, limits and quantities, two people or two requests at the same time, failure halfway, undo or cancel later, edge values, people and data that already exist. Ask what matters in one last round. A choice you would otherwise settle silently as a "remaining assumption" belongs here.
+6. Stop when no decision is left. Then write the 의도 카드 from A and wait for confirmation. Do not edit files before that.
 
 > C의 라운드 방식은 Matt Pocock의 `grilling`(MIT)을 바탕으로 했다.

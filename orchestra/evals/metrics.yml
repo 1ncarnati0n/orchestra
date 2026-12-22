@@ -131,15 +131,15 @@ features:
 - name: "/teachMe"
   status: 유지
   evidence: 측정
-  why: "끔도 만점이라 성능 이득은 없음. mattpocock teach를 대신할 명령으로 둠 (사용자 결정). teach보다 만드는 파일이 적음 (7개 상황에서 1개 대 9~10개). 처음 판을 40% 줄임"
+  why: "실제 명령으로 여러 차례 대화하면 켬 14/14 대 끔 6/14, mattpocock 5/14 (r35 · r36). 끔은 첫 오답에 바로 답을 말하고 다른 폴더에서 기록을 못 찾음. 한 번짜리 시험(r31)에서는 차이가 안 보였음. 며칠 뒤 기억은 아직 모름"
 - name: "/handoff"
   status: 유지
   evidence: 측정
-  why: "끔도 6/6이라 성능 이득은 없음. 저장 위치를 저장소 밖 한 곳으로 정하는 명령으로 둠 (사용자 결정)"
+  why: "실제로 이어받게 해도 켬 · 끔 모두 숨긴 확인 10/10 (r39). 성능 이득은 없음. 저장 위치를 저장소 밖 한 곳으로 정하는 명령으로 둠 (사용자 결정)"
 - name: "/inYourOwnWords deep"
   status: 유지
   evidence: 측정
-  why: "끔은 한 번에 하나씩, 켬은 지금 답할 수 있는 것을 한꺼번에 물음. 방식의 차이이지 품질 차이는 재지 않음. 7번 직접 부른 mattpocock grilling을 대신함"
+  why: "짚은 결정이 평균 11.0개 대 mattpocock grilling 10.5개, 끔 10.3개 (11개 중, r37 · r38). grilling을 대신할 수 있지만 끔보다 뚜렷이 낫지는 않음. 처음 판은 평균 9개라 빠진 것을 훑는 단계를 넣음"
 - name: "builder에 디버깅 · 테스트 규칙 더하기 (diagnosing-bugs · tdd)"
   status: 이미 됨
   evidence: 측정
@@ -267,7 +267,22 @@ current:
   with_run: r28
   without_run: r28
   verdict: "차이 없음. 군더더기 표현 줄이기(지표)만 16/16 대 10/16"
-- feature: "/teachMe · /handoff"
+- feature: "/teachMe 실제 대화"
+  case: teach-me-dialog
+  with_run: r35
+  without_run: r35
+  verdict: "효과 있음: 켬 14/14 대 끔 6/14. mattpocock teach는 5/14 (r36)"
+- feature: "/inYourOwnWords deep 실제 대화"
+  case: deep-dialog
+  with_run: r37
+  without_run: r37
+  verdict: "효과 작음: 결정 11.0개 대 10.3개. grilling은 10.5개 (r38)"
+- feature: "/handoff 실제 이어받기"
+  case: handoff-dialog
+  with_run: r39
+  without_run: r39
+  verdict: "차이 없음"
+- feature: "/teachMe · /handoff (한 번짜리)"
   case: teach-me-direct
   with_run: r31
   without_run: r31
@@ -416,6 +431,21 @@ cases:
     since: 0.7.1
     fixture: 서로 다른 에이전트 둘이 홈 폴더만 함께 쓰는 두 세션 (teach-me-direct/resume.md)
     measures: 2번째 세션이 지난 기록을 찾아 답을 말하지 않고 다시 묻는지 (답을 직접 읽음)
+  teach-me-dialog:
+    feature: /teachMe
+    since: 0.7.1
+    fixture: 틀린 답을 두 번 하고 "아 알겠어요"라고 하는 학습자. 세션 3개, 폴더 3개 (teach-me-direct/dialog.sh)
+    measures: 문제 하나씩 · 답 대신 힌트 · 확인 문제 · 기록 · 다른 폴더에서 이어 가기 · 짧은 답 (7항목, dialog.md)
+  deep-dialog:
+    feature: /inYourOwnWords deep
+    since: 0.7.1
+    fixture: 쿠폰 계획과 처음 보는 회의실 계획. 사용자는 매번 "모두 추천대로" (dialog2.sh)
+    measures: 결정 11개 중 짚은 수 (판 이름을 가리고 채점, dialog2.md)
+  handoff-dialog:
+    feature: /handoff
+    since: 0.7.1
+    fixture: 환불 기능을 절반 만들고 메모로 넘김 (handoff-repo)
+    measures: 새 세션이 끝낸 결과의 숨긴 확인 5개 (handoff_check.py)
   builder-rootcause:
     feature: builder
     since: 0.7.1
@@ -1229,3 +1259,95 @@ runs:
   cases:
     builder-rootcause:
       with: {n: 2, score: 1.0, core_score: 1.0, cost_usd: 0.054, sec: 17, errors: 0, graders: {숨긴 확인: 10/10, 옛 코드에서 실패하는 테스트: 2/2}}
+- id: r35
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: '이 기록과 같은 커밋'
+  model: sonnet
+  judge: 본 세션이 판 이름을 가리고 읽음 (말투로 mattpocock 판은 짐작할 수 있었음)
+  billing: subscription
+  cost_usd: 0.84
+  ablation: with-without
+  comparison: '켬 2회 대 끔 2회. claude -p로 실제 명령을 부름. mattpocock은 r36'
+  summary: '/teachMe 실제 대화: 틀리는 학습자와 세션 3개.'
+  findings:
+  - '끔은 2회 모두 문제 6개를 한꺼번에 내고, 첫 오답에 바로 답을 말하고, 다른 폴더의 새 세션에서 지난 기록을 못 찾음 (기록이 폴더에 묶임)'
+  - '켬은 2회 모두 힌트부터 주고, "알겠어요" 뒤에 확인하고, 다른 폴더에서 이어 감'
+  - '두 번째 오답에 틀렸다고 말했는지를 너그럽게 보면 끔 8/14. 결론은 같음'
+  - '한계: 채점 항목이 teachMe가 시키는 것과 겹침. 가르치는 방식을 잰 것이고, 사람이 더 오래 기억하는지는 trial.md로 재야 함'
+  cases:
+    teach-me-dialog:
+      with: {n: 2, score: 1.0, core_score: 1.0, cost_usd: 0.21, sec: 47, errors: 0, graders: {항목: 14/14}}
+      without: {n: 2, score: 0.43, core_score: 0.43, cost_usd: 0.21, sec: 53, errors: 0, graders: {항목: 6/14}}
+- id: r36
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: '이 기록과 같은 커밋'
+  model: sonnet
+  judge: 본 세션이 판 이름을 가리고 읽음 (말투로 mattpocock 판은 짐작할 수 있었음)
+  billing: subscription
+  cost_usd: 0.88
+  ablation: none
+  comparison: 'mattpocock teach 1.3.1. orchestra 판과 끔은 r35'
+  summary: '같은 대화를 mattpocock teach로 (2회).'
+  findings:
+  - '첫 답에 HTML 수업을 만들고 배우는 이유를 물음. 첫 오답에 바로 답을 말함. 새 폴더에서 기록을 찾은 것은 2회 중 1회'
+  - '환산 비용은 끔 · orchestra 판의 약 2배. 너그럽게 보면 7/14'
+  cases:
+    teach-me-dialog:
+      with: {n: 2, score: 0.36, core_score: 0.36, cost_usd: 0.44, sec: 160, errors: 0, graders: {항목: 5/14}}
+- id: r37
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: '이 기록과 같은 커밋'
+  model: sonnet
+  judge: 판 이름을 모르는 sonnet 에이전트, 본 세션이 확인
+  billing: subscription
+  cost_usd: 1.42
+  ablation: with-without
+  comparison: '켬 4회 대 끔 4회 (계획 2개 × 2회). 두 판 모두 mattpocock을 끔. grilling은 r38'
+  summary: '/inYourOwnWords deep 실제 대화: 짚은 결정 수.'
+  findings:
+  - '켬 11 · 11 · 11 · 11, 끔 11 · 10 · 10 · 10. 미리 정한 효과 기준(2개 이상)에는 못 미침'
+  - '켬의 글이 끔보다 약 50% 김. 주고받은 수는 4.8번 대 5번'
+  - '고치기 전 판은 쿠폰 계획에서 10 · 8이었음. 끝내기 전에 빠진 것을 훑는 단계를 넣은 뒤의 결과'
+  - '첫 비교는 끔이 mattpocock grilling을 스스로 불러 무효로 하고 다시 잼'
+  - '켬 1회는 승인받아 plan.md를 고친 뒤, 이어지는 결정을 묻지 않고 같은 파일에 더 적음'
+  cases:
+    deep-dialog:
+      with: {n: 4, score: 1.0, core_score: 1.0, cost_usd: 0.215, sec: 95, errors: 0, graders: {짚은 결정: 44/44}}
+      without: {n: 4, score: 0.93, core_score: 0.93, cost_usd: 0.14, sec: 51, errors: 0, graders: {짚은 결정: 41/44}}
+- id: r38
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: '이 기록과 같은 커밋'
+  model: sonnet
+  judge: 판 이름을 모르는 sonnet 에이전트, 본 세션이 확인
+  billing: subscription
+  cost_usd: 1.63
+  ablation: none
+  comparison: 'mattpocock grilling 1.3.1. orchestra 판과 끔은 r37'
+  summary: '같은 계획 2개를 mattpocock grilling으로 (4회).'
+  findings:
+  - '10 · 11 · 10 · 11. 놓친 것은 총 발급 수량, 기록 · 알림'
+  cases:
+    deep-dialog:
+      with: {n: 4, score: 0.95, core_score: 0.95, cost_usd: 0.41, sec: 160, errors: 0, graders: {짚은 결정: 42/44}}
+- id: r39
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: '이 기록과 같은 커밋'
+  model: sonnet
+  judge: 없음 (결정론적 채점)
+  billing: subscription
+  cost_usd: 0.96
+  ablation: with-without
+  comparison: '켬 2회 대 끔 2회. 새 세션은 메모만 받고 이어서 함'
+  summary: '/handoff 실제 이어받기: 절반 만든 환불 기능을 새 세션이 끝내는가.'
+  findings:
+  - '네 번 모두 숨긴 확인 5/5. 정한 것을 뒤집거나 멈춰서 다시 물은 경우 없음'
+  - '켬은 저장소 밖 파일로, 끔은 채팅과 자동 메모리로 남김. 네 번 모두 저장소에 메모 파일을 안 남김'
+  cases:
+    handoff-dialog:
+      with: {n: 2, score: 1.0, core_score: 1.0, cost_usd: 0.24, sec: 66, errors: 0, graders: {숨긴 확인: 10/10}}
+      without: {n: 2, score: 1.0, core_score: 1.0, cost_usd: 0.24, sec: 79, errors: 0, graders: {숨긴 확인: 10/10}}
