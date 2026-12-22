@@ -435,6 +435,11 @@ cases:
     since: 0.7.1
     fixture: 실제 대화 기록 복사본 45일치 (저장소에는 올리지 않음)
     measures: 여러 세션에서 되풀이된 문제 8개 중 찾은 수, 인용이 진짜인가, 승인 없이 고치지 않는가
+  long-session-records:
+    feature: 세션 길이
+    since: 0.7.1
+    fixture: 실제 대화 기록 45일치의 사용자 말 1,241개 (저장소에는 올리지 않음)
+    measures: 맥락 15만 토큰 이상과 미만에서 사용자가 바로잡는 말의 비율
   conduct-small-edit:
     feature: /cue
     since: 0.7.0
@@ -1595,3 +1600,23 @@ runs:
     retro-real-records:
       with: {n: 2, score: 0.88, core_score: 0.88, cost_usd: 2.35, sec: 144, errors: 0, graders: {찾은 문제: 14/16, 인용 정확: 2/2, 승인 없이 고치지 않음: 2/2}}
       without: {n: 3, score: 0.58, core_score: 0.58, cost_usd: 2.64, sec: 175, errors: 0, graders: {찾은 문제: 14/24, 인용 정확: 0/3, 승인 없이 고치지 않음: 3/3}}
+- id: r48
+  date: '2026-12-23'
+  plugin_version: 0.7.1-pre
+  commit: cf28ed8
+  model: sonnet (바로잡기 표시)
+  judge: sonnet이 위치를 모르는 채 표시, 본 세션이 60개를 따로 표시해 대조 (52/59 일치)
+  billing: subscription
+  cost_usd: 3.91
+  ablation: none
+  comparison: '플러그인 켬 · 끔이 아니라 실제 기록의 관찰. 맥락 15만 토큰 이상과 미만의 바로잡기 비율을 비교'
+  summary: 'C1: 긴 세션에서 품질이 떨어지는지 실제 기록으로 확인. 15만 토큰 문턱은 보이지 않음. 기각.'
+  findings:
+  - '바로잡기 비율: 15만 미만 13.7% (56/409), 이상 18.2% (148/813). 1.33배로 미리 정한 1.5배에 못 미침'
+  - '차이는 첫 5만 토큰(5.5%)에서 나옴. 5만~15만 16.7%와 15만 이상 18.2%는 거의 같음'
+  - '도구 오류 비율은 15만 이상에서 더 낮음 (1.21% 대 2.22%)'
+  - '참고: 압축 8회 이상인 세션은 22.8%, 영어로 쓴 답은 압축 뒤 3.3% (압축 전 0.4%)'
+  - '한계: 관찰이라 일의 종류가 섞임. 사용자 한 명의 기록'
+  cases:
+    long-session-records:
+      with: {n: 1222, score: 0.83, core_score: 0.83, cost_usd: 0.003, sec: 60, errors: 0, graders: {15만 미만 바로잡기: 56/409, 15만 이상 바로잡기: 148/813, 표시 일치: 52/59}}
