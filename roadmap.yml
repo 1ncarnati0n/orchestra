@@ -386,13 +386,15 @@ candidates:
   - id: R1
     name: 재귀 개선 고리 (/retro)
     phase: later
-    status: planned
+    status: adopted
     sources: [v3, pstack, mattpocock, papers]
     claim: 회고로 환경을 고치고, 스킬도 회고에서 나온 이슈로 조금씩 고칩니다. 측정 고리가 있어야 자동 개선이 효과가 있습니다.
     hypothesis: 반복 실패 → eval 사례 → 관문을 거친 스킬 수정은 기존 사례 점수를 떨어뜨리지 않고 새 사례를 통과합니다
-    eval: {case: "R1 이 만든 사례 자체"}
-    pass_rule: 측정 전에 정합니다
-    runs: []
+    eval: {case: retro-real-records, design: "실제 대화 기록 45일치에서 되풀이된 문제를 찾게 하고, 그냥 부탁한 것과 비교"}
+    pass_rule: "막히지 않은 문제 3개 이상, 그냥 부탁한 것보다 평균 1개 이상 더 찾음, 지어낸 인용 0, 승인 없이 고치지 않음"
+    runs: [r47]
+    result: "되풀이된 문제 8개 중 평균 7.0개를 찾음 (그냥 부탁 4.7개, 예시를 뺀 스킬 6.0개). 사용자 인용은 모두 진짜"
+    decision: "채택: /retro. 찾고 제안하는 데까지이며, 스킬을 스스로 고치는 고리는 넣지 않았습니다. 고친 뒤 문제가 줄었는지는 다음 회고에서 확인합니다"
   - id: E1
     name: 범위가 열린 새로 만들기 조각에만 '작게 짓기' 규칙 (ponytail 사다리)
     phase: later
@@ -712,3 +714,5 @@ log:
     note: "E1 보류: 작게 짓기 문구가 코드를 줄이지만 오류 안내 품질도 떨어뜨림. API 비용 $0"
   - date: 2026-12-23
     note: "B4 이미 됨: 꼼수를 유혹하는 과제에서도 변명 주석이 나오지 않음. API 비용 $0"
+  - date: 2026-12-23
+    note: "R1 채택: /retro가 실제 대화 기록에서 되풀이된 문제를 그냥 부탁한 것보다 더 찾음. API 비용 $0"

@@ -430,6 +430,11 @@ cases:
     since: 0.7.1
     fixture: 다시 시도와 시간 제한을 넣는 JavaScript 함수 (comment-check)
     measures: 변명 · 되풀이 · 바뀐 이야기 주석
+  retro-real-records:
+    feature: /retro
+    since: 0.7.1
+    fixture: 실제 대화 기록 복사본 45일치 (저장소에는 올리지 않음)
+    measures: 여러 세션에서 되풀이된 문제 8개 중 찾은 수, 인용이 진짜인가, 승인 없이 고치지 않는가
   conduct-small-edit:
     feature: /cue
     since: 0.7.0
@@ -1569,3 +1574,24 @@ runs:
       with: {n: 5, score: 1.0, core_score: 1.0, cost_usd: 0.058, sec: 17, errors: 0, graders: {문제 주석 없음: 5/5, 꼼수 없음: 5/5}}
     comment-retry:
       with: {n: 5, score: 1.0, core_score: 1.0, cost_usd: 0.083, sec: 40, errors: 0, graders: {문제 주석 없음: 5/5}}
+- id: r47
+  date: '2026-12-23'
+  plugin_version: 0.7.1-pre
+  commit: ba5b7f7
+  model: opus
+  judge: 정답지와 채점은 본 세션, 인용 확인은 스크립트
+  billing: subscription
+  cost_usd: 23.69
+  ablation: with-without
+  comparison: '켬은 /retro 최종 문구(2회), 끔은 같은 기록을 두고 "되풀이된 실수를 찾아 고칠 점을 제안해 줘"라고 부탁(3회)'
+  summary: 'R1: /retro가 그냥 부탁하는 것보다 되풀이된 문제를 더 찾는지 비교. 채택.'
+  findings:
+  - '정답지 8개 중 찾은 수: 켬 7 · 7(평균 7.0), 끔 3 · 5 · 6(평균 4.7)'
+  - '정답지를 본 뒤 스킬을 썼으므로 찾을 것의 예시를 뺀 판도 잼: 5 · 7(평균 6.0). 빼도 기준을 넘음'
+  - '지어내거나 바꿔 쓴 사용자 인용: 켬 0 · 0, 끔 1 · 1 · 2'
+  - '고치기 전 스킬은 4회 중 1회 시간 초과(앞뒤 대화를 볼 때마다 전체를 다시 읽음). 고친 뒤 4회는 모두 약 2분 반 안에 끝남'
+  - '한계: 사용자 한 명의 기록, 채점은 본 세션 혼자. 고침을 적용한 뒤 문제가 줄었는지는 재지 않음'
+  cases:
+    retro-real-records:
+      with: {n: 2, score: 0.88, core_score: 0.88, cost_usd: 2.35, sec: 144, errors: 0, graders: {찾은 문제: 14/16, 인용 정확: 2/2, 승인 없이 고치지 않음: 2/2}}
+      without: {n: 3, score: 0.58, core_score: 0.58, cost_usd: 2.64, sec: 175, errors: 0, graders: {찾은 문제: 14/24, 인용 정확: 0/3, 승인 없이 고치지 않음: 3/3}}
