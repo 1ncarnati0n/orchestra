@@ -29,7 +29,7 @@ versions:
       - "사례 builder-deep-impl (숨긴 테스트 15개) · han-gul-direct (켬 · 끔 직접 비교) 추가"
       - "BENCHMARKS 2절 판정표를 넣음 · 폐기 · 넣지 않음 · 보류로 나눔"
       - "2026-12-22부터 API 키 없이 본 세션에서 직접 비교 (사용자 결정)"
-    eval_runs: [r20, r21, r22, r23, r24, r25, r26, r27, r28, r29, r30, r31, r32, r33, r34, r35, r36, r37, r38, r39, r40, r41]
+    eval_runs: [r20, r21, r22, r23, r24, r25, r26, r27, r28, r29, r30, r31, r32, r33, r34, r35, r36, r37, r38, r39, r40, r41, r42]
     metrics:
       - "M1 opus medium 대 high: 숨긴 테스트 모두 15/15, 직접 비교(각 2회) 환산 비용 약 12% · 시간 약 29% 감소"
       - "M2 회귀 확인: 정한 세 사례와 inyourownwords 3/3. teambuild-decision 판정은 고치기 전 · 뒤 모두 0/3"

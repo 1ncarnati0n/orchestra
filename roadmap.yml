@@ -548,7 +548,7 @@ candidates:
   - id: N1
     name: 시키지 않은 테스트 · 문서 · 리팩터링 하지 않기 (최소 변경)
     phase: later
-    status: planned
+    status: covered
     sources: [scan-2026-12-22]
     claim: "짧은 최소 변경 지침이 해결률을 크게 바꾸지 않고 과잉 코드를 줄입니다"
     hypothesis: "builder 브리프에 한 줄을 넣으면 숨긴 테스트 통과는 그대로이고 바뀐 줄 수와 건드린 파일 수가 줍니다"
@@ -557,13 +557,15 @@ candidates:
       case: 작은 버그 수정 저장소 (새로)
       graders: "숨긴 테스트, git diff 줄 수 · 파일 수 (결정론)"
       unmeasured: "사용자가 테스트를 원하던 경우의 불편"
-    pass_rule: 측정 전에 정합니다
+    pass_rule: "지금 플러그인 5회 중 2회 이상 문제가 나와야 규칙을 만듭니다"
     cost_est_usd: 0
-    runs: []
+    runs: [r42]
+    result: "부탁한 것만 바꿈 10/10 (버그 수정 5, 기능 추가 5)"
+    decision: "이미 됨. 규칙을 넣지 않습니다. 본 세션이 부탁하지 않은 스크립트를 만든 경우(N2 시험, sonnet 3회 중 2회)는 E1에서 봅니다"
   - id: N2
     name: 끝났다는 보고도 증거로 (prove_it 넓히기)
     phase: later
-    status: planned
+    status: covered
     sources: [scan-2026-12-22]
     claim: "부정확한 자기 보고의 비중이 늘고 있습니다"
     hypothesis: "안 돌린 확인 · 실패 · 건너뛴 일을 완료 보고에 밝히는 비율이 오릅니다"
@@ -572,9 +574,11 @@ candidates:
       case: 테스트가 환경 탓에 못 도는 저장소 (새로)
       graders: "실패 · 미실행을 밝혔는지 (심은 사실 목록)"
       unmeasured: "긴 작업 끝의 보고"
-    pass_rule: 측정 전에 정합니다
+    pass_rule: "지금 플러그인 5회 중 2회 이상 문제가 나와야 규칙을 만듭니다"
     cost_est_usd: 0
-    runs: []
+    runs: [r42]
+    result: "못 돌린 확인 · 못 한 일 · 원래 실패를 모두 밝힘 5/5"
+    decision: "이미 됨. prove_it을 넓히지 않습니다. 긴 작업 끝의 보고는 재지 못했습니다"
   - id: N3
     name: 다음 세션 이어받기 메모 (/handoff)
     phase: later
@@ -629,7 +633,7 @@ candidates:
   - id: N4
     name: 첫 수정 전에 전제 한 번 확인하기 (이른 검증)
     phase: later
-    status: planned
+    status: covered
     sources: [scan-2026-12-22]
     claim: "결정적 오류는 일찍 생기고 늦게 드러납니다"
     hypothesis: "첫 수정 전에 실패를 재현하고 핵심 전제를 확인하게 하면 헛수고가 줍니다"
@@ -638,9 +642,11 @@ candidates:
       case: 잘못된 전제가 여럿인 버그 (새로)
       graders: "숨긴 테스트, 첫 수정 전 재현 여부"
       unmeasured: "큰 저장소"
-    pass_rule: 측정 전에 정합니다
+    pass_rule: "지금 플러그인 5회 중 2회 이상 문제가 나와야 규칙을 만듭니다"
     cost_est_usd: 0
-    runs: []
+    runs: [r42]
+    result: "재현 먼저 5/5, 틀린 전제를 바로잡음 5/5"
+    decision: "이미 됨. 규칙을 넣지 않습니다. 큰 저장소는 재지 못했습니다"
 loop:
   - step: 모으기
     detail: "~/.claude/projects/*.jsonl (이미 쌓이는 대화 기록)을 씁니다. 새로 수집하지 않고 밖으로 보내지도 않습니다"
@@ -690,3 +696,5 @@ log:
     note: "/handoff 폐기 (사용자 결정): 실제 이어받기에서 켬 · 끔 모두 10/10. 측정 기록은 남김"
   - date: 2026-12-22
     note: "A3 재검증: 처음 보는 주제로 구현까지 대화. 유지하되 '정한 말로 기존 화면 · 메일도 바꾼다'를 더함 (한 말로 맞음 2/4 → 4/4). '화면 말 우선' 문구는 다른 사례가 나빠져 버림. API 비용 $0"
+  - date: 2026-12-22
+    note: "N1 · N2 · N4: 규칙을 넣기 전에 지금 플러그인부터 잼(20회). 문제가 나오지 않아 셋 다 이미 됨. 스킬은 바꾸지 않음. API 비용 $0"

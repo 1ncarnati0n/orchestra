@@ -28,8 +28,8 @@ orchestra는 Claude Code와 Codex의 본 세션을 **지휘자**로 만듭니다
 |---|---|
 | 버전 | **0.7.1** (릴리스 전) — [변경 기록](CHANGELOG.md) |
 | 구성 | 명령 5 · Claude가 쓰는 스킬 4 · 역할 에이전트 8 · SessionStart 훅 1 |
-| 검증 | 사례 32개 · 측정 44차례 · API $78.48 — [성능 지표](orchestra/evals/BENCHMARKS.md) |
-| 로드맵 | 후보 28개 중 17개 판정 끝 (✅ 채택 8 · ☑️ 이미 됨 7 · ⏸️ 보류 2), 📝 11개 남음 — [로드맵](ROADMAP.md) |
+| 검증 | 사례 35개 · 측정 45차례 · API $78.48 — [성능 지표](orchestra/evals/BENCHMARKS.md) |
+| 로드맵 | 후보 28개 중 20개 판정 끝 (✅ 채택 8 · ☑️ 이미 됨 10 · ⏸️ 보류 2), 📝 8개 남음 — [로드맵](ROADMAP.md) |
 | 아직 못 잰 것 | 실제로 코드를 쓰는 병렬 군단(`team_build`), `/han_gul`이 고친 글을 사람이 더 좋아하는지 |
 
 새 기능은 **외부 주장을 후보로 두고 eval로 재 본 뒤, 효과가 확인된 것만** 넣습니다. 모델이 이미 잘하고 있는 일이라면 스킬에 문장을 더하지 않습니다.
@@ -300,7 +300,7 @@ flowchart LR
 | B4 | 정당화 주석 줄이기 | eval (채점 설계 다시) | $1.5 |
 | R1 | 재귀 개선 고리 `/retro` — 대화 기록의 반복 실패 → 사례 → 관문 → 스킬 수정 | 실사용 기록 | — |
 | C1 | 긴 세션(약 15만 토큰 이상)에서 품질이 떨어지는가 | 실사용 기록 (R1 위에서) | — |
-| U1 · N1 · N2 · N4 | UX 기능 줄이기 · 최소 변경 등 나중 후보 | [ROADMAP.md](ROADMAP.md) | — |
+| U1 | UX 기능 줄이기 (나중 후보) | [ROADMAP.md](ROADMAP.md) | — |
 
 API 예산은 누적 $80에 이르면 멈추고 사용자에게 묻고, $90은 넘기지 않습니다. 지금까지 $78.48을 썼습니다. 2026-12-22부터는 API 키를 쓰지 않고 Claude Code 세션에서 직접 비교합니다(표의 비용은 API로 잴 때의 추정값). 후보별 가설 · 통과 규칙 · 결과 전문과 예산 막대, 준비 상태는 [ROADMAP.md](ROADMAP.md)에서 볼 수 있습니다.
 
@@ -311,7 +311,7 @@ API 예산은 누적 $80에 이르면 멈추고 사용자에게 묻고, $90은 �
 | **README.md** (이 문서) | 처음 | 무엇이고 어떻게 쓰나, 검증 요약 |
 | [ROADMAP.md](ROADMAP.md) | 앞으로 무엇을 할지 | 한눈에(진행 · 예산) · 다음 후보 · 일하는 방식 · 후보 상세 · 출처 · 기록 |
 | [CHANGELOG.md](CHANGELOG.md) | 무엇이 바뀌었나 | 버전 목록 표, 버전별 변경과 그 버전의 성능 |
-| [BENCHMARKS.md](orchestra/evals/BENCHMARKS.md) | 숫자를 확인할 때 | 현재 성능 · 기능별 판정 · 사례 · 측정 44차례 상세 · 측정 방법과 한계 |
+| [BENCHMARKS.md](orchestra/evals/BENCHMARKS.md) | 숫자를 확인할 때 | 현재 성능 · 기능별 판정 · 사례 · 측정 45차례 상세 · 측정 방법과 한계 |
 
 README를 뺀 세 문서는 원본 YAML에서 자동으로 만듭니다. 고칠 때는 원본을 고친 뒤 `python3 scripts/render_docs.py`를 실행하세요(검사만 하려면 `--check`).
 
@@ -336,7 +336,7 @@ orchestra/
 ├── codex-skills/  # Codex용 연결 파일 5개 → skills/의 공통 절차를 읽음
 ├── agents/            # 역할 에이전트 8종
 ├── hooks/             # SessionStart
-├── evals/             # 사례 32개 · metrics.yml(지표 원본) · BENCHMARKS.md(생성 파일)
+├── evals/             # 사례 35개 · metrics.yml(지표 원본) · BENCHMARKS.md(생성 파일)
 └── skills/
     ├── inYourOwnWords/
     ├── cue/
