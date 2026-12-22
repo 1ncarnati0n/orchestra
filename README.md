@@ -189,13 +189,11 @@ flowchart LR
 | 형태 | 언제 | 기본 편성 |
 |---|---|---|
 | **단독** | 작은 일, 읽기 · 검토 약 1만 줄 이하 | 에이전트 없이 본 세션이 함 (가장 흔함) |
-| scout | 위치 · 현황 파악 | Explore 1~3 병렬 |
-| research | 문서 · 사례 · 차이표 | researcher 1~N 병렬 |
+| scout | 고치기 전에 위치 · 현황 파악 (다른 형태의 앞 단계) | Explore 1~3 병렬 |
 | sweep | 일괄 치환 · 이름 바꾸기 | mechanic N 병렬 |
 | fix | 버그 | Explore → builder → (위험하면) logic-reviewer |
 | feature | 중간 크기 기능 | builder 1~2 → reviewer |
 | ui | 화면 변경 | builder → ui-reviewer → 사용자 눈 확인 |
-| ux | 디자인 시스템 검토 · UX 제안 | ux-researcher 1~3 병렬 → `ux_verify` 형식으로 종합 |
 | swarm | 여러 조각으로 나눌 큰 변경 | `team_build` 절차 전체 |
 
 동시에 도는 에이전트는 최대 5개입니다. 큰 일, 6개 이상이 필요한 일, 되돌리기 어려운 일은 먼저 알리고 승인을 받습니다.

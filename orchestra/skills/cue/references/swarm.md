@@ -1,18 +1,16 @@
 # 군단 절차 (3~9절)
 
-> `SKILL.md` 2절 비용 관문에서 **고치거나 실행하는 일**을 군단으로 하기로 정했을 때만 읽는다. 읽기 · 검토 · 조사는 이 파일을 쓰지 않는다. 에이전트 이름은 모두 `orchestra:<이름>`이다.
+> `SKILL.md` 2절 비용 관문에서 **고치거나 실행하는 일**을 군단으로 하기로 정했을 때만 읽는다. 읽기 · 검토 · 조사만 하는 일은 이 파일을 쓰지 않는다 (`SKILL.md` 2절대로 영역만 나눠 띄운다). 에이전트 이름은 모두 `orchestra:<이름>`이다.
 
 ## 3. 분류: 형태 고르기
 | 형태 | 언제 | 기본 편성 |
 |---|---|---|
 | 단독 | 2절 비용 관문에서 단독 | 에이전트 없이 본 세션이 함 |
-| 정찰 scout | 위치 · 현황 파악 | Explore 1~3 병렬 |
-| 조사 research | 문서 · 사례 · 차이표 | researcher 1~N 병렬 → 본 세션이 종합 |
+| 정찰 scout | 고치기 전에 위치 · 현황 파악 (다른 형태의 앞 단계로만) | Explore 1~3 병렬 |
 | 쓸기 sweep | 일괄 치환 · 이름 바꾸기 | mechanic N 병렬 (파일을 겹치지 않게 나눔) |
 | 수리 fix | 버그 | Explore → builder(또는 builder-deep) → 위험하면 logic-reviewer |
 | 기능 feature | 중간 크기 기능 | builder 1~2 → logic-reviewer 또는 ui-reviewer |
 | 화면 ui | 화면 변경 | builder → ui-reviewer → 사용자 눈 확인 |
-| 경험 ux | 디자인 시스템 검토 · UX 규칙 제안 · 다른 시스템 비교 | ux-researcher 1~3 병렬 (갈래별: 우리 시스템 · 비교 대상 · 연구 근거) → 본 세션이 `orchestra:ux_verify` 스킬의 `references/full-review.md` A~E 형식으로 종합 |
 | 군집 swarm | 여러 조각으로 나눌 큰 변경 | `orchestra:team_build` 스킬 절차 전체 |
 
 여러 형태가 섞이면 순서대로 잇는다 (예: 정찰 → 기능).
