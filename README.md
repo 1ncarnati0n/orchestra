@@ -26,7 +26,7 @@ orchestra는 Claude Code와 Codex의 본 세션을 **지휘자**로 만듭니다
 
 | 항목 | 지금 |
 |---|---|
-| 버전 | **0.7.1** (릴리스 전) — [변경 기록](CHANGELOG.md) |
+| 버전 | **0.7.1** — [변경 기록](CHANGELOG.md) |
 | 구성 | 명령 6 · Claude가 쓰는 스킬 4 · 역할 에이전트 7 · SessionStart 훅 1 |
 | 검증 | 사례 41개 · 측정 51차례 · API $78.48 — [성능 지표](orchestra/evals/BENCHMARKS.md) |
 | 로드맵 | 후보 28개 중 25개 판정 끝 (✅ 채택 10 · ☑️ 이미 됨 11 · ⏸️ 보류 3 · ❌ 기각 1), 📝 3개 남음 — [로드맵](ROADMAP.md) |
