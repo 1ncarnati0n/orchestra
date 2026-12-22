@@ -10,7 +10,7 @@ versions:
     date: 2026-12-23
     released: true
     tag: v0.7.1
-    commits: [9c9cf6d, cf28ed8, 1319345]
+    commits: ['9c9cf6d', 'cf28ed8', '1319345']
     summary: >-
       Opus 5.6에 맞춰 opus 기본 effort를 high에서 medium으로 내리고, 서로 부딪치던 지시 네 군데를 하나로 맞췄습니다.
       mattpocock 플러그인 없이도 쓸 수 있게 가르치기(/teachMe) · 깊게 묻기 명령을 더했고, 지난 대화에서 되풀이된 문제를 찾는 /retro를 넣었습니다.
