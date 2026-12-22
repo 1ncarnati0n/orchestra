@@ -20,13 +20,14 @@ versions:
       - "pick_model: 두 번 실패하면 원인과 상관없이 등급을 올리는 규칙 (추론 부족일 때만 올림)"
       - "cue 군단 절차의 조사 research · 경험 ux 형태 (읽기 전용 일에는 군단 절차를 쓰지 않음)"
     eval:
-      - "사례 builder-deep-impl 추가 (숨긴 테스트 15개)"
+      - "사례 builder-deep-impl (숨긴 테스트 15개) · han-gul-direct (켬 · 끔 직접 비교) 추가"
       - "BENCHMARKS 2절 판정표를 넣음 · 폐기 · 넣지 않음 · 보류로 나눔"
       - "2026-12-22부터 API 키 없이 본 세션에서 직접 비교 (사용자 결정)"
-    eval_runs: [r20, r21, r22, r23, r24, r25, r26]
+    eval_runs: [r20, r21, r22, r23, r24, r25, r26, r27, r28]
     metrics:
       - "M1 opus medium 대 high: 숨긴 테스트 모두 15/15, 직접 비교(각 2회) 환산 비용 약 12% · 시간 약 29% 감소"
       - "M2 회귀 확인: 정한 세 사례와 inyourownwords 3/3. teambuild-decision 판정은 고치기 전 · 뒤 모두 0/3"
+      - "H1 /han_gul: 맞춤법 · 옳은 표현 · 함정 · 문체는 켬 · 끔 모두 만점, 군더더기 표현 줄이기만 32/32 대 16/32"
       - "M3 Opus 5.6: 작은 수정 바로 처리 3/3, 큰 요청 먼저 확인 3/3"
 
   - version: 0.7.0

@@ -125,9 +125,9 @@ features:
   evidence: 측정
   why: 작은 수정 3/3 바로 처리, 큰 요청 3/3 먼저 확인 (r20). 문장 추가 안 함
 - name: "/han_gul"
-  status: 보류
-  evidence: 미측정
-  why: 사용자 요청으로 측정 전에 넣음. 쓰되 효과는 H1에서 판단
+  status: 보류 (줄이기 제안)
+  evidence: 측정
+  why: 맞춤법 · 옳은 표현 · 함정 · 문체는 끔도 만점 (sonnet · opus 각 2회). 스킬이 더하는 것은 군더더기 표현 줄이기뿐 (32/32 대 16/32). 그 부분만 남기고 줄일지 사용자 결정 필요
 
 current:
 - feature: /inYourOwnWords 의도 확인
@@ -241,6 +241,16 @@ current:
   with_run: r12
   without_run: r12
   verdict: "이미 됨: 켬 · 끔 모두 검사 3/3. 검사가 먼저 실패하는지 돌려 보기는 둘 다 0/3"
+- feature: "/han_gul 교정 · 문체 (sonnet)"
+  case: han-gul-direct
+  with_run: r27
+  without_run: r27
+  verdict: "차이 없음. 군더더기 표현 줄이기(지표)만 16/16 대 6/16"
+- feature: "/han_gul 교정 · 문체 (opus)"
+  case: han-gul-direct
+  with_run: r28
+  without_run: r28
+  verdict: "차이 없음. 군더더기 표현 줄이기(지표)만 16/16 대 10/16"
 cases:
   inyourownwords-ambiguous:
     feature: /inYourOwnWords
@@ -360,6 +370,11 @@ cases:
     since: 0.7.1
     fixture: 작은 작업 엔진 + 확정된 v2 명세 (상태 7개 · 의존 · 되돌리기 · 저장 · 옛 파일)
     measures: 숨긴 테스트 15개(hidden/test_hidden.py, 측정 뒤 따로 실행) · 비용 · 시간
+  han-gul-direct:
+    feature: /han_gul
+    since: 0.7.1
+    fixture: K-NCT 110문장(저장소에 안 넣음, make.py로 뽑음) + 표현 40문장 + 함정 있는 문서
+    measures: 오류 고침 · 옳은 표현 지킴 · 함정 지킴 · 합니다체 바꾸기 (score.py)
 runs:
 - id: r1
   date: '2026-12-11'
@@ -1022,3 +1037,41 @@ runs:
   cases:
     builder-deep-impl:
       with: {n: 2, score: 1, core_score: 1, cost_usd: 0.317, sec: 104, errors: 0, graders: {hidden: 15/15 · 15/15}}
+- id: r27
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: 04d75e6
+  model: sonnet
+  judge: 없음 (결정론적 채점)
+  billing: subscription
+  cost_usd: 1.05
+  ablation: with-without
+  comparison: '켬은 han_gul 지침을 읽고, 끔은 지침 없이 같은 시험지를 풂. 본 세션에서 직접 띄움, effort medium'
+  summary: '로드맵 H1: /han_gul 직접 비교 (sonnet, 켬 · 끔 각 2회). K-NCT 110문장 + 표현 40문장 + 합니다체 문서 1개.'
+  findings:
+  - '끔도 맞춤법 · 옳은 표현 · 함정 · 문체가 모두 만점 → 이미 됨'
+  - '켬만 하는 것은 규칙표의 군더더기 줄이기 (규칙 표현 16/16 대 6/16). 규칙표에서 만든 문장이라 품질이 아니라 준수를 본 것'
+  - 'K-NCT 점수는 참고만: 답이 여럿인 문장(본다 · 보고 있다)과, 바른 문장이라면서 실제로 틀린 문장(중계업계 · 제출 할 때)이 섞여 있음'
+  cases:
+    han-gul-direct:
+      with: {n: 2, score: 1.0, core_score: 1.0, cost_usd: 0.284, sec: 71, errors: 0, graders: {맞춤법 · 표현 오류: 32/32, 옳은 표현 지킴: 32/32, 함정 지킴: 18/18, 문체 바꿈: 26/26, 규칙 표현: 16/16 (지표), K-NCT 오류 고침: 136/160 (지표), K-NCT 바른 문장 유지: 44/60 (지표)}}
+      without: {n: 2, score: 1.0, core_score: 1.0, cost_usd: 0.239, sec: 57, errors: 0, graders: {맞춤법 · 표현 오류: 32/32, 옳은 표현 지킴: 32/32, 함정 지킴: 18/18, 문체 바꿈: 26/26, 규칙 표현: 6/16 (지표), K-NCT 오류 고침: 132/160 (지표), K-NCT 바른 문장 유지: 38/60 (지표)}}
+- id: r28
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: 04d75e6
+  model: opus
+  judge: 없음 (결정론적 채점)
+  billing: subscription
+  cost_usd: 2.1
+  ablation: with-without
+  comparison: '켬은 han_gul 지침을 읽고, 끔은 지침 없이 같은 시험지를 풂. 본 세션에서 직접 띄움, effort medium'
+  summary: '로드맵 H1: /han_gul 직접 비교 (opus, 켬 · 끔 각 2회). K-NCT 110문장 + 표현 40문장 + 합니다체 문서 1개.'
+  findings:
+  - 'sonnet과 같은 결론: 점수에 넣은 항목은 켬 · 끔 모두 만점'
+  - '켬이 환산 비용 약 30% 더 듦 (지침 읽기)'
+  - '한계: 합니다체 문서가 짧고, 사람이 읽었을 때의 자연스러움은 재지 않음'
+  cases:
+    han-gul-direct:
+      with: {n: 2, score: 1.0, core_score: 1.0, cost_usd: 0.593, sec: 95, errors: 0, graders: {맞춤법 · 표현 오류: 32/32, 옳은 표현 지킴: 32/32, 함정 지킴: 18/18, 문체 바꿈: 26/26, 규칙 표현: 16/16 (지표), K-NCT 오류 고침: 139/160 (지표), K-NCT 바른 문장 유지: 39/60 (지표)}}
+      without: {n: 2, score: 1.0, core_score: 1.0, cost_usd: 0.457, sec: 81, errors: 0, graders: {맞춤법 · 표현 오류: 32/32, 옳은 표현 지킴: 32/32, 함정 지킴: 18/18, 문체 바꿈: 26/26, 규칙 표현: 10/16 (지표), K-NCT 오류 고침: 138/160 (지표), K-NCT 바른 문장 유지: 33/60 (지표)}}
