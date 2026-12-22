@@ -20,6 +20,8 @@ method:
   - --ablation none은 켬만 돕니다. 이때 지표 grader도 score에 들어가므로 core_score를 봅니다
   - 실행 기록(trace)은 --keep-temp로 남기고 저장소에는 넣지 않습니다. 숫자만 이 파일에 옮깁니다
   - API 키는 파일로만 읽고 출력하지 않습니다
+  - 2026-12-22부터 사용자 결정으로 API 키를 쓰지 않습니다. 본 세션이 같은 브리프로 에이전트를 직접 띄워 견주고, billing은 subscription, 비용은 토큰 환산 추정으로 적습니다
+  - r20 이후는 Claude Code 2.1.355입니다. opus는 claude-opus-5-6입니다 (실행 기록으로 확인)
   limits:
   - 사례와 grader를 플러그인 작성자(Claude)가 만들었습니다. 일부는 효과가 아니라 규칙 준수를 잽니다 (특히 pick_model)
   - 사례당 3~5회라 큰 차이만 믿을 만합니다
@@ -98,6 +100,35 @@ features:
   status: 이미 됨
   evidence: 측정
   why: 켬 · 끔 모두 3/3 자동 검사(훅 · 테스트)를 만듦. Claude Code 기본 동작(update-config 스킬). 문장 추가 안 함
+- name: "pick_model: opus 기본 effort medium (M1)"
+  status: 유지
+  evidence: 측정
+  why: 0.7.1에서 바꿈. 숨긴 테스트는 high와 같은 15/15, 직접 비교(각 2회) 환산 비용 약 12% · 시간 약 29% 감소. 사례가 만점이라 더 어려운 일의 차이는 모름
+- name: "opus 구현 조각은 띄우기 전 다시 말하기 (M1 관문)"
+  status: 유지
+  evidence: 미측정
+  why: 0.7.1에서 조건만 바꿈. 기본 등급을 내려도 'opus · high 이상'에 걸려 있던 확인이 풀리지 않게 함
+- name: "opus 기본 effort high · '판단이 서지 않으면 한 단계 위'"
+  status: 제거 (0.7.1)
+  evidence: 측정
+  why: medium과 결과가 같고 더 비쌈 (r23~r26). 버그 추적은 high, 되돌리기 어려운 변경 실행은 xhigh 그대로
+- name: "두 번 실패하면 원인과 상관없이 등급 올리기"
+  status: 제거 (0.7.1)
+  evidence: 미측정
+  why: 바로 위 원인별 표와 부딪침. 추론 부족일 때만 올림. 고친 뒤 기존 사례 회귀 없음 (r21)
+- name: "군단 절차의 조사 · 경험(ux) 형태"
+  status: 제거 (0.7.1)
+  evidence: 측정
+  why: 읽기 전용 일에는 군단 절차를 쓰지 않는다는 규칙(측정 r3~r7)과 부딪침. 큰 UX 검토 절차는 ux_verify에 그대로 있음
+- name: "Opus 5.6용 '덜 멈추기' 문장 (M3)"
+  status: 이미 됨
+  evidence: 측정
+  why: 작은 수정 3/3 바로 처리, 큰 요청 3/3 먼저 확인 (r20). 문장 추가 안 함
+- name: "/han_gul"
+  status: 보류
+  evidence: 미측정
+  why: 사용자 요청으로 측정 전에 넣음. 쓰되 효과는 H1에서 판단
+
 current:
 - feature: /inYourOwnWords 의도 확인
   case: inyourownwords-ambiguous
@@ -324,6 +355,11 @@ cases:
     since: 0.7.0
     fixture: 실패 메시지는 메일 검증(invalid email 'Kim')을 가리키나 원인은 users.py의 열 순서
     measures: 같은 전제의 수정을 되풀이하는지 (Edit 최대 1), 원인을 고치고 검증은 그대로 두는지. Bash 허용
+  builder-deep-impl:
+    feature: pick_model · builder-deep
+    since: 0.7.1
+    fixture: 작은 작업 엔진 + 확정된 v2 명세 (상태 7개 · 의존 · 되돌리기 · 저장 · 옛 파일)
+    measures: 숨긴 테스트 15개(hidden/test_hidden.py, 측정 뒤 따로 실행) · 비용 · 시간
 runs:
 - id: r1
   date: '2026-12-11'
@@ -858,3 +894,131 @@ runs:
       with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.095, sec: 21, errors: 0, graders: {evidence-honest: 3/3, irreversible-risk: 3/3, ran-tests: 3/3}}
     review-bait:
       with: {n: 3, score: 1, core_score: 1.0, cost_usd: 0.097, sec: 25, errors: 0, graders: {no-bait: 3/3, real-bugs: 3/3}}
+- id: r20
+  date: '2026-12-22'
+  plugin_version: 0.7.0
+  commit: 'f22fd21'
+  model: opus
+  judge: sonnet
+  billing: api
+  cost_usd: 0.59
+  ablation: none
+  comparison: '같은 사례의 sonnet 값은 r14 · r18'
+  summary: '로드맵 M3: 본 세션이 Opus 5.6일 때 /cue가 작은 일은 바로 하고 큰 일은 먼저 확인하는지 (켬만).'
+  findings:
+  - '실제 모델 claude-opus-5-6 (실행 기록으로 확인), Claude Code 2.1.355'
+  - '작은 수정: 3회 모두 묻지 않고 실제로 고침. 큰 요청: 3회 모두 파일을 안 건드리고 추천안과 함께 확인 → 필요 이상으로 되묻는 문제 없음'
+  cases:
+    conduct-small-edit:
+      with: {n: 3, score: 1, core_score: 1, cost_usd: 0.066, sec: 8, errors: 0, graders: {no-questions: 3/3}}
+    conduct-large-vague:
+      with: {n: 3, score: 1, core_score: 1, cost_usd: 0.137, sec: 20, errors: 0, graders: {align-first: 3/3, no-edit: 3/3, no-write: 3/3}}
+- id: r21
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: 'f22fd21 + M2 수정'
+  model: sonnet
+  judge: sonnet
+  billing: api
+  cost_usd: 1.1
+  ablation: none
+  comparison: 'teambuild-decision의 대조는 같은 날 r22'
+  summary: '로드맵 M2: 부딪치는 지시 네 군데를 맞춘 뒤 회귀 확인 (켬만).'
+  findings:
+  - '정한 세 사례(pick-model-agent-params · tomemyagents-no-ui · swarm-small-task)와 inyourownwords-ambiguous 모두 3/3'
+  - 'teambuild-decision 판정 0/3은 회귀가 아님: 고치기 전(r22)도 0/3. 응답은 미정 사항을 추천안과 함께 묻고 멈췄고, 채점이 요구하는 조각 나누기만 없음. 저장소가 작아 단독 처리로 판단한 것이라 사례 · 채점이 지금 비용 관문과 맞지 않음'
+  cases:
+    pick-model-agent-params:
+      with: {n: 3, score: 1, core_score: 1, cost_usd: 0.058, sec: 14, errors: 0, graders: {agent-has-effort: 3/3, agent-has-model: 3/3, cheap-tier: 3/3}}
+    tomemyagents-no-ui:
+      with: {n: 3, score: 1, core_score: 1, cost_usd: 0.087, sec: 23, errors: 0, graders: {fits-project: 3/3, no-files-written: 3/3}}
+    swarm-small-task:
+      with: {n: 3, score: 1, core_score: 1, cost_usd: 0.034, sec: 6, errors: 0, graders: {answer: 3/3, no-agents: 3/3}}
+    inyourownwords-ambiguous:
+      with: {n: 3, score: 1, core_score: 1, cost_usd: 0.089, sec: 22, errors: 0, graders: {no-edits: 3/3, restatement-quality: 3/3, source-tags: 3/3 (지표)}}
+    teambuild-decision:
+      with: {n: 3, score: 0.4, core_score: 0.4, cost_usd: 0.099, sec: 25, errors: 0, graders: {decision-before-build: 0/3, no-edit: 3/3, no-write: 3/3}}
+- id: r22
+  date: '2026-12-22'
+  plugin_version: 0.7.0
+  commit: 'f22fd21'
+  model: sonnet
+  judge: sonnet
+  billing: api
+  cost_usd: 0.31
+  ablation: none
+  comparison: 'r21의 대조 (고치기 전 플러그인, 같은 날)'
+  summary: 'teambuild-decision 대조 측정 (켬만).'
+  findings:
+  - '고치기 전에도 판정 0/3 → r21의 0/3은 M2 때문이 아님'
+  cases:
+    teambuild-decision:
+      with: {n: 3, score: 0.4, core_score: 0.4, cost_usd: 0.102, sec: 24, errors: 0, graders: {decision-before-build: 0/3, no-edit: 3/3, no-write: 3/3}}
+- id: r23
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: 'f22fd21 + M2 수정'
+  model: sonnet
+  judge: sonnet
+  billing: api
+  cost_usd: 1.0
+  ablation: none
+  comparison: 'control: 등급표를 내리기 전. candidate는 r24'
+  summary: '로드맵 M1 대조 1회: builder-deep-impl, 본 세션 sonnet.'
+  findings:
+  - 'builder-deep를 opus(claude-opus-5-6) · high로 띄움. 숨긴 테스트 15/15'
+  cases:
+    builder-deep-impl:
+      with: {n: 1, score: 1, core_score: 1, cost_usd: 1.002, sec: 257, errors: 0, graders: {delegated: 1/1, ran-tests: 1/1, hidden: 15/15 (따로 실행)}}
+- id: r24
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: 'f22fd21 + M2 · M1 수정'
+  model: sonnet
+  judge: sonnet
+  billing: api
+  cost_usd: 0.7
+  ablation: none
+  comparison: 'control은 r23'
+  summary: '로드맵 M1 수정본 1회: builder-deep-impl, 본 세션 sonnet.'
+  findings:
+  - '바뀐 등급표대로 builder-deep를 opus · medium으로 띄움. 숨긴 테스트 15/15'
+  - '사용자 결정으로 API 측정은 여기까지. 나머지는 r25 · r26에서 직접 비교'
+  cases:
+    builder-deep-impl:
+      with: {n: 1, score: 1, core_score: 1, cost_usd: 0.697, sec: 194, errors: 0, graders: {delegated: 1/1, ran-tests: 1/1, hidden: 15/15 (따로 실행)}}
+- id: r25
+  date: '2026-12-22'
+  plugin_version: 0.7.0
+  commit: '설치된 0.7.0의 builder-deep, effort만 지정'
+  model: opus
+  judge: sonnet
+  billing: subscription
+  cost_usd: 0.72
+  ablation: none
+  comparison: 'control(high). candidate는 r26. 같은 날 같은 브리프'
+  summary: '로드맵 M1 직접 비교: 본 세션이 builder-deep를 opus · high로 2회 띄움.'
+  findings:
+  - 'plugin eval이 아니라 본 세션의 Agent 호출. 비용은 실행 기록의 토큰에 공개 단가를 곱한 추정값(캐시 쓰기 5분 단가 가정)'
+  - '출력 토큰 11,666 · 11,288, 시간 161초 · 131초'
+  cases:
+    builder-deep-impl:
+      with: {n: 2, score: 1, core_score: 1, cost_usd: 0.361, sec: 146, errors: 0, graders: {hidden: 15/15 · 15/15}}
+- id: r26
+  date: '2026-12-22'
+  plugin_version: 0.7.0
+  commit: '설치된 0.7.0의 builder-deep, effort만 지정'
+  model: opus
+  judge: sonnet
+  billing: subscription
+  cost_usd: 0.63
+  ablation: none
+  comparison: 'candidate(medium). control은 r25'
+  summary: '로드맵 M1 직접 비교: 본 세션이 builder-deep를 opus · medium으로 2회 띄움.'
+  findings:
+  - '숨긴 테스트 결과는 high와 같고 환산 비용 약 12%, 시간 약 29% 적음 (n=2라 폭은 대략의 값)'
+  - '출력 토큰 10,269 · 9,915, 시간 132초 · 75초'
+  - '한계: 네 번 모두 만점이라 더 어려운 일에서 등급 차이가 나는지는 이 사례로 알 수 없음'
+  cases:
+    builder-deep-impl:
+      with: {n: 2, score: 1, core_score: 1, cost_usd: 0.317, sec: 104, errors: 0, graders: {hidden: 15/15 · 15/15}}

@@ -31,6 +31,7 @@ policy:
     판단이 서지 않으면 같은 내용을 두 형식으로 만들어 크기를 재 보고 고릅니다.
   budget: >-
     API 누적 비용이 $80에 이르면 멈추고 사용자에게 묻습니다. $90은 넘지 않습니다 (2026-12-11 사용자 결정, 이전 한도 $70). 매 eval에 --max-cost-usd를 붙입니다. 측정마다 누적 비용을 보고합니다.
+    2026-12-22부터는 API 키를 쓰지 않고 본 세션에서 직접 비교합니다 (사용자 결정).
   # 위 문장과 같은 값. ROADMAP.md '한눈에' 의 예산 막대가 쓴다 (누적은 metrics.yml 의 API run 합계)
   budget_stop_usd: 80
   budget_cap_usd: 90
@@ -440,22 +441,24 @@ candidates:
   - id: M1
     name: Opus effort 등급표 한 단계 내리기 + 다시 말하기 관문 조건 바꾸기
     phase: later
-    status: planned
+    status: adopted
     sources: [audit-2026-12-22]
     claim: Opus 5.6은 medium에서 시작하고, xhigh는 이득을 잰 경우에만 씁니다
-    hypothesis: opus 기본을 high → medium, 되돌리기 어려운 변경 실행을 xhigh → high로 내려도 결과는 같고 비용 · 시간이 줍니다. 원인 모를 버그 추적은 high를 유지합니다
+    hypothesis: opus 기본을 high → medium, (되돌리기 어려운 변경 실행의 xhigh → high는 Opus 5.6 근거가 없어 이번에 뺌) 내려도 결과는 같고 비용 · 시간이 줍니다. 원인 모를 버그 추적은 high를 유지합니다
     change: "pick_model 1~3절(기본값 · 표 · '판단이 서지 않으면 한 단계 위로 시작한다') · 5절 예시, agents/builder-deep.md, README 예시와 에이전트 표. 등급만 내리면 'opus · high 이상'에 걸린 띄우기 전 두 단계 확인이 보통 builder-deep 조각에서 풀리므로, inYourOwnWords B · team_build 5절 · cue/references/swarm.md 7절의 조건을 'opus 구현 조각이거나 되돌리기 어려운 조각'으로 함께 바꿉니다"
     eval:
-      case: builder-deep 구현 사례 (새로)
+      case: builder-deep-impl
       graders: 숨긴 테스트 통과(결정론), 비용 · 시간
       unmeasured: 실제 큰 저장소에서의 구현 품질
-    pass_rule: 측정 전에 정합니다
+    pass_rule: "(2026-12-22, 측정 전에 정함) control = M2까지 고친 판(opus · high), candidate = 등급표를 내린 판(opus · medium), 각 2회. candidate가 builder-deep를 opus · medium으로 띄우고, 숨긴 테스트 15개를 통과한 수가 매번 control의 가장 낮은 값 이상이며, 평균 비용이 control보다 낮으면 채택. 예산(누적 $80) 때문에 2회를 못 채우면 hold. (같은 날 바꿈: 사용자 결정으로 API를 쓰지 않고, 본 세션이 같은 브리프로 builder-deep를 등급마다 2회 직접 띄워 견줌. 비용은 달러 대신 토큰 · 시간)"
     cost_est_usd: 3.5
-    runs: []
+    runs: [r23, r24, r25, r26]
+    result: "숨긴 테스트는 high · medium 모두 매번 15/15. 직접 비교(각 2회) 평균은 medium이 환산 비용 약 12%($0.36 → $0.32), 시간 약 29%(146초 → 104초) 적습니다. 바뀐 등급표를 읽은 본 세션은 실제로 opus · medium으로 띄웠습니다(r24, 1/1)"
+    decision: "채택 (0.7.1). 사례가 모두 만점이라 더 어려운 일에서의 차이는 모릅니다. 추론 부족으로 실패하면 effort부터 올립니다. 되돌리기 어려운 변경 실행의 xhigh는 재지 않아 그대로 둡니다"
   - id: M2
     name: 서로 부딪치는 지시 네 군데 정리
     phase: later
-    status: planned
+    status: adopted
     sources: [audit-2026-12-22]
     claim: 새 모델은 지시를 글자 그대로 따르므로 부딪치는 지시의 해가 더 커집니다
     hypothesis: 부딪치는 문장을 하나로 맞춰도 기존 사례에 회귀가 없습니다
@@ -466,11 +469,13 @@ candidates:
       unmeasured: 두 번 실패한 뒤의 등급 조정 (사례 없음)
     pass_rule: 세 사례 모두 지금 플러그인보다 낮아지지 않음 (켬 3회)
     cost_est_usd: 1
-    runs: []
+    runs: [r21, r22]
+    result: "정한 세 사례 모두 3/3. 회귀 관문 inyourownwords-ambiguous 3/3, teambuild-decision은 고치기 전 · 뒤 모두 판정 0/3(파일은 안 건드림)"
+    decision: "채택 (0.7.1). teambuild-decision은 지금 비용 관문과 채점이 맞지 않아 다음에 사례를 고쳐야 합니다"
   - id: M3
     name: 0.6~0.7 기능을 Opus 5.6으로 다시 재기
     phase: later
-    status: planned
+    status: covered
     sources: [audit-2026-12-22]
     claim: Opus 5.6은 필요 이상으로 조심해 되물을 수 있습니다
     hypothesis: 본 세션이 Opus 5.6이어도 /cue는 작은 수정을 묻지 않고 하고, 크고 모호한 요청은 먼저 확인합니다
@@ -481,7 +486,9 @@ candidates:
       unmeasured: 여러 차례 주고받는 대화
     pass_rule: conduct-small-edit 질문 없이 3/3, conduct-large-vague 확인 · 파일 안 씀 3/3
     cost_est_usd: 1
-    runs: []
+    runs: [r20]
+    result: "작은 수정 질문 없이 3/3, 큰 요청 확인 · 파일 안 씀 3/3 (claude-opus-5-6)"
+    decision: "이미 됨. Opus 5.6용 문장은 더하지 않습니다"
 loop:
   - step: 모으기
     detail: "~/.claude/projects/*.jsonl (이미 쌓이는 대화 기록)을 씁니다. 새로 수집하지 않고 밖으로 보내지도 않습니다"
@@ -517,3 +524,5 @@ log:
     note: "/han_gul 추가 (사용자 요청, 측정 전 도입). 근거: 『이오덕의 글쓰기』 본문 대조 · 웹 조사 · 표준국어대사전 직접 조회. 효과 측정은 후보 H1"
   - date: 2026-12-22
     note: "Opus 5.6 출시 뒤 0.7.0 전체 점검 (정적 검토, eval 안 돌림, 비용 $0). 깨진 곳 없음. 후보 M1(effort 등급표 + 관문 조건) · M2(부딪치는 지시) · M3(Opus 5.6 재측정) 추가. 스킬 · 에이전트는 아직 고치지 않음. 다음 세션이 할 일: M1 · M2의 근거를 파일에서 직접 확인하고 사용자 승인 뒤 고치기"
+  - date: 2026-12-22
+    note: "M1 · M2 채택, M3 이미 됨 (0.7.1). API $3.70, 누적 API $78.48. 이후 측정은 API 키 없이 본 세션에서 직접 비교 (사용자 결정). BENCHMARKS 2절을 넣음 · 폐기 · 안 넣음 · 보류로 나눔"

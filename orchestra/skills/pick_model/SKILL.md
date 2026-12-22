@@ -29,10 +29,10 @@ Agent 도구를 부를 때마다 `subagent_type`, `model`, `effort`를 **셋 다
 - 판단량 낮음 (지시를 글자 그대로) → `haiku`
 - 판단량 중간 (기존 패턴을 읽고 맞춰 적용) → `sonnet`
 - 판단량 높음 (설계 · 도메인 판단 · 여러 파일 구조 · 원인 모를 버그) → `opus`
-- effort 기본: haiku `low`, sonnet `medium`, opus `high`
-  - 틀렸을 때 비용이 크면 한 단계 위 (opus는 `xhigh`)
+- effort 기본: haiku `low`, sonnet `medium`, opus `medium`
+  - 틀렸을 때 비용이 크면 한 단계 위 (opus로 되돌리기 어려운 변경을 실행하면 `xhigh`)
   - **읽기 전용 검토 · 조사는 올리지 않는다.** 보안 · 금액 코드를 보더라도 결과는 본 세션이 검증하므로 틀렸을 때 비용이 낮다. 기본값 그대로, 깊은 추론이 필요할 때만 `high`. `xhigh`는 되돌리기 어려운 변경을 **실행**할 때만
-  - 검증이 쉽고 싸면 한 단계 아래
+  - 검증이 쉽고 싸면 한 단계 아래 (opus는 `medium` 아래로 내리지 않는다)
   - `max`는 사용자가 시킬 때만 쓴다
 
 ## 2. 표 (세 축으로 미리 정해 둔 것)
@@ -48,7 +48,7 @@ Agent 도구를 부를 때마다 `subagent_type`, `model`, `effort`를 **셋 다
 | 디자인 시스템 구조 결정 (토큰 층 개편 등 전체에 영향) | `ux-researcher` | opus · high |
 | 기획 · 설계 문서 | `researcher` 또는 본 세션 | opus · medium |
 | 원인 모를 버그 추적 | `builder-deep` | opus · high |
-| 새 상태 모델 · 여러 파일 구조 변경 · 까다로운 로직 | `builder-deep` | opus · high |
+| 새 상태 모델 · 여러 파일 구조 변경 · 까다로운 로직 | `builder-deep` | opus · medium |
 | 업무 로직 검수 (읽기 전용) | `logic-reviewer` | sonnet · medium (결정 기록 · 법제도 해석이 깊으면 opus · medium) |
 | 보안 · 금액 코드 검토, 버그 찾기 (읽기 전용) | `logic-reviewer` | sonnet · medium (도메인 판단이 깊으면 opus · medium) |
 | 법 · 금액 · 보안 · 데이터 이관 **변경 실행** | `builder-deep` | opus · xhigh |
@@ -56,14 +56,14 @@ Agent 도구를 부를 때마다 `subagent_type`, `model`, `effort`를 **셋 다
 표에 없는 일은 세 축으로 정한다.
 
 ## 3. 애매한 경우
-- **테스트가 탄탄한 복잡한 구현**: 판단량은 높지만 검증이 쉽다 → opus · medium
+- **테스트가 탄탄한 복잡한 구현**: 판단량은 높지만 검증이 쉽다 → opus · medium (기본값 그대로)
 - **단순하지만 운영 데이터를 지우는 스크립트**: 판단량은 낮지만 비용이 크다 → sonnet · high, 실행은 본 세션이 사용자 승인 뒤에
 - **수백 파일 이름 바꾸기**: 판단량 낮음, grep으로 검증 쉬움 → haiku · low를 파일 묶음별로 병렬
 - **"왜 느린지" 조사**: 읽기 전용이지만 원인 추론이 핵심 → opus · high (Explore 아님)
 - **검수자**: 읽기 전용이라 만든 에이전트보다 낮은 등급이어도 된다. 지적은 본 세션이 직접 확인한다. 도메인 판단이 깊을 때만 opus · medium. 검수자에게 `xhigh`를 쓰지 않는다
 - **보안 버그 찾기 (읽기 전용)**: 주제는 무겁지만 바꾸는 것이 없다 → sonnet · medium. orchestra eval: requests 5,600줄을 opus · xhigh 검토자 3개로 돌리면 $3.5 · 355초, 단독 sonnet은 $0.5 · 110초에 같은 결과. werkzeug 21,000줄도 sonnet · high 검토자 5개가 기본 에이전트(지정 없음)보다 1.5배 비싸고 결과는 같음
 
-판단이 서지 않으면 한 단계 위로 시작한다.
+판단이 서지 않으면 model은 위쪽을 고르고, effort는 기본값에서 시작해 추론 부족으로 실패했을 때 올린다 (4절).
 
 ## 4. 실패했을 때
 원인부터 가린다. 무조건 모델을 올리지 않는다.
@@ -80,5 +80,5 @@ Agent 도구를 부를 때마다 `subagent_type`, `model`, `effort`를 **셋 다
 ## 5. 지키는 것
 - 돌고 있는 에이전트를 모델을 바꾸려고 멈추지 않는다. 끝난 뒤 다음 에이전트부터 바꾼다.
 - 동시에 도는 에이전트는 최대 5개.
-- 띄울 때 사용자에게 한 줄로 알린다: `builder-deep (opus · high): 상태 모델 구현 — 여러 파일 구조 변경`.
+- 띄울 때 사용자에게 한 줄로 알린다: `builder-deep (opus · medium): 상태 모델 구현 — 여러 파일 구조 변경`.
 - 틀리면 안 되는 일(법 · 금액)은 끝난 뒤 `logic-reviewer`에게 한 번 더 검수시킨다.

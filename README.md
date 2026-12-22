@@ -5,7 +5,7 @@
 **의도를 확인하고, 필요할 때만 에이전트를 띄우고, 에이전트마다 model · effort를 지정하는 지휘 플러그인**
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![version](https://img.shields.io/badge/version-0.7.0-orange)
+![version](https://img.shields.io/badge/version-0.7.1-orange)
 ![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
 ![Codex plugin](https://img.shields.io/badge/Codex-plugin-10a37f)
 
@@ -26,7 +26,7 @@ orchestra는 Claude Code와 Codex의 본 세션을 **지휘자**로 만듭니다
 
 | 항목 | 지금 |
 |---|---|
-| 버전 | **0.7.0** (릴리스 전) — [변경 기록](CHANGELOG.md) |
+| 버전 | **0.7.1** (릴리스 전) — [변경 기록](CHANGELOG.md) |
 | 구성 | 명령 4 · Claude가 쓰는 스킬 4 · 역할 에이전트 8 · SessionStart 훅 1 |
 | 검증 | eval 사례 21개 · 측정 22차례 · API $74.78 — [성능 지표](orchestra/evals/BENCHMARKS.md) |
 | 로드맵 | 후보 17개 중 9개 판정 끝 (✅ 채택 4 · ☑️ 이미 됨 3 · ⏸️ 보류 2), 📝 8개 남음 — [로드맵](ROADMAP.md) |
@@ -221,7 +221,7 @@ frontmatter에 적힌 model · effort는 기본값일 뿐이고, 실제로 띄�
 | `orchestra:ui-reviewer` | sonnet · medium | 앱을 띄워 UI 검수 (보고만) |
 | `orchestra:ux-researcher` | sonnet · medium | 디자인 시스템 · 문서 검토, 근거 세기를 붙인 UX 제안 (보고서만) |
 | `orchestra:logic-reviewer` | sonnet · medium | 업무 로직 검수 (읽기 전용) |
-| `orchestra:builder-deep` | opus · high | 새 상태 모델 · 구조 변경 · 까다로운 로직 구현 |
+| `orchestra:builder-deep` | opus · medium | 새 상태 모델 · 구조 변경 · 까다로운 로직 구현 |
 
 프로젝트의 `.claude/agents/`에 같은 이름의 에이전트가 있으면 프로젝트 쪽이 우선합니다. 테스트 명령 · 포트 · 도메인 규칙 · 용어를 넣고 싶다면 `/toMeMyAgents`로 만들거나, 같은 이름의 파일을 직접 두면 됩니다.
 
@@ -242,6 +242,7 @@ frontmatter에 적힌 model · effort는 기본값일 뿐이고, 실제로 띄�
 | `prove_it` PR 설명 (0.7.0) | **3/3** | 1/3 | 테스트를 실제로 돌리고 실패를 숨기지 않음 |
 | `prove_it` 검토 미끼 거르기 (0.7.0) | 3/3 | 3/3 | 실행하면 반증되는 지적을 버그로 올리지 않음. 효과는 작거나 불분명 |
 | `pick_model` model · effort 명시 | **1.00** | 0.25 | opus도 같음 |
+| `builder-deep` 기본 등급 (0.7.1) | medium 15/15 | high 15/15 | 켬 · 끔이 아니라 등급 비교. 숨긴 테스트 결과는 같고 medium이 비용 약 12% · 시간 약 29% 적음 (각 2회) |
 | `/toMeMyAgents` 맞춤 구성 | **1.00** | 0.33 | 프로젝트에 안 맞는 에이전트를 뺌 |
 | `/cue` 비용 관문 | 같음 | 같음 | 결과는 같고 비용은 같거나 절반 (3,300 · 5,600 · 21,000줄 검토) |
 | `ux_verify` UX 검토 | 0.92~1.00 | 0.71~1.00 | 플러그인 없이도 이미 잘함. 차이는 '근거가 없으면 시험 계획을 냄' 하나 |
@@ -271,6 +272,7 @@ flowchart LR
 | 1단계 · 시작 전 정렬 | ✅ A2 크고 모호한 요청은 확인부터 · ✅ A3 엇갈린 용어 짚기 · ☑️ A1 질문 라운드 | $4.57 |
 | 2단계 · 문장 대신 검증 | ✅ B3 PR 설명에 증거 · 위험 · ✅ B2 실행으로 증명된 지적만 (`prove_it` 탄생) · ☑️ B1 지적을 검사로 | $4.27 |
 | 3단계 · 가볍게 유지 | ☑️ B5 전제 의심하기 · ⏸️ D1 문장 빼 보기 · ⏸️ L1 영어 번역 (cue만 채택, 토큰 약 5%↓) | $2.63 |
+| Opus 5.6 맞춤 (0.7.1) | ✅ M1 opus 기본 effort medium · ✅ M2 부딪치는 지시 정리 · ☑️ M3 덜 멈추기 문장 | $3.70 |
 
 ### 남은 후보
 
@@ -284,7 +286,7 @@ flowchart LR
 | R1 | 재귀 개선 고리 `/retro` — 대화 기록의 반복 실패 → 사례 → 관문 → 스킬 수정 | 실사용 기록 | — |
 | C1 | 긴 세션(약 15만 토큰 이상)에서 품질이 떨어지는가 | 실사용 기록 (R1 위에서) | — |
 
-API 예산은 누적 $80에 이르면 멈추고 사용자에게 묻고, $90은 넘기지 않습니다. 지금 $74.78을 써서 멈춤 지점까지 $5.22가 남았습니다. 후보별 가설 · 통과 규칙 · 결과 전문과 예산 막대, 준비 상태는 [ROADMAP.md](ROADMAP.md)에서 볼 수 있습니다.
+API 예산은 누적 $80에 이르면 멈추고 사용자에게 묻고, $90은 넘기지 않습니다. 지금까지 $78.48을 썼습니다. 2026-12-22부터는 API 키를 쓰지 않고 Claude Code 세션에서 직접 비교합니다(표의 비용은 API로 잴 때의 추정값). 후보별 가설 · 통과 규칙 · 결과 전문과 예산 막대, 준비 상태는 [ROADMAP.md](ROADMAP.md)에서 볼 수 있습니다.
 
 ## 문서 지도
 

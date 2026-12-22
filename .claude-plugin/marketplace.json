@@ -5,13 +5,13 @@
   },
   "metadata": {
     "description": "의도를 확인하고, 필요할 때만 에이전트를 띄우고, 에이전트마다 model · effort를 지정하는 지휘 플러그인",
-    "version": "0.7.0"
+    "version": "0.7.1"
   },
   "plugins": [
     {
       "name": "orchestra",
       "description": "지휘 키트: 의도 확인, 직접 할지 에이전트를 띄울지 판단, 에이전트마다 model · effort 지정, 프로젝트 맞춤 에이전트 구성, 한국어 문체 · 교정(/han_gul).",
-      "version": "0.7.0",
+      "version": "0.7.1",
       "author": {
         "name": "1ncarnati0n"
       },

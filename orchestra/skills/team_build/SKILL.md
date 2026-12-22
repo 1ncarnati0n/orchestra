@@ -63,7 +63,7 @@ user-invocable: false
 ## 5. 물결별 병렬 구현
 - 조각마다 `isolation: "worktree"`로 띄운다. `builder`(패턴 구현) / `builder-deep`(구조 · 상태 · 까다로운 로직).
 - 같은 물결의 조각은 **한 메시지에 여러 Agent 호출로** 동시에 띄운다.
-- opus · high 이상이거나 되돌리기 어려운 조각은 `orchestra:inYourOwnWords` B '띄우기 전' 두 단계로 띄운다 (먼저 다시 말하게 하고, 맞으면 진행).
+- opus로 구현하거나 되돌리기 어려운 조각은 `orchestra:inYourOwnWords` B '띄우기 전' 두 단계로 띄운다 (먼저 다시 말하게 하고, 맞으면 진행).
 
 ```
 # 공통 브리프
