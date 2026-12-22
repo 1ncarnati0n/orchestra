@@ -125,9 +125,9 @@ features:
   evidence: 측정
   why: 작은 수정 3/3 바로 처리, 큰 요청 3/3 먼저 확인 (r20). 문장 추가 안 함
 - name: "/han_gul"
-  status: 보류 (줄이기 제안)
+  status: 유지
   evidence: 측정
-  why: 맞춤법 · 옳은 표현 · 함정 · 문체는 끔도 만점 (sonnet · opus 각 2회). 스킬이 더하는 것은 군더더기 표현 줄이기뿐 (32/32 대 16/32). 그 부분만 남기고 줄일지 사용자 결정 필요
+  why: 맞춤법 · 문체는 끔도 만점이고, 스킬이 더하는 것은 군더더기 표현 줄이기 (32/32 대 16/32). 사용자가 보완을 정해 그 부분을 이오덕 저서로 넓힘 (새 문장 고침 9/30 → 29/30, 지나친 교정 0)
 
 current:
 - feature: /inYourOwnWords 의도 확인
@@ -375,6 +375,11 @@ cases:
     since: 0.7.1
     fixture: K-NCT 110문장(저장소에 안 넣음, make.py로 뽑음) + 표현 40문장 + 함정 있는 문서
     measures: 오류 고침 · 옳은 표현 지킴 · 함정 지킴 · 합니다체 바꾸기 (score.py)
+  han-gul-ioduk:
+    feature: /han_gul
+    since: 0.7.1
+    fixture: 새로 지은 30문장 (ioduk.tsv, 고칠 것 15 · 두어야 할 것 15)
+    measures: 군더더기 · 뜻이 갈리는 말 고침, 사전에 있는 말 · 인용 · 용어 지킴 (score_ioduk.py)
 runs:
 - id: r1
   date: '2026-12-11'
@@ -1075,3 +1080,38 @@ runs:
     han-gul-direct:
       with: {n: 2, score: 1.0, core_score: 1.0, cost_usd: 0.593, sec: 95, errors: 0, graders: {맞춤법 · 표현 오류: 32/32, 옳은 표현 지킴: 32/32, 함정 지킴: 18/18, 문체 바꿈: 26/26, 규칙 표현: 16/16 (지표), K-NCT 오류 고침: 139/160 (지표), K-NCT 바른 문장 유지: 39/60 (지표)}}
       without: {n: 2, score: 1.0, core_score: 1.0, cost_usd: 0.457, sec: 81, errors: 0, graders: {맞춤법 · 표현 오류: 32/32, 옳은 표현 지킴: 32/32, 함정 지킴: 18/18, 문체 바꿈: 26/26, 규칙 표현: 10/16 (지표), K-NCT 오류 고침: 138/160 (지표), K-NCT 바른 문장 유지: 33/60 (지표)}}
+- id: r29
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: 'c31c295'
+  model: sonnet
+  judge: 없음 (결정론적 채점)
+  billing: subscription
+  cost_usd: 0.27
+  ablation: none
+  comparison: 'control(보완 전 han_gul). candidate는 r30. 같은 시험지, effort medium'
+  summary: '로드맵 H2: 보완 전 /han_gul로 새 문장 30개를 교정 (2회).'
+  findings:
+  - '본 세션의 Agent 호출. 비용은 토큰 환산 추정'
+  - '합격 기준(측정 전): 고침이 6/30 이상 늘고, 그대로 둠이 1개 넘게 줄지 않음'
+  cases:
+    han-gul-ioduk:
+      with: {n: 2, score: 0.65, core_score: 0.65, cost_usd: 0.137, sec: 17, errors: 0, graders: {고침: 9/30, 그대로 둠: 30/30}}
+- id: r30
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: '이 기록과 같은 커밋'
+  model: sonnet
+  judge: 없음 (결정론적 채점)
+  billing: subscription
+  cost_usd: 0.28
+  ablation: none
+  comparison: 'candidate(이오덕 저서로 보완한 han_gul). control은 r29'
+  summary: '로드맵 H2: 보완한 /han_gul로 같은 30문장을 교정 (2회).'
+  findings:
+  - '고침 9/30 → 29/30, 고치면 안 되는 문장은 두 판 모두 30/30'
+  - '놓친 하나: 「미래로의 여행」 (2회 중 1회)'
+  - '한계: 문장은 새로 지었지만 같은 규칙에서 나와, 규칙을 지키는지를 잰 것. 읽는 사람이 더 좋아하는지는 안 잼. sonnet만 돌림'
+  cases:
+    han-gul-ioduk:
+      with: {n: 2, score: 0.98, core_score: 0.98, cost_usd: 0.141, sec: 14, errors: 0, graders: {고침: 29/30, 그대로 둠: 30/30}}
