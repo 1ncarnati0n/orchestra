@@ -1,7 +1,7 @@
 {
   "name": "orchestra",
   "version": "0.7.1",
-  "description": "작업 지휘, 의도 확인, 프로젝트 에이전트 추천, 한국어 교정, 가르치기와 세션 넘기기",
+  "description": "작업 지휘, 의도 확인, 프로젝트 에이전트 추천, 한국어 교정, 가르치기",
   "hooks": "./.codex-plugin/hooks.json",
   "skills": "./codex-skills/"
 }

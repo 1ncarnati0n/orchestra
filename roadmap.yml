@@ -590,7 +590,7 @@ candidates:
     cost_est_usd: 0
     runs: [r31, r32, r39]
     result: "메모 내용 6/6, 실제 이어받기 숨긴 확인 10/10: 켬 · 끔 모두 같음"
-    decision: "이미 됨. 플러그인을 지울 때 빈자리를 메우는 명령으로만 둡니다 (사용자 결정)"
+    decision: "이미 됨. 만들어 재 봤지만 차이가 없어 명령을 뺐습니다 (사용자 결정)"
   - id: T1
     name: 가르치기 /teachMe와 깊게 묻기 /inYourOwnWords deep
     phase: later
@@ -685,3 +685,5 @@ log:
     note: "mattpocock 플러그인을 지울 준비 (사용자 결정): /teachMe · /handoff · /inYourOwnWords deep 추가. 셋 다 끔과 차이가 없어 '이미 됨'이고 대신할 명령으로만 둠. builder 규칙은 넣지 않음. API 비용 $0"
   - date: 2026-12-22
     note: "사용자 요청으로 실제 명령 · 여러 차례 대화로 다시 검증. 한 번짜리 시험의 '/teachMe 이미 됨' 판정을 뒤집어 채택. deep은 처음 판이 grilling보다 못해 고침. /handoff는 그대로 이미 됨. 2주 실사용 시험(evals/teach-me-direct/trial.md)이 끝날 때까지 병합과 mattpocock 끄기를 미룸. API 비용 $0"
+  - date: 2026-12-22
+    note: "/handoff 폐기 (사용자 결정): 실제 이어받기에서 켬 · 끔 모두 10/10. 측정 기록은 남김"
