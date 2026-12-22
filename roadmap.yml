@@ -533,7 +533,7 @@ candidates:
   - id: U1
     name: ux-researcher 폐기 · ux_verify는 시험 계획 규칙만 남기기
     phase: later
-    status: planned
+    status: testing
     sources: [policy]
     claim: "UX 지적은 기본 모델도 거의 다 하고, 끔과 갈리는 것은 시험 계획뿐입니다"
     hypothesis: "시험 계획 규칙만 남겨도 test-plan 점수는 그대로이고 비용이 줍니다"
@@ -542,9 +542,11 @@ candidates:
       case: ux-proposal-review · ux-researcher-review (직접 비교)
       graders: "test-plan · zebra-test-plan, 나머지 기존 채점"
       unmeasured: "큰 디자인 시스템 전체 검토"
-    pass_rule: 측정 전에 정합니다
+    pass_rule: "시험 계획 6점에서 2점 이상, 나머지 45점에서 3점 이상 떨어지지 않고 비용이 줄면 통과"
     cost_est_usd: 0
-    runs: []
+    runs: [r43, r44]
+    result: "시험 계획 줄인 판 6/6 · 지금 판 6/6 · 끔 0/6, 나머지는 모두 45/45. 비용 43% · 시간 절반 감소"
+    decision: "통과했습니다. 삭제는 사용자 승인을 기다립니다 (evals/ux-slim/slim.patch)"
   - id: N1
     name: 시키지 않은 테스트 · 문서 · 리팩터링 하지 않기 (최소 변경)
     phase: later
@@ -698,3 +700,5 @@ log:
     note: "A3 재검증: 처음 보는 주제로 구현까지 대화. 유지하되 '정한 말로 기존 화면 · 메일도 바꾼다'를 더함 (한 말로 맞음 2/4 → 4/4). '화면 말 우선' 문구는 다른 사례가 나빠져 버림. API 비용 $0"
   - date: 2026-12-22
     note: "N1 · N2 · N4: 규칙을 넣기 전에 지금 플러그인부터 잼(20회). 문제가 나오지 않아 셋 다 이미 됨. 스킬은 바꾸지 않음. API 비용 $0"
+  - date: 2026-12-22
+    note: "U1 측정: 줄인 판이 지금 판과 점수가 같고 비용이 43% 적음. 삭제는 승인 대기. 끔 판에 claude.ai 동기화 사본이 실리던 것을 찾아 끄는 법을 고치고 앞선 기록(r35 · r37 · r39 · r40)에 표시. API 비용 $0"

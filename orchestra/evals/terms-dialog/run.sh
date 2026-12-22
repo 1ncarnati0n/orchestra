@@ -5,7 +5,7 @@ H=$(cd "$(dirname "$0")" && pwd); W=$1/$2-$3$4; PD=${5:-$H/../..}; mkdir -p "$W"
 unset ANTHROPIC_API_KEY CLAUDECODE
 (cd "$W/repo" && git init -q && git add . && git -c user.name=t -c user.email=t@t commit -qm init)
 M='"mattpocock-skills@claude-plugins-official":false'; P="/orchestra:inYourOwnWords "
-if [ $3 = off ]; then EX=(--settings "{\"enabledPlugins\":{$M,\"orchestra@orchestra\":false}}"); P=""; else EX=(--settings "{\"enabledPlugins\":{$M}}" --plugin-dir "$PD"); fi
+[ $3 = off ] && { PD=$H/../_off-plugin; P=""; }; EX=(--settings "{\"enabledPlugins\":{$M}}" --plugin-dir "$PD")
 ask(){ local f=(--session-id "$1"); [ "$2" = r ] && f=(--resume "$1")
   (cd "$W/repo" && timeout 280 claude -p --model sonnet "${EX[@]}" "${f[@]}" --allowedTools Read Write Edit Glob Grep "Bash(ls *)" "Bash(cat *)" "Bash(python3 *)" "Bash(git status*)" "Bash(git diff*)" -- "$4" </dev/null >"$W/$3.md" 2>"$W/$3.err"); }
 snap(){ (cd "$W/repo" && git add -A && git -c user.name=t -c user.email=t@t commit -qm "$1" --allow-empty); }

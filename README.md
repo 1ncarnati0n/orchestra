@@ -28,7 +28,7 @@ orchestra는 Claude Code와 Codex의 본 세션을 **지휘자**로 만듭니다
 |---|---|
 | 버전 | **0.7.1** (릴리스 전) — [변경 기록](CHANGELOG.md) |
 | 구성 | 명령 5 · Claude가 쓰는 스킬 4 · 역할 에이전트 8 · SessionStart 훅 1 |
-| 검증 | 사례 35개 · 측정 45차례 · API $78.48 — [성능 지표](orchestra/evals/BENCHMARKS.md) |
+| 검증 | 사례 35개 · 측정 47차례 · API $78.48 — [성능 지표](orchestra/evals/BENCHMARKS.md) |
 | 로드맵 | 후보 28개 중 20개 판정 끝 (✅ 채택 8 · ☑️ 이미 됨 10 · ⏸️ 보류 2), 📝 8개 남음 — [로드맵](ROADMAP.md) |
 | 아직 못 잰 것 | 실제로 코드를 쓰는 병렬 군단(`team_build`), `/han_gul`이 고친 글을 사람이 더 좋아하는지 |
 
@@ -311,7 +311,7 @@ API 예산은 누적 $80에 이르면 멈추고 사용자에게 묻고, $90은 �
 | **README.md** (이 문서) | 처음 | 무엇이고 어떻게 쓰나, 검증 요약 |
 | [ROADMAP.md](ROADMAP.md) | 앞으로 무엇을 할지 | 한눈에(진행 · 예산) · 다음 후보 · 일하는 방식 · 후보 상세 · 출처 · 기록 |
 | [CHANGELOG.md](CHANGELOG.md) | 무엇이 바뀌었나 | 버전 목록 표, 버전별 변경과 그 버전의 성능 |
-| [BENCHMARKS.md](orchestra/evals/BENCHMARKS.md) | 숫자를 확인할 때 | 현재 성능 · 기능별 판정 · 사례 · 측정 45차례 상세 · 측정 방법과 한계 |
+| [BENCHMARKS.md](orchestra/evals/BENCHMARKS.md) | 숫자를 확인할 때 | 현재 성능 · 기능별 판정 · 사례 · 측정 47차례 상세 · 측정 방법과 한계 |
 
 README를 뺀 세 문서는 원본 YAML에서 자동으로 만듭니다. 고칠 때는 원본을 고친 뒤 `python3 scripts/render_docs.py`를 실행하세요(검사만 하려면 `--check`).
 

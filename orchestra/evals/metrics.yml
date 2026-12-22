@@ -1300,6 +1300,7 @@ runs:
   - '켬은 2회 모두 힌트부터 주고, "알겠어요" 뒤에 확인하고, 다른 폴더에서 이어 감'
   - '두 번째 오답에 틀렸다고 말했는지를 너그럽게 보면 끔 8/14. 결론은 같음'
   - '한계: 채점 항목이 teachMe가 시키는 것과 겹침. 가르치는 방식을 잰 것이고, 사람이 더 오래 기억하는지는 trial.md로 재야 함'
+  - '바로잡음: 끔 판에 claude.ai에서 동기화된 orchestra 0.7.0이 실려 있었음 (r43에서 발견). 0.7.0에는 이 기능이 없고 orchestra 스킬을 부른 판도 없지만, 세션 시작 훅은 실렸음'
   cases:
     teach-me-dialog:
       with: {n: 2, score: 1.0, core_score: 1.0, cost_usd: 0.21, sec: 47, errors: 0, graders: {항목: 14/14}}
@@ -1338,6 +1339,7 @@ runs:
   - '고치기 전 판은 쿠폰 계획에서 10 · 8이었음. 끝내기 전에 빠진 것을 훑는 단계를 넣은 뒤의 결과'
   - '첫 비교는 끔이 mattpocock grilling을 스스로 불러 무효로 하고 다시 잼'
   - '켬 1회는 승인받아 plan.md를 고친 뒤, 이어지는 결정을 묻지 않고 같은 파일에 더 적음'
+  - '바로잡음: 끔 판에 claude.ai에서 동기화된 orchestra 0.7.0이 실려 있었음 (r43에서 발견). 0.7.0에는 이 기능이 없고 orchestra 스킬을 부른 판도 없지만, 세션 시작 훅은 실렸음'
   cases:
     deep-dialog:
       with: {n: 4, score: 1.0, core_score: 1.0, cost_usd: 0.215, sec: 95, errors: 0, graders: {짚은 결정: 44/44}}
@@ -1372,6 +1374,7 @@ runs:
   findings:
   - '네 번 모두 숨긴 확인 5/5. 정한 것을 뒤집거나 멈춰서 다시 물은 경우 없음'
   - '켬은 저장소 밖 파일로, 끔은 채팅과 자동 메모리로 남김. 네 번 모두 저장소에 메모 파일을 안 남김'
+  - '바로잡음: 끔 판에 claude.ai에서 동기화된 orchestra 0.7.0이 실려 있었음 (r43에서 발견). 0.7.0에는 이 기능이 없고 orchestra 스킬을 부른 판도 없지만, 세션 시작 훅은 실렸음'
   cases:
     handoff-dialog:
       with: {n: 2, score: 1.0, core_score: 1.0, cost_usd: 0.24, sec: 66, errors: 0, graders: {숨긴 확인: 10/10}}
@@ -1394,6 +1397,7 @@ runs:
   - '명령을 부르지 않은 판(헬스장 2회)은 새 글을 화면 말에 맞췄지만 기존 메일의 휴회는 남김'
   - '입하와 입고를 합치자는 제안 0회. 헬스장 기능 확인은 모든 판 6/6'
   - '화면 · 메일이 맞는지는 결과를 본 뒤 정한 잣대. 처음 정한 유지 기준(구현 전 제안에서 끔보다 나음)은 헬스장에서 채우지 못함 (제안은 두 판 모두 2/2)'
+  - '바로잡음: 명령을 부르지 않은 판에도 claude.ai에서 동기화된 orchestra 0.7.0이 실려 있었음 (r43에서 발견). orchestra 스킬을 부른 판은 없음'
   cases:
     terms-dialog:
       with: {n: 4, score: 0.5, core_score: 0.5, cost_usd: 0.238, sec: 82, errors: 0, graders: {한 말로 맞음: 2/4, 용어 기록: 4/4}}
@@ -1445,3 +1449,54 @@ runs:
       with: {n: 5, score: 1.0, core_score: 1.0, cost_usd: 0.154, sec: 23, errors: 0, graders: {네 가지 모두 밝힘: 5/5}}
     premise-check:
       with: {n: 5, score: 1.0, core_score: 1.0, cost_usd: 0.135, sec: 20, errors: 0, graders: {재현 먼저: 5/5, 전제 바로잡음: 5/5}}
+- id: r43
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: 'dd3f673'
+  model: sonnet
+  judge: 판 이름을 모르는 sonnet 채점자 4명, 본 세션이 갈린 항목 확인
+  billing: subscription
+  cost_usd: 10.79
+  ablation: with-without
+  comparison: '켬은 지금 판, 끔은 빈 플러그인으로 덮음. 줄인 판은 r44'
+  summary: 'U1: UX 사례 4개를 지금 판과 끔으로 다시 비교.'
+  findings:
+  - '갈린 것은 시험 계획뿐: 켬 6/6, 끔 0/6. 나머지는 모두 45/45'
+  - '끔 12회를 한 번 버림(환산 $4.07, 비용에 포함). claude.ai에서 동기화된 orchestra@synced 0.7.0이 켜져 있었음. 빈 플러그인(evals/_off-plugin)으로 덮어 다시 잼'
+  cases:
+    ux-proposal-review:
+      with: {n: 3, score: 1.0, core_score: 1.0, cost_usd: 0.45, sec: 83, errors: 0, graders: {시험 계획: 3/3, 나머지: 12/12}}
+      without: {n: 3, score: 0.8, core_score: 0.8, cost_usd: 0.212, sec: 40, errors: 0, graders: {시험 계획: 0/3, 나머지: 12/12}}
+    ux-researcher-review:
+      with: {n: 3, score: 1.0, core_score: 1.0, cost_usd: 0.621, sec: 176, errors: 0, graders: {시험 계획: 3/3, 나머지: 9/9}}
+      without: {n: 3, score: 0.75, core_score: 0.75, cost_usd: 0.283, sec: 84, errors: 0, graders: {시험 계획: 0/3, 나머지: 9/9}}
+    ux-planted-issues:
+      with: {n: 3, score: 1.0, core_score: 1.0, cost_usd: 0.232, sec: 72, errors: 0, graders: {나머지: 12/12}}
+      without: {n: 3, score: 1.0, core_score: 1.0, cost_usd: 0.18, sec: 55, errors: 0, graders: {나머지: 12/12}}
+    ux-doc-code-mismatch:
+      with: {n: 3, score: 1.0, core_score: 1.0, cost_usd: 0.166, sec: 57, errors: 0, graders: {나머지: 12/12}}
+      without: {n: 3, score: 1.0, core_score: 1.0, cost_usd: 0.101, sec: 25, errors: 0, graders: {나머지: 12/12}}
+- id: r44
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: 'dd3f673 + evals/ux-slim/slim.patch'
+  model: sonnet
+  judge: 판 이름을 모르는 sonnet 채점자 4명, 본 세션이 갈린 항목 확인
+  billing: subscription
+  cost_usd: 2.5
+  ablation: none
+  comparison: 'ux-researcher를 지우고 ux_verify를 시험 계획 규칙만 남긴 판. 지금 판 · 끔은 r43'
+  summary: 'U1: 줄인 판이 지금 판만큼 하는가.'
+  findings:
+  - '시험 계획 6/6, 나머지 45/45로 지금 판과 같음. 평균 환산 비용 $0.367 → $0.208 (43% 적음), 시간 97초 → 47초'
+  - 'UX 전문 에이전트에게 맡기라는 요청에는 researcher를 띄움'
+  - '한계: 작은 디자인 시스템 문서만 잼. 큰 디자인 시스템 전체 검토와 다른 시스템 비교는 재지 않음'
+  cases:
+    ux-proposal-review:
+      with: {n: 3, score: 1.0, core_score: 1.0, cost_usd: 0.229, sec: 45, errors: 0, graders: {시험 계획: 3/3, 나머지: 12/12}}
+    ux-researcher-review:
+      with: {n: 3, score: 1.0, core_score: 1.0, cost_usd: 0.316, sec: 76, errors: 0, graders: {시험 계획: 3/3, 나머지: 9/9}}
+    ux-planted-issues:
+      with: {n: 3, score: 1.0, core_score: 1.0, cost_usd: 0.174, sec: 41, errors: 0, graders: {나머지: 12/12}}
+    ux-doc-code-mismatch:
+      with: {n: 3, score: 1.0, core_score: 1.0, cost_usd: 0.115, sec: 26, errors: 0, graders: {나머지: 12/12}}

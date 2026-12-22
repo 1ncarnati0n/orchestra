@@ -3,7 +3,7 @@
 set -u
 H=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$H/../../.." && pwd); W=$1/$2-$3$4; mkdir -p "$W"/{home,A}
 export CLAUDE_CONFIG_DIR=${CLAUDE_CONFIG_DIR:-$HOME/.claude} HOME=$W/home; unset ANTHROPIC_API_KEY CLAUDECODE
-EX=(); [ "$3" = new ] && EX=(--plugin-dir "$ROOT/orchestra")
+EX=(); [ "$3" = new ] && EX=(--plugin-dir "$ROOT/orchestra"); [ "$3" = off ] && EX=(--plugin-dir "$ROOT/orchestra/evals/_off-plugin")
 # matt가 아닌 판은 mattpocock을 끈다. 켜 두면 Claude가 grilling을 스스로 불러 비교가 오염된다.
 [ "$3" != matt ] && EX+=(--settings '{"enabledPlugins":{"mattpocock-skills@claude-plugins-official":false}}')
 ask(){ local f=(--session-id "$1"); [ "$2" = r ] && f=(--resume "$1")

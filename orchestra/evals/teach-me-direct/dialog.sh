@@ -5,7 +5,7 @@ ROOT=$(cd "$(dirname "$0")/../../.." && pwd); W=$1/$2$3; mkdir -p "$W"/{home,A,B
 export CLAUDE_CONFIG_DIR=${CLAUDE_CONFIG_DIR:-$HOME/.claude} HOME=$W/home
 unset ANTHROPIC_API_KEY CLAUDECODE
 case $2 in new) P="/orchestra:teachMe ";; matt) P="/mattpocock-skills:teach ";; off) P="";; esac
-EX=(); [ "$2" = new ] && EX=(--plugin-dir "$ROOT/orchestra")
+EX=(); [ "$2" = new ] && EX=(--plugin-dir "$ROOT/orchestra"); [ "$2" = off ] && EX=(--plugin-dir "$ROOT/orchestra/evals/_off-plugin")
 ask(){ # 폴더 세션id 새로/이어서 이름 말
   local f=(--session-id "$2"); [ "$3" = r ] && f=(--resume "$2")
   (cd "$W/$1" && timeout 150 claude -p --model sonnet "${EX[@]}" "${f[@]}" --add-dir "$HOME" --allowedTools Read Write Edit Glob Grep "Bash(ls *)" "Bash(mkdir *)" "Bash(cat *)" -- "$5" </dev/null >"$W/$4.md" 2>"$W/$4.err"); }
