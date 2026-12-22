@@ -34,7 +34,8 @@ def check(home):
     root = Path(plugin["installedPath"])
     claude = json.loads((root / ".claude-plugin/plugin.json").read_text())
     assert plugin["version"] == claude["version"]
-    expected = {"cue", "han-gul", "in-your-own-words", "to-me-my-agents"}
+    expected = {"cue", "han-gul", "in-your-own-words", "to-me-my-agents",
+                "teach-me"}
     for name in expected:
         skill = root / "codex-skills" / name / "SKILL.md"
         links = re.findall(r"\]\(([^)]+)\)", skill.read_text())

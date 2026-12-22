@@ -1,0 +1,1 @@
+{"name":"orchestra","version":"0.0.0","description":"끔 판을 만들 때 쓰는 빈 플러그인. --plugin-dir로 덮으면 claude.ai에서 동기화된 사본(orchestra@synced)까지 꺼진다."}

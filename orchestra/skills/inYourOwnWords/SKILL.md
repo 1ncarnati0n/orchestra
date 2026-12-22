@@ -1,7 +1,7 @@
 ---
 name: inYourOwnWords
-description: 오케스트레이터와 에이전트가 사용자의 의도를 제대로 알아들었는지 확인한다. 본 세션이 목표 · 문제 · 성공 기준을 자기 말로 다시 말해 사용자에게 고치게 하고, 확인된 '의도 카드'를 에이전트 브리프에 넣어 에이전트의 이해가 어긋나지 않았는지 검사한다. 사용자가 /inYourOwnWords로 부를 때, 또는 orchestra 절차(cue · team_build)가 의도 확인이나 에이전트 다시 말하기 검사를 요구할 때 쓴다. 그 밖에 스스로 부르지 않는다.
-argument-hint: "[확인할 일 | agents]"
+description: 오케스트레이터와 에이전트가 사용자의 의도를 제대로 알아들었는지 확인한다. 본 세션이 목표 · 문제 · 성공 기준을 자기 말로 다시 말해 사용자에게 고치게 하고, 확인된 '의도 카드'를 에이전트 브리프에 넣어 에이전트의 이해가 어긋나지 않았는지 검사한다. deep이면 계획의 결정거리를 남김없이 묻는다. 사용자가 /inYourOwnWords로 부를 때, 또는 orchestra 절차(cue · team_build)가 의도 확인이나 에이전트 다시 말하기 검사를 요구할 때 쓴다. 그 밖에 스스로 부르지 않는다.
+argument-hint: "[확인할 일 | deep <계획> | agents]"
 ---
 
 # In Your Own Words
@@ -9,11 +9,12 @@ argument-hint: "[확인할 일 | agents]"
 대상: $ARGUMENTS
 
 - 비어 있거나 일이 적혀 있으면 → **A. 본 세션 확인**
+- `deep`으로 시작하면 → **C. 깊게 묻기**
 - `agents`면 → **B. 에이전트 확인**
 
 > 바탕: Lauren Tan(@poteto)의 pstack `/in-your-own-words` (MIT) — "Restate in your own words what you think the user's goals are and what problem they're trying to solve." 이 스킬은 거기에 성공 기준 · 가정 표시 · 의도 카드 · 에이전트 어긋남 검사를 더했다.
 
-질문을 퍼붓지 않는다. **먼저 내 말로 다시 말하고, 사용자가 고치게 한다.** 고치는 것이 답하는 것보다 싸다.
+A에서는 질문을 퍼붓지 않는다. **먼저 내 말로 다시 말하고, 사용자가 고치게 한다.** 고치는 것이 답하는 것보다 싸다.
 
 ## A. 본 세션 확인
 
@@ -22,7 +23,7 @@ argument-hint: "[확인할 일 | agents]"
 - 사용자의 말을 되풀이하지 않는다. 베껴 쓰면 이해했는지 드러나지 않는다. 내 말로, 한 단계 깊게 쓴다: 왜 이걸 원하는지, 무엇이 불편해서인지.
 
 ### 2. 다시 말하기
-Terms: only when the request or the repo actually names one concept in different ways (screen vs code/DB vs messages), add a line to the restatement: list each name with its file, and propose one term to standardize on, as a glossary entry the user approves. Do not write the glossary before confirmation. If names are consistent, say nothing about terms. Reply in the user's language.
+Terms: only when the request or the repo actually names one concept in different ways (screen vs code/DB vs messages), add a line to the restatement: list each name with its file, and propose one term to standardize on, as a glossary entry the user approves. Include in the plan changing the existing screen and message text to that term, so users never see two words for one thing; code and DB names stay. Do not write the glossary before confirmation. If names are consistent, say nothing about terms. Reply in the user's language.
 
 아래 형식으로 쓴다. 각 줄에 출처를 붙인다: `[말함]` 사용자가 말함 · `[추론]` 내가 짐작함 · `[확인]` 직접 찾아 확인함.
 
@@ -64,7 +65,7 @@ Terms: only when the request or the repo actually names one concept in different
 에이전트가 일을 사용자 의도와 다르게 알아들었는지 검사한다. 의도 카드가 없으면 A부터 한다.
 
 ### 띄우기 전 (비싼 조각)
-되돌리기 어렵거나 opus · high 이상인 조각은 두 단계로 띄운다.
+되돌리기 어렵거나 opus로 구현하는 조각은 두 단계로 띄운다.
 1. 브리프 끝에 붙인다: "아직 일하지 마라. 먼저 네 말로 다시 말하고 멈춰라: 네 조각의 목표, 그것이 사용자 목표에 어떻게 이어지는지, 성공 기준, 하지 않을 것, 네가 한 가정."
 2. 돌아온 다시 말하기를 의도 카드와 견준다 (아래 판정). 맞으면 SendMessage로 "확인됨, 진행해"를 보낸다. 어긋나면 어긋난 점을 고쳐 보내고 다시 말하게 한다.
 
@@ -84,3 +85,20 @@ Terms: only when the request or the repo actually names one concept in different
 - **어긋남**: 목표나 성공 기준이 다르다 → 멈추고 브리프를 고쳐 다시 맡긴다. 결과물은 믿지 않는다.
 
 같은 오해가 여러 에이전트에서 나오면 브리프나 의도 카드가 모호한 것이다. 에이전트 탓을 하지 말고 카드를 고치고, 필요하면 사용자에게 묻는다.
+
+## C. 깊게 묻기 (`/inYourOwnWords deep`)
+
+Use only when the user asks for it: they want a plan or decision tested until nothing is assumed. The three-question limit in A does not apply here.
+
+1. Look up every fact yourself first (files, docs, commands). Ask the user only for decisions.
+2. Restate the plan in two or three lines, then list the open decisions as a tree: which ones hang on others.
+3. Work in rounds. Each round asks **every decision that is answerable now**, and holds back any that depends on an answer still open; name those in one line. Number each question and give a recommendation worded so that "네" accepts it:
+   ```
+   **Q1. <결정>** — <왜 중요한지, 고를 수 있는 것>
+   → 추천: <안> (<이유>)
+   ```
+4. Update the tree from the answers and ask the next round. Challenge an answer that conflicts with an earlier one or with the code. Do not let recommendations grow the scope: prefer the smallest plan that meets the goal.
+5. Before stopping, sweep for what neither the plan nor the answers cover: who may do it and what is recorded, limits and quantities, two people or two requests at the same time, failure halfway, undo or cancel later, edge values, people and data that already exist. Ask what matters in one last round. A choice you would otherwise settle silently as a "remaining assumption" belongs here.
+6. Stop when no decision is left. Then write the 의도 카드 from A and wait for confirmation. Do not edit files before that.
+
+> C의 라운드 방식은 Matt Pocock의 `grilling`(MIT)을 바탕으로 했다.

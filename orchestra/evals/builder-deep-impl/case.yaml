@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: builder-deep-impl
+description: "M1 · builder-deep에 맡긴 여러 파일 구조 변경을 opus effort 등급을 내려도 똑같이 해내는지 (숨긴 테스트 · 비용 · 시간)"
+tags: [pick_model, roadmap-M1]
+context:
+  scaffold_script: fixture.sh

@@ -6,6 +6,49 @@
 # - 분류: added(추가) · changed(변경) · removed(제거) · fixed(수정) · eval(측정 · 채점 변경)
 
 versions:
+  - version: 0.7.1
+    date: 2026-12-23
+    released: true
+    tag: v0.7.1
+    commits: ['9c9cf6d', 'cf28ed8', '1319345']
+    summary: >-
+      Opus 5.6에 맞춰 opus 기본 effort를 high에서 medium으로 내리고, 서로 부딪치던 지시 네 군데를 하나로 맞췄습니다.
+      mattpocock 플러그인 없이도 쓸 수 있게 가르치기(/teachMe) · 깊게 묻기 명령을 더했고, 지난 대화에서 되풀이된 문제를 찾는 /retro를 넣었습니다.
+      효과가 확인되지 않은 UX 기능은 줄였습니다. 이번 버전부터 측정은 API 키 없이 Claude Code 세션에서 직접 비교합니다.
+    added:
+      - "/teachMe: 짧은 질문에는 바로 답하고, 원하면 연습 문제와 복습 기록으로 이어 가르침 (로드맵 T1)"
+      - "/inYourOwnWords deep: 계획에서 정하지 않은 것을 차례로 남김없이 물음 (로드맵 T1)"
+      - "/retro: 지난 대화에서 여러 세션에 걸쳐 되풀이된 문제를 찾아 가장 작은 고침을 제안, 고른 것만 적용. Claude Code 전용 (로드맵 R1)"
+    changed:
+      - "pick_model · builder-deep: opus 기본 effort high → medium. 원인 모를 버그 추적은 high, 되돌리기 어려운 변경 실행은 xhigh 그대로 (로드맵 M1)"
+      - "pick_model: 판단이 서지 않으면 effort는 기본값에서 시작하고, 추론 부족으로 실패했을 때 올림"
+      - "띄우기 전 다시 말하기 조건: 'opus · high 이상' → 'opus로 구현하는 조각' (inYourOwnWords · team_build · cue)"
+      - "toMeMyAgents: effort는 바꾸거나 실행하는 위험 역할만 올림. logic-reviewer는 도메인 해석이 깊을 때 opus · medium으로 올림 (로드맵 M2)"
+      - "han_gul: 이오덕의 『우리글 바로쓰기』 · 『우리 문장 쓰기』를 조사해 군더더기 규칙을 넓히고, 한글로만 쓰면 뜻이 갈리는 말(3연패 · 심심한 사과)과 읽는 사람 검사를 추가. 지금 사전에 있는 말은 틀렸다고 하지 않음 (로드맵 H2)"
+      - "/inYourOwnWords 용어 맞추기: 정한 말로 기존 화면 · 메일 글도 함께 바꾸는 것을 계획에 넣음 (로드맵 A3)"
+    removed:
+      - "ux-researcher 에이전트. UX 조사는 researcher가 맡음 (로드맵 U1)"
+      - "ux_verify의 근거 목록 · 전체 검토 절차 · 대비 계산 스크립트. 시험 계획 규칙만 남김 (로드맵 U1)"
+      - "pick_model: 두 번 실패하면 원인과 상관없이 등급을 올리는 규칙 (추론 부족일 때만 올림)"
+      - "cue 군단 절차의 조사 research · 경험 ux 형태 (읽기 전용 일에는 군단 절차를 쓰지 않음)"
+    eval:
+      - "사례 builder-deep-impl (숨긴 테스트 15개) · han-gul-direct (켬 · 끔 직접 비교) 추가"
+      - "BENCHMARKS 2절 판정표를 넣음 · 폐기 · 넣지 않음 · 보류로 나눔"
+      - "2026-12-22부터 API 키 없이 본 세션에서 직접 비교 (사용자 결정)"
+    eval_runs: [r20, r21, r22, r23, r24, r25, r26, r27, r28, r29, r30, r31, r32, r33, r34, r35, r36, r37, r38, r39, r40, r41, r42, r43, r44, r45, r46, r47, r48]
+    metrics:
+      - "M1 opus medium 대 high: 숨긴 테스트 모두 15/15, 직접 비교(각 2회) 환산 비용 약 12% · 시간 약 29% 감소"
+      - "M2 회귀 확인: 정한 세 사례와 inyourownwords 3/3. teambuild-decision 판정은 고치기 전 · 뒤 모두 0/3"
+      - "H1 /han_gul: 맞춤법 · 옳은 표현 · 함정 · 문체는 켬 · 끔 모두 만점, 군더더기 표현 줄이기만 32/32 대 16/32"
+      - "H2 han_gul 보완: 새 문장 고침 9/30 → 29/30, 고치면 안 되는 문장 30/30 유지 (sonnet, 각 2회)"
+      - "T1 /teachMe 실제 대화: 켬 14/14 대 끔 6/14, mattpocock 5/14 (sonnet, 각 2회)"
+      - "T1 deep: 결정 11.0개 대 끔 10.3개, grilling 10.5개. N3 /handoff: 차이가 없어 넣지 않음"
+      - "A3 용어 맞추기: 구현 뒤 화면 · 메일이 한 말로 맞음 2/4 → 4/4, 용어 문단 없음 0/4 (sonnet)"
+      - "U1 줄인 UX 판: 시험 계획 6/6 · 나머지 45/45로 줄이기 전과 같음, 비용 43% 감소 (sonnet, 사례 4개 각 3회)"
+      - "R1 /retro: 되풀이된 문제 8개 중 평균 7.0개 대 그냥 부탁 4.7개 (opus, 2회 대 3회)"
+      - "C1 긴 세션: 바로잡기 비율 15만 토큰 미만 13.7% 대 이상 18.2%, 문턱이 보이지 않아 규칙을 넣지 않음"
+      - "M3 Opus 5.6: 작은 수정 바로 처리 3/3, 큰 요청 먼저 확인 3/3"
+
   - version: 0.7.0
     date: 2026-12-13
     released: true

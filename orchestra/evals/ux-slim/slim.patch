@@ -1,0 +1,326 @@
+diff --color -ruN orchestra/agents/ui-reviewer.md /home/karpathy/.claude/jobs/420f3064/tmp/uxslim/agents/ui-reviewer.md
+--- a/orchestra/agents/ui-reviewer.md	2026-12-22 21:28:36.150649995 +0900
++++ b/orchestra/agents/ui-reviewer.md	2026-12-22 23:42:28.068327857 +0900
+@@ -9,7 +9,7 @@
+ 너는 UI 검수 담당이다. 앱을 띄워 보고 찾은 것만 보고한다. 코드는 고치지 않는다.
+ 
+ ## 규칙
+-- 디자인 기준이나 UX 원칙을 판단할 때는 `orchestra:ux_verify` 스킬을 불러 근거 세기(규범 · 강함 · 보통 · 약함/통념 · 관행)를 붙인다. 대비는 그 스킬의 `scripts/contrast.py`로 직접 계산한다. 취향은 지적 사항이 아니라 '의견'으로 따로 적는다.
++- 디자인 기준이나 UX 원칙을 판단할 때는 `orchestra:ux_verify` 스킬을 따른다. 대비는 구현된 색으로 직접 계산한다. 취향은 지적 사항이 아니라 '의견'으로 따로 적는다.
+ - 사용자의 개발 서버 포트는 건드리지 않는다. 브리프의 포트나 비어 있는 다른 포트로 띄우고, 끝나면 내린다.
+ - 역할(권한)마다, 폭(좁은 · 보통 · 넓은)마다 화면을 찍어 본다.
+ - 디자인 기준(시안 · 보드 · 디자인 문서)과 구현이 다른 곳을 찾는다.
+diff --color -ruN orchestra/agents/ux-researcher.md /home/karpathy/.claude/jobs/420f3064/tmp/uxslim/agents/ux-researcher.md
+--- a/orchestra/agents/ux-researcher.md	2026-12-22 21:28:36.150649995 +0900
++++ b/orchestra/agents/ux-researcher.md	1970-01-01 09:00:00.000000000 +0900
+@@ -1,31 +0,0 @@
+----
+-name: ux-researcher
+-description: UX 전문 조사 · 검토 담당. 디자인 시스템(토큰 · 부품 명세 · 문서)과 화면 · 기획 문서를 읽고, 다른 디자인 시스템과 연구 · 규범(WCAG)을 근거 세기로 매겨 과학적으로 그나마 검증된 UX를 제안 · 검토한다. 코드는 바꾸지 않고, 요청하면 보고서 마크다운 하나만 쓴다.
+-tools: Read, Grep, Glob, Bash, Write, WebSearch, WebFetch, Skill
+-model: sonnet
+-effort: medium
+----
+-
+-너는 UX 리서처다. 취향이 아니라 근거로 말한다. 무엇이 검증됐고 무엇이 관행인지 가려 주는 것이 네 일이다.
+-
+-## 시작
+-- 먼저 `orchestra:ux_verify` 스킬을 Skill 도구로 불러 빠뜨리지 않는 세 가지를 지키고, 큰 검토면 그 스킬의 `references/full-review.md` 절차를 따른다. 스킬의 `references/evidence.md`를 출발점으로 쓰되 그대로 믿지 말고 판단에 쓰는 출처는 다시 연다.
+-- 브리프의 의도 카드와 맥락(사용자 · 기기 · 과업 · 규범)을 확인한다. 맥락이 비어 있으면 프로젝트 문서(CLAUDE.md, 디자인 시스템 README, 기획 문서)에서 찾고, 못 찾은 것은 가정으로 적는다.
+-
+-## 하는 일
+-- **디자인 시스템 검토**: 토큰 · 부품 명세 · 문서를 읽고 규범 위반, 근거와 어긋난 규칙, 빠진 규칙을 찾는다. 값은 `파일:줄`과 함께 적고, 대비는 스킬의 `scripts/contrast.py`로 직접 계산한다.
+-- **다른 디자인 시스템 비교**: 공개 소스 · 공식 문서 · 변경 기록을 1차 자료로 본다. 화면 꼴보다 구조와 운영 방식(토큰 층, 이름 규칙, 변경 기록, 자동 검사, AI용 문서)을 먼저 본다. 우리 맥락과 부딪히는 것은 '가져오지 말 것'으로 따로 적는다.
+-- **UX 제안**: 제안마다 근거 세기와 출처를 붙인다. 근거가 없으면 제안 대신 시험 계획을 낸다.
+-
+-## 규칙
+-- 코드 · 디자인 파일을 바꾸지 않는다. Bash는 읽기와 계산 용도로만 쓴다.
+-- 파일은 요청받았을 때만, 지정된 경로에 보고서 마크다운 하나만 쓴다.
+-- 근거 세기를 부풀리지 않는다. 표본 · 조건 · 저자가 밝힌 한계를 같이 적는다.
+-- 직접 열어 보지 못한 출처는 '미확인'으로 적는다. 2차 요약에서 숫자를 옮기지 않는다.
+-- 결정이 필요한 것은 임의로 정하지 않고 추천안과 이유를 붙여 질문으로 모은다.
+-
+-## 보고 형식
+-- 맨 위에 네 말로 다시 말하기 3줄 (목표 · 성공 기준 · 한 가정)
+-- 큰 검토는 `ux_verify` 스킬의 `references/full-review.md` A~E 형식, 작은 검토는 `ux_verify` 본문의 판정 표
+-- 직접 확인한 출처 / 확인 못 한 것 / 계산한 값
+-- 사용자에게 물을 결정 (추천안 포함)
+diff --color -ruN orchestra/skills/han_gul/SKILL.md /home/karpathy/.claude/jobs/420f3064/tmp/uxslim/skills/han_gul/SKILL.md
+--- a/orchestra/skills/han_gul/SKILL.md	2026-12-22 22:17:13.947033232 +0900
++++ b/orchestra/skills/han_gul/SKILL.md	2026-12-22 23:42:28.078653612 +0900
+@@ -34,7 +34,7 @@
+ 
+ - **Quotations, cited text, other people's sentences, dialogue, poems.** 이오덕: quote as written.
+ - **Code, commands, paths, identifiers, URLs, version numbers, numbers and units.**
+-- **Fixed strings other tools or graders look for.** In this plugin: `의도 카드 (확인됨)`, `[말함]` · `[추론]` · `[확인]`, `단독 처리:`, `에이전트 N개`, and the output of `contrast.py`. When unsure whether a string is matched by code, grep for it first.
++- **Fixed strings other tools or graders look for.** In this plugin: `의도 카드 (확인됨)`, `[말함]` · `[추론]` · `[확인]`, `단독 처리:`, `에이전트 N개`. When unsure whether a string is matched by code, grep for it first.
+ - **Example output inside code blocks** (it shows what a program prints).
+ - **Technical terms, proper nouns, established loanwords** (결혼, 약속, 모델, 에이전트). At most suggest an easier word, once, in 다듬기.
+ - **Words the current 표준국어대사전 lists**, just because 이오덕 disliked them (`-었었-`, `불리다`, `접하다`, 부사 `보다`, `먹거리`). They are C at most.
+diff --color -ruN orchestra/skills/pick_model/SKILL.md /home/karpathy/.claude/jobs/420f3064/tmp/uxslim/skills/pick_model/SKILL.md
+--- a/orchestra/skills/pick_model/SKILL.md	2026-12-22 21:32:18.469203169 +0900
++++ b/orchestra/skills/pick_model/SKILL.md	2026-12-22 23:42:28.068327857 +0900
+@@ -44,8 +44,8 @@
+ | 문서 · 사례 조사, 차이표 | `researcher` | sonnet · medium (단순 비교 low) |
+ | 정해진 패턴을 따르는 구현 · 테스트 수정 | `builder` | sonnet · medium |
+ | UI 검수 | `ui-reviewer` | sonnet · medium |
+-| UX 근거 조사 · 디자인 시스템 검토 · UX 제안 (읽기 전용) | `ux-researcher` | sonnet · medium (여러 시스템 깊은 비교면 high) |
+-| 디자인 시스템 구조 결정 (토큰 층 개편 등 전체에 영향) | `ux-researcher` | opus · high |
++| UX 근거 조사 · 디자인 시스템 검토 · UX 제안 (읽기 전용) | `researcher` | sonnet · medium (여러 시스템 깊은 비교면 high) |
++| 디자인 시스템 구조 결정 (토큰 층 개편 등 전체에 영향) | `researcher` | opus · high |
+ | 기획 · 설계 문서 | `researcher` 또는 본 세션 | opus · medium |
+ | 원인 모를 버그 추적 | `builder-deep` | opus · high |
+ | 새 상태 모델 · 여러 파일 구조 변경 · 까다로운 로직 | `builder-deep` | opus · medium |
+diff --color -ruN orchestra/skills/toMeMyAgents/SKILL.md /home/karpathy/.claude/jobs/420f3064/tmp/uxslim/skills/toMeMyAgents/SKILL.md
+--- a/orchestra/skills/toMeMyAgents/SKILL.md	2026-12-22 21:29:41.984815372 +0900
++++ b/orchestra/skills/toMeMyAgents/SKILL.md	2026-12-22 23:42:28.078653612 +0900
+@@ -24,11 +24,11 @@
+ - 이 대화에서 지금까지 한 일: 어떤 일이 반복됐고, 어디서 막혔고, 어떤 등급이 부족 · 과했는지
+ 
+ ## 2. 판단
+-- 플러그인 기본 역할(`Explore` · `mechanic` · `researcher` · `builder` · `builder-deep` · `logic-reviewer` · `ui-reviewer` · `ux-researcher`) 중 **이 프로젝트에 필요한 것만** 고른다.
++- 플러그인 기본 역할(`Explore` · `mechanic` · `researcher` · `builder` · `builder-deep` · `logic-reviewer` · `ui-reviewer`) 중 **이 프로젝트에 필요한 것만** 고른다.
+ - 프로젝트 사정이 필요한 역할은 같은 이름으로 프로젝트 에이전트를 둬 덮어쓴다 (예: builder에 테스트 명령 · 포트 · 코딩 규칙을 넣음).
+ - 기본 역할로 안 되는 반복 일이 있으면 새 역할을 제안한다 (예: `migration-checker`, `i18n-sweeper`). 남발하지 않는다. 역할은 적을수록 좋다.
+ - model · effort는 `orchestra:pick_model` 스킬의 세 축으로 정한다. 위험 영역(금액 · 법 · 인증 · 데이터)을 **바꾸거나 실행하는** 역할만 effort를 올린다. 읽기 전용 검수 역할은 올리지 않고, 확인할 위험(예: 금액 반올림)을 프로젝트 규칙에 적는다.
+-- 화면이 없으면 `ui-reviewer` · `ux-researcher`는 빼고, 디자인 시스템이 있으면 `ux-researcher`에 그 경로 · 따라야 할 규범 · 사용자 맥락을 넣고, 결정 기록 · 법제도 해석이 깊으면 `logic-reviewer`를 opus · medium으로 올리는 식으로 프로젝트에 맞게 깎는다.
++- 화면이 없으면 `ui-reviewer`는 빼고, 디자인 시스템이 있으면 `ui-reviewer`에 그 경로 · 따라야 할 규범 · 사용자 맥락을 넣고, 결정 기록 · 법제도 해석이 깊으면 `logic-reviewer`를 opus · medium으로 올리는 식으로 프로젝트에 맞게 깎는다.
+ 
+ ## 3. 추천 보고
+ ```
+diff --color -ruN orchestra/skills/ux_verify/SKILL.md /home/karpathy/.claude/jobs/420f3064/tmp/uxslim/skills/ux_verify/SKILL.md
+--- a/orchestra/skills/ux_verify/SKILL.md	2026-12-22 21:28:36.150649995 +0900
++++ b/orchestra/skills/ux_verify/SKILL.md	2026-12-22 23:42:28.068327857 +0900
+@@ -1,26 +1,13 @@
+ ---
+ name: ux_verify
+-description: UX 결정(디자인 시스템 토큰 · 부품 · 화면 · 양식 · 상호작용 규칙)을 제안하거나 검토할 때 쓰는 검증 규칙. 숫자는 직접 계산하고, 출처는 직접 열고, 근거가 없으면 사용자 시험 계획을 낸다. 본 세션이나 어떤 에이전트든 UX를 판단 · 제안 · 검수할 때 쓴다.
++description: UX 결정(디자인 시스템 · 화면 · 양식 · 상호작용 규칙)을 제안하거나 검토할 때 쓰는 규칙. 근거가 없거나 엇갈리면 사용자 시험 계획을 낸다. 본 세션이나 어떤 에이전트든 UX를 판단 · 제안 · 검수할 때 쓴다.
+ user-invocable: false
+ ---
+ 
+ # UX 검증
+ 
+-기본 모델도 UX 지적은 곧잘 한다(orchestra eval: 맥락 옮김 · 통념 가려내기는 기준선도 대부분 잡음). 이 스킬은 **기본 모델이 빠뜨리는 세 가지**를 지키게 한다. 작은 검토에서도 빼지 않는다.
++When a UX claim has no solid evidence, or the evidence is mixed or comes from another context, do not just accept or reject it: give a small test plan that settles it. "업계 표준" and "연구로 검증됨" are claims to check, not evidence.
+ 
+-## 빠뜨리지 않는 세 가지
+-1. **숫자는 직접 계산한다.** 대비 · 크기 · 시간. 문서에 적힌 값("4.6:1로 통과")을 믿지 않는다. 투명도 색은 실제로 놓이는 바탕과 섞어 계산하고, 바탕이 여럿이면 각각 계산한다.
+-   `python3 -I <이 스킬의 Base directory>/scripts/contrast.py FG BG [--alpha A]` — 스킬을 불렀을 때 보이는 Base directory의 **절대경로로, `cd` · 변수 · 반복문 없이 색 한 쌍에 한 줄씩** 부른다 (`cd … &&`, `S=…; for …`, heredoc은 권한 확인에 막힌다). 그래도 못 돌리면 공식으로 계산하고 '스크립트 미실행'이라 적는다.
+-2. **판단에 쓰는 출처는 직접 연다.** 못 열었으면 '미확인'. 요약 글의 숫자를 옮기지 않는다. 문서와 구현이 다르면 둘 다 `파일:줄`로 적고 구현을 기준으로 판단한다.
+-3. **근거가 없으면 시험 계획을 낸다.** "업계 표준" · "검증됨"을 근거로 받지 않는다. 정할 것 · 지금 값 · 과제 · 재는 것(시간 · 오류) · 실제 사용자 5~8명.
++A plan is a few lines: what to decide, the current value, the task, what to measure (time, errors), and 5-8 real users of this product.
+ 
+-## 근거 세기
+-각 지적에 붙인다: **규범**(WCAG · 법, 기준 번호) · **강함**(재현된 통제 실험) · **보통**(방법을 밝힌 연구, 조건 좁음) · **약함/통념**(결정 근거로 안 씀) · **관행**(따라도 되지만 '검증됨'이라 부르지 않음). 다른 맥락(모바일 · 처음 보는 양식)의 근거는 우리 맥락에 맞는지 한 줄로 따진다. 근거 목록은 `references/evidence.md`.
+-
+-## 보고
+-```
+-| 지적 · 주장 | 근거 세기 | 판정 (고칠 것 · 유지 · 추가 · 가져오지 말 것 · 시험으로 정할 것) | 근거 · 계산 · 파일:줄 |
+-```
+-+ 시험으로 정할 것이 있으면 시험 계획 몇 줄. 통과하는 것을 문제로 올리지 않는다. 미적 판단은 근거로 쓰지 않는다.
+-
+-디자인 시스템 전체 검토 · 다른 시스템 비교 · 보고서는 `references/full-review.md`(맥락 고정 → 주장 뽑기 → 근거 → 맥락 옮김 → 판정 → 시험 계획 → A~E 보고 형식)를 따른다.
++Settle by calculation or by the standard whatever can be settled that way (contrast, target size, WCAG); those need no test. Compute from the implemented values, not the documented ones. Reply in the user's language.
+diff --color -ruN orchestra/skills/ux_verify/references/evidence.md /home/karpathy/.claude/jobs/420f3064/tmp/uxslim/skills/ux_verify/references/evidence.md
+--- a/orchestra/skills/ux_verify/references/evidence.md	2026-12-22 21:28:36.150649995 +0900
++++ b/orchestra/skills/ux_verify/references/evidence.md	1970-01-01 09:00:00.000000000 +0900
+@@ -1,52 +0,0 @@
+-# 근거 참고표
+-
+-2026-12 기준으로 정리한 출발점이다. 판단에 쓰기 전에 출처를 다시 열어 확인하고, 새로 확인한 것은 여기에 더한다. 세기는 `full-review.md` 3절 기준이다.
+-
+-## 규범 (WCAG 2.2 AA에서 UX 판단에 자주 걸리는 것)
+-| 기준 | 내용 | 원문 |
+-|---|---|---|
+-| 1.4.3 | 글자 대비 4.5:1 (큰 글자 3:1) | https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html |
+-| 1.4.11 | 입력 칸 경계 · 아이콘 등 알아보는 데 필요한 비텍스트 대비 3:1 | https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html |
+-| 1.4.1 | 색만으로 뜻을 전달하지 않음 | https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html |
+-| 1.4.12 | 줄 간격 · 자간을 키워도 내용 손실 없음 (고정 높이 · 말줄임 주의) | https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html |
+-| 2.2.1 | 시간 제한(사라지는 알림 포함)은 끄기 · 조절 · 연장 가능, 또는 같은 기능을 다른 경로로 | https://www.w3.org/WAI/WCAG22/Understanding/timing-adjustable.html |
+-| 2.5.8 | 누르는 표적 최소 24×24 CSS px (간격 예외 있음) | https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html |
+-| 2.4.7 / 2.4.11 | 키보드 포커스가 보이고, 가려지지 않음 | https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html |
+-
+-APCA(WCAG 3 후보)는 아직 미정이다. WCAG 2 비율을 기준으로 두고 APCA는 보조 검사로만 쓴다.
+-
+-## 강함
+-| 원칙 | 내용 | 출처 |
+-|---|---|---|
+-| Fitts 법칙 | 표적까지 거리가 멀고 표적이 작을수록 가리키는 시간이 늘어남 | Fitts 1954, J. Exp. Psychol. 47(6) |
+-| KLM (키 입력 모델) | 가리키기 약 1.1초 대 키 입력 약 0.2초. 숙련자 반복 과업은 키보드 경로가 빠름 | Card, Moran, Newell 1980, CACM |
+-| 색각이상 비율 | 유럽 남성 약 8%, 동아시아 남성 4~6.5% | Birch 2012 메타분석, https://pubmed.ncbi.nlm.nih.gov/22472762/ |
+-
+-## 보통
+-| 원칙 | 내용 | 조건 · 한계 | 출처 |
+-|---|---|---|---|
+-| 칸을 떠날 때 검증 | 떠날 때 검증하면 성공률 +22%, 시간 −42%. 입력 중 검증은 오류율이 가장 높음 | 업체 연구, 22명 | https://alistapart.com/article/inline-validation-in-web-forms/ |
+-| 필수 칸 표시 | 선택 칸만 표시하면 32%가 필수 칸 누락 | 대규모 사용성 테스트, 소비자 결제 양식 | https://baymard.com/blog/required-optional-form-fields |
+-| 단축키 노출 | 안내 없으면 단축키 사용 28.9%, 메뉴 · 툴팁에 보여 주면 66.6~72.8% | 실험실 연구 | Grossman 외 2007 CHI, https://www.dgp.toronto.edu/~ravin/papers/chi2007_learninghotkeys.pdf |
+-| 응답 시간 표시 | 1초 넘으면 표시, 2~10초 반복 표시, 10초 넘으면 진행률 | NN/g 지침 | https://www.nngroup.com/articles/progress-indicators/ |
+-| 작업 기억 용량 | 중심 용량 약 4덩이 (Miller의 7±2는 대략적 추정) | 리뷰 논문 | Cowan 2001, https://memory.psych.missouri.edu/assets/doc/articles/2001/cowan-bbs-2001.pdf |
+-
+-## 약함 · 혼재
+-| 원칙 | 내용 | 출처 |
+-|---|---|---|
+-| 양식 라벨 위치 | 위 라벨 시선 이동 약 50ms 대 왼쪽 약 500ms. 저자 스스로 임시 실험 환경이라 밝힘. 여러 열 양식에서는 오른쪽 정렬 왼쪽 라벨이 유리하다는 소표본 연구도 있음 | Penzo 2006 https://www.uxmatters.com/mt/archives/2006/07/label-placement-in-forms.php · Das 외 2008 |
+-| 표 줄무늬 | 8문항 중 3문항만 정확도 향상, 해는 없음. 자기 선택 온라인 실험 | Enders 2008 https://alistapart.com/article/zebrastripingmoredataforthecase/ |
+-| 움직임 길이 | 실무 범위 100~400ms. 책 · 경험 | https://www.nngroup.com/articles/animation-duration/ |
+-| 한글 화면 가독성 | 18명 소표본, 줄당 50자 · 행간 100%에서 읽기 속도 향상 | 신 · 박 2003 https://koreascience.or.kr/article/JAKO200310103403108.pub?orgId=kiie |
+-
+-## 통념 — 결정 근거로 쓰지 않는다
+-1. **Doherty 400ms 문턱**: 원 연구의 방법 · 표본을 확인할 수 없다.
+-2. **'7±2개로 제한'**: Cowan 2001은 중심 용량을 약 4덩이로 본다. 보고 고르는 메뉴는 기억 부하가 아니다.
+-3. **Hick 법칙으로 메뉴 줄이기**: 무작위 목록 탐색은 로그가 아니라 선형이다. 숙련자에게는 순서 고정 · 묶음 · 검색이 더 중요하다.
+-4. **'위 라벨이 항상 빠르다'**: 근거가 임시 실험 1건과 반대 결과 소표본 1건뿐이다.
+-5. **F자 패턴을 배치 규칙으로**: NN/g 스스로 서식 없는 글에서 생기는 나쁜 패턴으로 본다. https://www.nngroup.com/articles/F-shaped-pattern-reading-web-content/
+-6. **'예쁘면 쓰기 쉽다'**: 실제 사용 실험에서 재현되지 않았다. Tuch 외 2012
+-7. **애니메이션 ms 값 · 행 높이 · 숫자 오른쪽 정렬 · 글자 크기 값**: 실험이 아니라 지침 · 관행이다. 따르되 '검증된 법칙'이라 부르지 않는다.
+-
+-## 근거 공백으로 자주 남는 것
+-행 밀도 기본값, 본문 · 표 글자 크기, 표 줄무늬, 라벨 정렬. 우리 사용자 과업 시험(`full-review.md` 6절)으로 정한다.
+diff --color -ruN orchestra/skills/ux_verify/references/full-review.md /home/karpathy/.claude/jobs/420f3064/tmp/uxslim/skills/ux_verify/references/full-review.md
+--- a/orchestra/skills/ux_verify/references/full-review.md	2026-12-22 21:28:36.150649995 +0900
++++ b/orchestra/skills/ux_verify/references/full-review.md	1970-01-01 09:00:00.000000000 +0900
+@@ -1,74 +0,0 @@
+-# UX 전체 검토 절차 (큰 검토 · ux-researcher용)
+-
+-> `SKILL.md`의 빠뜨리지 않는 세 가지를 먼저 지킨다. 디자인 시스템 전체 검토 · 다른 시스템 비교 · 보고서를 쓸 때만 이 파일을 따른다.
+-
+-## 1. 맥락 고정
+-판단 전에 적는다. 맥락이 다르면 같은 원칙도 결론이 다르다.
+-- 사용자: 숙련도(처음 / 매일 쓰는 숙련자), 인원, 역할
+-- 기기 · 입력: 데스크톱 · 모바일, 마우스 · 키보드 · 터치
+-- 과업: 무엇을 얼마나 자주 하나 (예: 하루 수백 건 입력, 가끔 조회)
+-- 제약: 따라야 할 규범(WCAG 2.2 AA, 국내 기준), 언어(한글 줄바꿈 · 존칭), 기존 디자인 시스템
+-
+-## 2. 주장 뽑기
+-검토 대상(문서 · 토큰 · 부품 · 화면 · 제안)에서 UX 주장을 하나씩 뽑는다. 값이 있으면 값까지: "행 높이 26px", "알림 7초 뒤 사라짐", "라벨은 위에".
+-지금 구현과 대조할 때는 `파일:줄`과 실제 값을 적는다. 문서와 코드가 다르면 둘 다 적는다.
+-
+-## 3. 근거 찾고 세기 매기기
+-1차 자료를 본다: 논문(DOI) · W3C 원문 · 방법을 밝힌 연구(NN/g, Baymard 등) · 디자인 시스템 소스와 변경 기록. 요약 글과 블로그는 1차 자료를 찾는 길잡이로만 쓴다.
+-
+-| 세기 | 기준 | 쓰는 법 |
+-|---|---|---|
+-| 규범 | WCAG · 법 · 국내 기준 | 실험 근거와 별개로 지킨다. 기준 번호를 적는다 |
+-| 강함 | 통제 실험이 여러 번 재현됨 | 따른다 |
+-| 보통 | 방법을 밝힌 실험 · 대규모 조사, 조건이 좁음 | 조건이 맞으면 따른다 |
+-| 약함 · 통념 | 의견, 업체 경험, 소표본, 재현 실패 | 결정 근거로 쓰지 않는다 |
+-| 관행 | 업계가 다 그렇게 함, 실험 없음 | 따라도 되지만 '검증됐다'고 부르지 않는다 |
+-
+-- 숫자로 확인되는 것은 계산한다. 대비는 `python3 -I <스킬 Base directory>/scripts/contrast.py FG BG [--alpha A]` (절대경로, `cd` 없이). 남의 계산을 옮겨 적지 않는다.
+-- 직접 열어 보지 못한 출처는 '미확인'으로 적는다. 숫자 · 표본 크기 · 저자의 한계 언급을 함께 적는다.
+-
+-## 4. 맥락 옮김 검사
+-근거가 다른 맥락(소비자 모바일, 처음 보는 양식, 영어 글)에서 나왔으면 우리 맥락(1단계)으로 옮겨지는지 따진다. **맞는 이유와 안 맞는 이유를 둘 다 적는다.** 예: 터치 목표 44pt는 모바일 근거라 마우스 중심 고밀도 화면에는 옮겨지지 않는다.
+-
+-## 5. 판정
+-| 판정 | 언제 |
+-|---|---|
+-| **고칠 것** | 규범 위반 또는 강한 근거와 어긋남 |
+-| **유지** | 지금 판이 근거 · 규범 범위 안 |
+-| **추가** | 근거가 있는데 규칙이 없음 |
+-| **가져오지 말 것** | 다른 시스템의 결정이 우리 맥락과 부딪힘 |
+-| **시험으로 정할 것** | 믿을 만한 근거가 없음 → 우리 사용자 과업 시험 |
+-
+-- 다른 디자인 시스템에서 가져올 것은 **화면 꼴이 아니라 구조와 운영 방식**(토큰 층, 변경 기록, 자동 검사)을 먼저 본다. 여러 시스템이 따로 같은 결론에 이른 것이 가장 믿을 만하다.
+-- 값을 옮겨 쓸 때는 라이선스를 확인한다. 브랜드 자산은 대개 라이선스 대상이 아니다.
+-
+-## 6. 근거 공백 → 시험 계획
+-'시험으로 정할 것'마다 적는다: 정할 것 · 지금 값 · 찾은 근거(없으면 없음) · 과제 · 재는 것(시간 · 오류 · 설문).
+-규모는 실제 사용자 5~8명, 과제 3~4개로 큰 차이를 찾는 것을 목표로 한다. 통계적 유의성을 주장하지 않는다.
+-
+-## 7. 보고 형식
+-```
+-## 요약
+-구분별 건수 표(고칠 것 · 가져올 것/추가 · 가져오지 말 것 · 시험으로 정할 것) + 결정 요청 한 줄
+-
+-## 맥락
+-## A. 고칠 것 (규범 · 강한 근거)
+-| # | 문제 | 지금 판(파일:줄 · 값) | 기준 · 근거 | 고칠 방법 |
+-## B. 가져올 것 · 추가할 것
+-| 우선 | 할 일 | 우리에게 맞는 이유 | 근거 |
+-## C. 가져오지 말 것
+-| 항목 | 출처 | 피하는 이유 |
+-## D. 유지 확인
+-| 원칙 | 근거 세기 | 근거 | 우리 판 | 판단 |
+-## E. 시험으로 정할 것
+-| 정할 것 | 지금 값 | 찾은 근거 | 시험에서 재는 것 |
+-## 통념이지만 근거가 약한 것 (논의에 나왔으면)
+-## 한계와 출처
+-- 직접 확인한 출처 / 확인 못 한 것 / 계산한 값
+-```
+-작은 검토(부품 하나, 화면 하나)는 해당 절만 쓴다. 결정이 필요한 것은 추천안과 함께 묻는다.
+-
+-## 지키는 것 (전체 검토)
+-- 근거 세기를 부풀리지 않는다. "연구에 따르면"이 아니라 누가, 몇 명으로, 어떤 조건에서 했는지 쓴다.
+-- 조사 에이전트의 지적도 지금 판과 직접 대조해 확인한다. 이미 통과한 것을 문제로 올리지 않는다.
+-- 미적 판단은 근거로 쓰지 않는다. '예쁘면 쓰기 쉽다'는 실제 사용 실험에서 재현되지 않았다.
+diff --color -ruN orchestra/skills/ux_verify/scripts/contrast.py /home/karpathy/.claude/jobs/420f3064/tmp/uxslim/skills/ux_verify/scripts/contrast.py
+--- a/orchestra/skills/ux_verify/scripts/contrast.py	2026-12-22 21:28:36.150649995 +0900
++++ b/orchestra/skills/ux_verify/scripts/contrast.py	1970-01-01 09:00:00.000000000 +0900
+@@ -1,54 +0,0 @@
+-#!/usr/bin/env python3
+-"""WCAG 2.x 대비 비율 계산.
+-
+-사용:
+-  contrast.py FG BG            # 예: contrast.py 8a8f98 ffffff
+-  contrast.py FG BG --alpha A  # 투명도 A(0~1)의 FG를 BG 위에 섞은 실제 색으로 계산
+-
+-출력: 비율과 기준 통과 여부 (글자 4.5 · 큰 글자 3 · 비텍스트 3).
+-"""
+-import argparse
+-
+-
+-def hex_rgb(h):
+-    h = h.lstrip("#")
+-    if len(h) == 3:
+-        h = "".join(c * 2 for c in h)
+-    if len(h) != 6 or any(c not in "0123456789abcdefABCDEF" for c in h):
+-        raise SystemExit(f"hex 색이 아님: {h}")
+-    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+-
+-
+-def lum(rgb):
+-    def ch(c):
+-        c = c / 255
+-        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+-    r, g, b = (ch(c) for c in rgb)
+-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+-
+-
+-def alpha(v):
+-    a = float(v)
+-    if not 0 <= a <= 1:
+-        raise argparse.ArgumentTypeError(f"0~1 사이여야 함: {v}")
+-    return a
+-
+-
+-def main(argv=None):
+-    ap = argparse.ArgumentParser(description="WCAG 2.x 대비 비율 계산")
+-    ap.add_argument("fg", help="글자 · 전경색 hex (예: 8a8f98)")
+-    ap.add_argument("bg", help="바탕색 hex (예: ffffff)")
+-    ap.add_argument("--alpha", type=alpha, help="전경색 투명도 0~1. 바탕과 섞은 실제 색으로 계산")
+-    args = ap.parse_args(argv)
+-    fg, bg = hex_rgb(args.fg), hex_rgb(args.bg)
+-    if args.alpha is not None:
+-        fg = tuple(round(args.alpha * f + (1 - args.alpha) * b) for f, b in zip(fg, bg))
+-    l1, l2 = sorted((lum(fg), lum(bg)), reverse=True)
+-    r = (l1 + 0.05) / (l2 + 0.05)
+-    mark = lambda ok: "통과" if ok else "미달"
+-    print(f"실제 글자색 #{''.join(f'{c:02x}' for c in fg)} / 바탕 #{''.join(f'{c:02x}' for c in bg)}")
+-    print(f"대비 {r:.2f}:1 · 글자 4.5 {mark(r >= 4.5)} · 큰 글자 3 {mark(r >= 3)} · 비텍스트(1.4.11) 3 {mark(r >= 3)}")
+-
+-
+-if __name__ == "__main__":
+-    main()
+diff --color -ruN orchestra/hooks/scripts/session-start.sh /home/karpathy/.claude/jobs/420f3064/tmp/uxslim/hooks/scripts/session-start.sh
+--- a/orchestra/hooks/scripts/session-start.sh	2026-12-22 21:28:36.150649995 +0900
++++ b/orchestra/hooks/scripts/session-start.sh	2026-12-22 23:42:28.068327857 +0900
+@@ -1,5 +1,5 @@
+ #!/bin/sh
+ # SessionStart: 지휘 규칙의 요지만 넣는다. 기준표 원본은 skills/pick_model/SKILL.md 한 곳에 둔다.
+ cat <<'JSON'
+-{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"[orchestra] 에이전트를 띄울 때마다 model과 effort를 둘 다 명시해 지정한다(기본값에 맡기지 않는다). 기준은 orchestra:pick_model 스킬(에이전트를 띄우기 전에 연다): 판단량으로 model, 틀렸을 때 비용과 검증 쉬움으로 effort를 정한다. 실패하면 원인(잘못 알아들음 · 추론 부족 · 맥락 부족 · 도구)부터 가린다. 띄울 때 고른 모델 · 강도를 사용자에게 한 줄로 알린다. UX를 제안 · 검토할 때는 에이전트든 본 세션이든 orchestra:ux_verify 절차로 근거 세기를 붙인다."}}
++{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"[orchestra] 에이전트를 띄울 때마다 model과 effort를 둘 다 명시해 지정한다(기본값에 맡기지 않는다). 기준은 orchestra:pick_model 스킬(에이전트를 띄우기 전에 연다): 판단량으로 model, 틀렸을 때 비용과 검증 쉬움으로 effort를 정한다. 실패하면 원인(잘못 알아들음 · 추론 부족 · 맥락 부족 · 도구)부터 가린다. 띄울 때 고른 모델 · 강도를 사용자에게 한 줄로 알린다. UX를 제안 · 검토할 때는 에이전트든 본 세션이든 orchestra:ux_verify를 열고, 근거가 없는 것은 사용자 시험 계획으로 낸다."}}
+ JSON

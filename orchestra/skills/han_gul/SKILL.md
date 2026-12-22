@@ -25,7 +25,8 @@ If the target speech level is unclear (합니다체? 해요체?), infer it from 
 3. **Edit sentence by sentence**, from the most certain rule to the least: A (must) → B (default) → C (suggest only).
 4. **Prefer the smallest edit that fixes the problem** (drop the doubled part, move the actor to subject). If fixing needs a new word or a restructured sentence, make it a suggestion instead.
 5. **Check meaning after each edit.** If an edit could shift meaning, nuance, or a technical term, do not apply it; list it as a suggestion with the reason.
-6. **Report** (section 5).
+6. **Reader check** (교정 · 다듬기). Read the result as if aloud, to someone outside the field (이오덕: write as if telling it to a grandmother who cannot read). Look for three things: a word whose meaning splits or vanishes when only heard (`3연패`, `심심한 사과`), a sentence nobody would say, and a vague feeling word with no fact behind it. Fix the first only when context settles the meaning, otherwise ask; list the other two as suggestions unless an A or B rule covers them.
+7. **Report** (section 5).
 
 For generated documents, edit the **source**, not the output (for example a YAML file plus the renderer's fixed strings), then regenerate.
 
@@ -33,10 +34,11 @@ For generated documents, edit the **source**, not the output (for example a YAML
 
 - **Quotations, cited text, other people's sentences, dialogue, poems.** 이오덕: quote as written.
 - **Code, commands, paths, identifiers, URLs, version numbers, numbers and units.**
-- **Fixed strings other tools or graders look for.** In this plugin: `의도 카드 (확인됨)`, `[말함]` · `[추론]` · `[확인]`, `단독 처리:`, `에이전트 N개`, and the output of `contrast.py`. When unsure whether a string is matched by code, grep for it first.
+- **Fixed strings other tools or graders look for.** In this plugin: `의도 카드 (확인됨)`, `[말함]` · `[추론]` · `[확인]`, `단독 처리:`, `에이전트 N개`. When unsure whether a string is matched by code, grep for it first.
 - **Example output inside code blocks** (it shows what a program prints).
 - **Technical terms, proper nouns, established loanwords** (결혼, 약속, 모델, 에이전트). At most suggest an easier word, once, in 다듬기.
-- **Dialect and the writer's own voice** when it carries meaning. 이오덕 warned that turning living speech into "proper" words kills it.
+- **Words the current 표준국어대사전 lists**, just because 이오덕 disliked them (`-었었-`, `불리다`, `접하다`, 부사 `보다`, `먹거리`). They are C at most.
+- **Dialect and the writer's own voice** when it carries meaning. Everyone has writing habits; do not replace them with yours. 이오덕 warned that turning living speech into "proper" words kills it.
 - **Headings, table header cells, and noun-phrase fragments** (`빠른 읽기 전용 탐색`, `측정 전`) during a 문체 change: they have no sentence ending to convert.
 
 ## 4. How to explain an edit
@@ -66,4 +68,4 @@ Use the same rules from the start: pick one speech level, prefer the word you wo
 
 - `references/munche.md` — 문체 바꾸기 rules and traps (이다체 · 합니다체 · 해요체)
 - `references/rules.md` — 교정 rules in tiers A · B · C, with the source and strength of each
-- `references/ioduk.md` — 이오덕's principles and his own before → after examples from 『이오덕의 글쓰기』 (quoted with permission; not covered by the MIT license)
+- `references/ioduk.md` — 이오덕's principles and his own before → after examples from 『이오덕의 글쓰기』 (quoted with permission; not covered by the MIT license), plus a summary of his other books and what we do not follow

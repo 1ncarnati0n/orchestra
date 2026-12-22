@@ -360,10 +360,16 @@ def render_bench(v, m):
     o.append("\n")
 
     # 2. 기능 판정
-    o.append("## 2. 기능별 판정\n\n| 기능 | 판정 | 근거 | 이유 |\n|---|---|---|---|\n")
-    for f in m["features"]:
-        o.append(f"| {esc(f['name'])} | {f['status']} | {f['evidence']} | {esc(f['why'])} |\n")
-    o.append("\n")
+    o.append("## 2. 기능별 판정\n\n")
+    groups = [("넣은 기능", ("유지",)), ("폐기한 기능", ("제거",)),
+              ("넣지 않은 기능 (없어도 이미 됨)", ("이미 됨",)), ("보류 (더 재고 판단)", ("보류", "보강 중"))]
+    assert all(f["status"].startswith(sum((g[1] for g in groups), ())) for f in m["features"]), "features[].status 를 묶을 곳이 없음"
+    for title, prefixes in groups:
+        rows = [f for f in m["features"] if f["status"].startswith(prefixes)]
+        o.append(f"### {title}: {len(rows)}개\n\n| 기능 | 판정 | 근거 | 이유 |\n|---|---|---|---|\n")
+        for f in rows:
+            o.append(f"| {esc(f['name'])} | {f['status']} | {f['evidence']} | {esc(f['why'])} |\n")
+        o.append("\n")
 
     # 3. 버전별 흐름
     o.append("## 3. 버전별 성능 흐름\n\n| 버전 | 측정 | 핵심 숫자 |\n|---|---|---|\n")
