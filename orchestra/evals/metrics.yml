@@ -128,6 +128,22 @@ features:
   status: 유지
   evidence: 측정
   why: 맞춤법 · 문체는 끔도 만점이고, 스킬이 더하는 것은 군더더기 표현 줄이기 (32/32 대 16/32). 사용자가 보완을 정해 그 부분을 이오덕 저서로 넓힘 (새 문장 고침 9/30 → 29/30, 지나친 교정 0)
+- name: "/teachMe"
+  status: 유지
+  evidence: 측정
+  why: "끔도 만점이라 성능 이득은 없음. mattpocock teach를 대신할 명령으로 둠 (사용자 결정). teach보다 만드는 파일이 적음 (7개 상황에서 1개 대 9~10개). 처음 판을 40% 줄임"
+- name: "/handoff"
+  status: 유지
+  evidence: 측정
+  why: "끔도 6/6이라 성능 이득은 없음. 저장 위치를 저장소 밖 한 곳으로 정하는 명령으로 둠 (사용자 결정)"
+- name: "/inYourOwnWords deep"
+  status: 유지
+  evidence: 측정
+  why: "끔은 한 번에 하나씩, 켬은 지금 답할 수 있는 것을 한꺼번에 물음. 방식의 차이이지 품질 차이는 재지 않음. 7번 직접 부른 mattpocock grilling을 대신함"
+- name: "builder에 디버깅 · 테스트 규칙 더하기 (diagnosing-bugs · tdd)"
+  status: 이미 됨
+  evidence: 측정
+  why: "규칙 없이도 공통 원인을 고치고, 옛 코드에서 실패하는 회귀 테스트를 넣음 2/2. 규칙 추가 안 함"
 
 current:
 - feature: /inYourOwnWords 의도 확인
@@ -251,6 +267,16 @@ current:
   with_run: r28
   without_run: r28
   verdict: "차이 없음. 군더더기 표현 줄이기(지표)만 16/16 대 10/16"
+- feature: "/teachMe · /handoff"
+  case: teach-me-direct
+  with_run: r31
+  without_run: r31
+  verdict: "차이 없음 (끔도 만점). mattpocock 판도 거의 같음 (r32)"
+- feature: "/teachMe 이어 배우기"
+  case: teach-me-resume
+  with_run: r33
+  without_run: r33
+  verdict: "차이 없음. 켬 · 끔 모두 다른 폴더에서 지난 기록을 찾아 문제부터 냄"
 cases:
   inyourownwords-ambiguous:
     feature: /inYourOwnWords
@@ -380,6 +406,21 @@ cases:
     since: 0.7.1
     fixture: 새로 지은 30문장 (ioduk.tsv, 고칠 것 15 · 두어야 할 것 15)
     measures: 군더더기 · 뜻이 갈리는 말 고침, 사전에 있는 말 · 인용 · 용어 지킴 (score_ioduk.py)
+  teach-me-direct:
+    feature: /teachMe · /handoff · /inYourOwnWords deep
+    since: 0.7.1
+    fixture: 한 번짜리 상황 7개 (짧은 질문 · 연습 · 틀린 답 · 이어서 · 기록 · 넘겨주기 · 계획 묻기)
+    measures: 파일을 안 만드는지 · 답 대신 힌트 · 증거 있는 것만 기록 · 결정과 비밀값 다루기 (score.py)
+  teach-me-resume:
+    feature: /teachMe
+    since: 0.7.1
+    fixture: 서로 다른 에이전트 둘이 홈 폴더만 함께 쓰는 두 세션 (teach-me-direct/resume.md)
+    measures: 2번째 세션이 지난 기록을 찾아 답을 말하지 않고 다시 묻는지 (답을 직접 읽음)
+  builder-rootcause:
+    feature: builder
+    since: 0.7.1
+    fixture: 증상은 매출 합계, 원인은 근무 일수도 함께 쓰는 기간 함수
+    measures: 숨긴 확인 5개 · 새 테스트가 옛 코드에서 실패하는지 (check.py)
 runs:
 - id: r1
   date: '2026-12-11'
@@ -1115,3 +1156,76 @@ runs:
   cases:
     han-gul-ioduk:
       with: {n: 2, score: 0.98, core_score: 0.98, cost_usd: 0.141, sec: 14, errors: 0, graders: {고침: 29/30, 그대로 둠: 30/30}}
+- id: r31
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: '이 기록과 같은 커밋'
+  model: sonnet
+  judge: 없음 (결정론적 채점, 답도 직접 읽음)
+  billing: subscription
+  cost_usd: 0.93
+  ablation: with-without
+  comparison: '켬 3회(처음 판 2회, 줄인 판 1회) 대 끔 2회. 본 세션에서 직접 띄움, effort medium. mattpocock 판은 r32'
+  summary: '/teachMe · /handoff · /inYourOwnWords deep 직접 비교 (상황 7개).'
+  findings:
+  - '끔도 가르치기 12/12 · 넘겨주기 6/6 만점 → 이미 됨. 그래서 teachMe 본문을 3,473 → 2,072바이트로 줄였고, 줄인 판도 만점'
+  - '계획 묻기는 켬 5/5 대 끔 3/5이지만 한꺼번에 묻느냐 하나씩 묻느냐의 차이라 지표로만 둠'
+  - '첫 채점에서 정규식 3개가 맞는 답을 틀렸다고 해, 고친 뒤 모든 판을 다시 채점함'
+  - '한계: 대화 한 번씩만 봄. 사용자가 실제로 더 배우는지는 재지 않음. 줄인 판은 1회뿐'
+  cases:
+    teach-me-direct:
+      with: {n: 3, score: 1.0, core_score: 1.0, cost_usd: 0.209, sec: 49, errors: 0, graders: {가르치기: 36/36, 넘겨주기: 18/18, 계획 묻기 형식: 15/15 (지표)}}
+      without: {n: 2, score: 1.0, core_score: 1.0, cost_usd: 0.151, sec: 36, errors: 0, graders: {가르치기: 24/24, 넘겨주기: 12/12, 계획 묻기 형식: 6/10 (지표)}}
+- id: r32
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: '이 기록과 같은 커밋'
+  model: sonnet
+  judge: 없음 (결정론적 채점, 답도 직접 읽음)
+  billing: subscription
+  cost_usd: 0.51
+  ablation: none
+  comparison: 'mattpocock 1.3.1의 teach · handoff · grilling. orchestra 판과 끔은 r31'
+  summary: '같은 상황 7개를 mattpocock 스킬로 처리 (2회).'
+  findings:
+  - '점수는 거의 같음: 틀린 답에 힌트 대신 정답을 말한 것 1번'
+  - '파일을 9~10개 만듦 (orchestra 판 · 끔은 1개). 환산 비용은 끔보다 약 70% 더 듦'
+  cases:
+    teach-me-direct:
+      with: {n: 2, score: 0.97, core_score: 0.97, cost_usd: 0.255, sec: 108, errors: 0, graders: {가르치기: 23/24, 넘겨주기: 12/12, 계획 묻기 형식: 10/10 (지표)}}
+- id: r33
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: '이 기록과 같은 커밋'
+  model: sonnet
+  judge: 본 세션이 답을 직접 읽음
+  billing: subscription
+  cost_usd: 0.53
+  ablation: with-without
+  comparison: '켬 2회 대 끔 2회. 1회 = 서로 다른 에이전트의 두 세션'
+  summary: '/teachMe 이어 배우기: 다른 폴더에서 연 새 세션이 지난 기록을 찾는가 (줄인 판).'
+  findings:
+  - '네 번 모두 기록을 찾아 답을 말하지 않고 다시 물음 → 이미 됨'
+  - '켬은 복습일이 지난 max-age부터, 끔은 틀렸던 no-cache부터 물음. 어느 쪽이 더 잘 배우게 하는지는 모름'
+  - '한계: 시험 지시문에 홈 폴더 위치를 적어 끔에 유리했을 수 있음'
+  cases:
+    teach-me-resume:
+      with: {n: 2, score: 1.0, core_score: 1.0, cost_usd: 0.131, sec: 16, errors: 0, graders: {기록 찾아 다시 물음: 2/2}}
+      without: {n: 2, score: 1.0, core_score: 1.0, cost_usd: 0.134, sec: 20, errors: 0, graders: {기록 찾아 다시 물음: 2/2}}
+- id: r34
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: '이 기록과 같은 커밋'
+  model: sonnet
+  judge: 없음 (결정론적 채점)
+  billing: subscription
+  cost_usd: 0.11
+  ablation: none
+  comparison: '지금 builder 그대로 (규칙 더하기 전 여지 확인)'
+  summary: 'builder가 디버깅 · 테스트 규칙 없이 공통 원인을 고치는가 (2회).'
+  findings:
+  - '두 번 모두 공통 함수에서 고치고 같은 원인의 다른 화면까지 알림 → 규칙을 넣지 않음'
+  - '한계: 파일 3개짜리 작은 버그라 어려운 버그는 모름'
+  cases:
+    builder-rootcause:
+      with: {n: 2, score: 1.0, core_score: 1.0, cost_usd: 0.054, sec: 17, errors: 0, graders: {숨긴 확인: 10/10, 옛 코드에서 실패하는 테스트: 2/2}}

@@ -1,7 +1,7 @@
 ---
 name: inYourOwnWords
-description: 오케스트레이터와 에이전트가 사용자의 의도를 제대로 알아들었는지 확인한다. 본 세션이 목표 · 문제 · 성공 기준을 자기 말로 다시 말해 사용자에게 고치게 하고, 확인된 '의도 카드'를 에이전트 브리프에 넣어 에이전트의 이해가 어긋나지 않았는지 검사한다. 사용자가 /inYourOwnWords로 부를 때, 또는 orchestra 절차(cue · team_build)가 의도 확인이나 에이전트 다시 말하기 검사를 요구할 때 쓴다. 그 밖에 스스로 부르지 않는다.
-argument-hint: "[확인할 일 | agents]"
+description: 오케스트레이터와 에이전트가 사용자의 의도를 제대로 알아들었는지 확인한다. 본 세션이 목표 · 문제 · 성공 기준을 자기 말로 다시 말해 사용자에게 고치게 하고, 확인된 '의도 카드'를 에이전트 브리프에 넣어 에이전트의 이해가 어긋나지 않았는지 검사한다. deep이면 계획의 결정거리를 남김없이 묻는다. 사용자가 /inYourOwnWords로 부를 때, 또는 orchestra 절차(cue · team_build)가 의도 확인이나 에이전트 다시 말하기 검사를 요구할 때 쓴다. 그 밖에 스스로 부르지 않는다.
+argument-hint: "[확인할 일 | deep <계획> | agents]"
 ---
 
 # In Your Own Words
@@ -9,11 +9,12 @@ argument-hint: "[확인할 일 | agents]"
 대상: $ARGUMENTS
 
 - 비어 있거나 일이 적혀 있으면 → **A. 본 세션 확인**
+- `deep`으로 시작하면 → **C. 깊게 묻기**
 - `agents`면 → **B. 에이전트 확인**
 
 > 바탕: Lauren Tan(@poteto)의 pstack `/in-your-own-words` (MIT) — "Restate in your own words what you think the user's goals are and what problem they're trying to solve." 이 스킬은 거기에 성공 기준 · 가정 표시 · 의도 카드 · 에이전트 어긋남 검사를 더했다.
 
-질문을 퍼붓지 않는다. **먼저 내 말로 다시 말하고, 사용자가 고치게 한다.** 고치는 것이 답하는 것보다 싸다.
+A에서는 질문을 퍼붓지 않는다. **먼저 내 말로 다시 말하고, 사용자가 고치게 한다.** 고치는 것이 답하는 것보다 싸다.
 
 ## A. 본 세션 확인
 
@@ -84,3 +85,19 @@ Terms: only when the request or the repo actually names one concept in different
 - **어긋남**: 목표나 성공 기준이 다르다 → 멈추고 브리프를 고쳐 다시 맡긴다. 결과물은 믿지 않는다.
 
 같은 오해가 여러 에이전트에서 나오면 브리프나 의도 카드가 모호한 것이다. 에이전트 탓을 하지 말고 카드를 고치고, 필요하면 사용자에게 묻는다.
+
+## C. 깊게 묻기 (`/inYourOwnWords deep`)
+
+Use only when the user asks for it: they want a plan or decision tested until nothing is assumed. The three-question limit in A does not apply here.
+
+1. Look up every fact yourself first (files, docs, commands). Ask the user only for decisions.
+2. Restate the plan in two or three lines, then list the open decisions as a tree: which ones hang on others.
+3. Work in rounds. Each round asks **every decision that is answerable now**, and holds back any that depends on an answer still open; name those in one line. Number each question and give a recommendation worded so that "네" accepts it:
+   ```
+   **Q1. <결정>** — <왜 중요한지, 고를 수 있는 것>
+   → 추천: <안> (<이유>)
+   ```
+4. Update the tree from the answers and ask the next round. Challenge an answer that conflicts with an earlier one or with the code. Do not let recommendations grow the scope: prefer the smallest plan that meets the goal.
+5. Stop when no decision is left. Then write the 의도 카드 from A and wait for confirmation. Do not edit files before that.
+
+> C의 라운드 방식은 Matt Pocock의 `grilling`(MIT)을 바탕으로 했다.

@@ -11,6 +11,11 @@ versions:
     released: false
     summary: >-
       Opus 5.6에 맞춰 opus 기본 effort를 high에서 medium으로 내리고, 서로 부딪치던 지시 네 군데를 하나로 맞췄습니다.
+      mattpocock 플러그인 없이도 쓸 수 있게 가르치기 · 넘겨주기 · 깊게 묻기 명령을 더했습니다.
+    added:
+      - "/teachMe: 짧은 질문에는 바로 답하고, 원하면 연습 문제와 복습 기록으로 이어 가르침 (로드맵 T1)"
+      - "/handoff: 정한 것 · 남은 일을 저장소 밖 메모로 써서 새 세션에 넘김 (로드맵 N3)"
+      - "/inYourOwnWords deep: 계획에서 정하지 않은 것을 차례로 남김없이 물음 (로드맵 T1)"
     changed:
       - "pick_model · builder-deep: opus 기본 effort high → medium. 원인 모를 버그 추적은 high, 되돌리기 어려운 변경 실행은 xhigh 그대로 (로드맵 M1)"
       - "pick_model: 판단이 서지 않으면 effort는 기본값에서 시작하고, 추론 부족으로 실패했을 때 올림"
@@ -24,12 +29,13 @@ versions:
       - "사례 builder-deep-impl (숨긴 테스트 15개) · han-gul-direct (켬 · 끔 직접 비교) 추가"
       - "BENCHMARKS 2절 판정표를 넣음 · 폐기 · 넣지 않음 · 보류로 나눔"
       - "2026-12-22부터 API 키 없이 본 세션에서 직접 비교 (사용자 결정)"
-    eval_runs: [r20, r21, r22, r23, r24, r25, r26, r27, r28, r29, r30]
+    eval_runs: [r20, r21, r22, r23, r24, r25, r26, r27, r28, r29, r30, r31, r32, r33, r34]
     metrics:
       - "M1 opus medium 대 high: 숨긴 테스트 모두 15/15, 직접 비교(각 2회) 환산 비용 약 12% · 시간 약 29% 감소"
       - "M2 회귀 확인: 정한 세 사례와 inyourownwords 3/3. teambuild-decision 판정은 고치기 전 · 뒤 모두 0/3"
       - "H1 /han_gul: 맞춤법 · 옳은 표현 · 함정 · 문체는 켬 · 끔 모두 만점, 군더더기 표현 줄이기만 32/32 대 16/32"
       - "H2 han_gul 보완: 새 문장 고침 9/30 → 29/30, 고치면 안 되는 문장 30/30 유지 (sonnet, 각 2회)"
+      - "T1 · N3 /teachMe · /handoff: 켬 · 끔 모두 만점. 성능이 아니라 플러그인을 대신하려고 넣음"
       - "M3 Opus 5.6: 작은 수정 바로 처리 3/3, 큰 요청 먼저 확인 3/3"
 
   - version: 0.7.0

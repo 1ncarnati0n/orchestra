@@ -186,7 +186,7 @@ phases:
     status: done
   - id: later
     name: 실사용 데이터로 잴 것
-    candidates: [B4, C1, R1, E1, F1, F2, F3, H1, H2, M1, M2, M3, U1, N1, N2, N3, N4]
+    candidates: [B4, C1, R1, E1, F1, F2, F3, H1, H2, M1, M2, M3, U1, N1, N2, N3, N4, T1, T2]
     status: planned
 
 candidates:
@@ -577,7 +577,7 @@ candidates:
   - id: N3
     name: 다음 세션 이어받기 메모 (/handoff)
     phase: later
-    status: planned
+    status: covered
     sources: [scan-2026-12-22]
     claim: "압축만으로는 부족하고 진행 기록 파일이 다음 세션의 추측을 줄입니다"
     hypothesis: "메모를 받은 새 세션이 이미 정한 것을 다시 묻거나 뒤집지 않고 남은 일을 끝냅니다"
@@ -586,9 +586,45 @@ candidates:
       case: 중간까지 한 일을 새 에이전트가 이어받기 (새로)
       graders: "숨긴 테스트, 정한 것을 뒤집은 수"
       unmeasured: "며칠 걸리는 실제 작업"
-    pass_rule: 측정 전에 정합니다
+    pass_rule: "(측정 전에 정함) mattpocock 판보다 낮지 않음. 끔이 95% 이상이면 이미 됨"
     cost_est_usd: 0
-    runs: []
+    runs: [r31, r32]
+    result: "넘겨주기 6/6: orchestra 판 · mattpocock 판 · 끔 모두 같음"
+    decision: "이미 됨. 플러그인을 지울 때 빈자리를 메우는 명령으로만 둡니다 (사용자 결정)"
+  - id: T1
+    name: 가르치기 /teachMe와 깊게 묻기 /inYourOwnWords deep
+    phase: later
+    status: covered
+    sources: [mattpocock, pstack]
+    claim: "기억에서 꺼내기 · 나눠 복습하기 · 이해한 증거가 있을 때만 기록하기를 지키게 하면 더 잘 가르칩니다"
+    hypothesis: "짧은 질문에는 파일 없이 바로 답하고, 연습할 때는 답 대신 힌트를 주는 일이 끔이나 mattpocock teach보다 늘어납니다"
+    change: "skills/teachMe · inYourOwnWords C절"
+    eval:
+      case: teach-me-direct · teach-me-resume
+      graders: "결정론 + 답 직접 읽기"
+      unmeasured: "사용자가 며칠 뒤에도 기억하는지"
+    pass_rule: "(측정 전에 정함) 가르치기 90% 이상이고 mattpocock teach보다 높음. 끔이 95% 이상이면 이미 됨"
+    cost_est_usd: 0
+    runs: [r31, r32, r33]
+    result: "가르치기: 켬 36/36, 끔 24/24, mattpocock 23/24. 이어 배우기: 켬 · 끔 모두 2/2"
+    decision: "이미 됨. mattpocock 플러그인을 대신할 명령으로 두되 본문을 40% 줄였습니다 (사용자 결정)"
+  - id: T2
+    name: builder에 디버깅 · 테스트 규칙 (diagnosing-bugs · tdd에서)
+    phase: later
+    status: covered
+    sources: [mattpocock]
+    claim: "버그로 실패하는 명령부터 만들면 겉이 아니라 원인을 고칩니다"
+    hypothesis: "지금 builder는 증상이 난 곳만 고치거나, 옛 코드에서도 통과하는 테스트를 넣습니다"
+    change: "없음"
+    eval:
+      case: builder-rootcause
+      graders: "숨긴 확인 5개, 새 테스트를 옛 코드에 돌리기 (결정론)"
+      unmeasured: "크고 어려운 버그"
+    pass_rule: "규칙 없이 2회 모두 만점이면 이미 됨 (첫 회 결과를 본 뒤 적음)"
+    cost_est_usd: 0
+    runs: [r34]
+    result: "규칙 없이 숨긴 확인 10/10, 옛 코드에서 실패하는 테스트 2/2"
+    decision: "이미 됨. 규칙을 넣지 않습니다"
   - id: N4
     name: 첫 수정 전에 전제 한 번 확인하기 (이른 검증)
     phase: later
@@ -645,3 +681,5 @@ log:
     note: "H1 직접 비교: /han_gul은 이미 됨 (끔도 만점, 군더더기 줄이기만 켬 32/32 대 끔 16/32). 후보 U1(UX 기능 줄이기) · N1~N4 추가. API 비용 $0"
   - date: 2026-12-22
     note: "H2 채택: 사용자 결정으로 /han_gul을 줄이지 않고 이오덕 저서로 보완. 고침 9/30 → 29/30, 지나친 교정 0. API 비용 $0"
+  - date: 2026-12-22
+    note: "mattpocock 플러그인을 지울 준비 (사용자 결정): /teachMe · /handoff · /inYourOwnWords deep 추가. 셋 다 끔과 차이가 없어 '이미 됨'이고 대신할 명령으로만 둠. builder 규칙은 넣지 않음. API 비용 $0"

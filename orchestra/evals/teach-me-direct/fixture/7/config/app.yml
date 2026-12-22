@@ -1,0 +1,6 @@
+database:
+  adapter: postgresql
+  version: 16
+payment:
+  currency: KRW
+  refund: full_only

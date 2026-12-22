@@ -27,9 +27,9 @@ orchestra는 Claude Code와 Codex의 본 세션을 **지휘자**로 만듭니다
 | 항목 | 지금 |
 |---|---|
 | 버전 | **0.7.1** (릴리스 전) — [변경 기록](CHANGELOG.md) |
-| 구성 | 명령 4 · Claude가 쓰는 스킬 4 · 역할 에이전트 8 · SessionStart 훅 1 |
-| 검증 | eval 사례 21개 · 측정 22차례 · API $74.78 — [성능 지표](orchestra/evals/BENCHMARKS.md) |
-| 로드맵 | 후보 17개 중 9개 판정 끝 (✅ 채택 4 · ☑️ 이미 됨 3 · ⏸️ 보류 2), 📝 8개 남음 — [로드맵](ROADMAP.md) |
+| 구성 | 명령 6 · Claude가 쓰는 스킬 4 · 역할 에이전트 8 · SessionStart 훅 1 |
+| 검증 | 사례 28개 · 측정 37차례 · API $78.48 — [성능 지표](orchestra/evals/BENCHMARKS.md) |
+| 로드맵 | 후보 28개 중 17개 판정 끝 (✅ 채택 7 · ☑️ 이미 됨 8 · ⏸️ 보류 2), 📝 11개 남음 — [로드맵](ROADMAP.md) |
 | 아직 못 잰 것 | 실제로 코드를 쓰는 병렬 군단(`team_build`), `/han_gul`이 고친 글을 사람이 더 좋아하는지 |
 
 새 기능은 **외부 주장을 후보로 두고 eval로 재 본 뒤, 효과가 확인된 것만** 넣습니다. 모델이 이미 잘하고 있는 일이라면 스킬에 문장을 더하지 않습니다.
@@ -83,11 +83,13 @@ Codex에서는 명령 이름이 다릅니다. 이 문서의 명령어는 Claude 
 | `/inYourOwnWords` | `$orchestra:in-your-own-words` | 알아들었는지 확인 |
 | `/toMeMyAgents` | `$orchestra:to-me-my-agents` | 프로젝트에 맞는 에이전트 추천 |
 | `/han_gul` | `$orchestra:han-gul` | 한국어 문체 · 교정 |
+| `/teachMe` | `$orchestra:teach-me` | 가르치기 |
+| `/handoff` | `$orchestra:handoff` | 다음 세션에 넘길 메모 |
 
 Codex에서 달라지는 점은 다음과 같습니다.
 
 - **세션 시작 훅이 없습니다.** Claude Code는 세션을 열 때 "에이전트마다 model · effort를 지정하라"는 알림을 넣지만, Codex는 위 스킬을 불렀을 때만 지휘 절차를 따릅니다.
-- **스킬은 위 네 개만 등록됩니다.** Claude Code에서 스스로 붙는 `prove_it` 같은 스킬은 Codex에서 저절로 붙지 않습니다.
+- **스킬은 위 여섯 개만 등록됩니다.** Claude Code에서 스스로 붙는 `prove_it` 같은 스킬은 Codex에서 저절로 붙지 않습니다.
 - **모델 이름은 Codex 기준을 따릅니다.** 이 문서의 opus · sonnet · haiku 예시는 Claude 모델입니다. Codex는 판단량과 검증 비용 기준만 가져다 쓰고, 세션이 허용하는 모델과 추론 강도 안에서 고릅니다. 위임할 수 없는 세션에서는 직접 처리합니다.
 - 자세한 적용 규칙은 [`orchestra/CODEX.md`](orchestra/CODEX.md)에 있습니다. 에이전트 구성을 저장하는 곳도 `.claude/agents/`가 아니라 `.codex/agents/<이름>.toml`입니다.
 
@@ -96,7 +98,7 @@ Codex에서 달라지는 점은 다음과 같습니다.
 
 - 지휘 절차는 `orchestra/skills`에서만 고칩니다. Codex 쪽 `orchestra/codex-skills`는 그 절차를 읽게 하는 연결 파일입니다.
 - 버전을 올릴 때는 `orchestra/.claude-plugin/plugin.json`과 `orchestra/.codex-plugin/plugin.json`을 함께 올립니다.
-- Codex 설치 검사: 저장소 루트에서 `python3 scripts/check_codex.py`를 실행합니다. 임시 Codex 홈에 설치해 스킬 네 개가 등록되는지 확인하고, 사용자 설정은 건드리지 않습니다.
+- Codex 설치 검사: 저장소 루트에서 `python3 scripts/check_codex.py`를 실행합니다. 임시 Codex 홈에 설치해 스킬 여섯 개가 등록되는지 확인하고, 사용자 설정은 건드리지 않습니다.
 
 </details>
 
@@ -118,15 +120,16 @@ Codex에서 달라지는 점은 다음과 같습니다.
 
 ## 명령어
 
-사용자가 직접 부르는 명령은 네 개입니다. 다른 플러그인과 이름이 겹치면 `/orchestra:cue`처럼 앞에 플러그인 이름을 붙여 부르세요.
+사용자가 직접 부르는 명령은 여섯 개입니다. 다른 플러그인과 이름이 겹치면 `/orchestra:cue`처럼 앞에 플러그인 이름을 붙여 부르세요.
 
-### `/inYourOwnWords [일 | agents]` — 알아들었는지 확인
+### `/inYourOwnWords [일 | deep <계획> | agents]` — 알아들었는지 확인
 
 | | |
 |---|---|
 | 언제 | 큰 일을 시작하기 전, 요청이 모호할 때, 에이전트에게 맡기기 전 |
 | 하는 일 | 목표 · 문제 · 성공 기준 · 가정을 **자기 말로 다시 말하고**, 줄마다 `[말함]` · `[추론]` · `[확인]`으로 출처를 표시합니다. 사용자가 확인하면 `의도 카드 (확인됨)`로 고정합니다 |
 | 용어 | 같은 개념을 화면 · 코드 · 메시지에서 다르게 부르면(refund · reversal · chargeback) 실제로 헷갈릴 때만 짚고, 하나로 맞출 용어를 제안합니다 |
+| `deep` | 계획에서 아직 정하지 않은 것을 차례로, 추천안과 함께 **남김없이** 묻습니다. 앞의 답에 달린 질문은 다음 차례로 미룹니다 |
 | `agents` | 띄운 에이전트들이 각자 다시 말한 내용을 카드와 비교해 **맞음 / 좁음 / 넘침 / 어긋남**으로 판정합니다 |
 | 효과 | 켬 1.00 대 끔 0.07 — 플러그인을 끄면 5번 중 4번은 확인 없이 파일부터 고쳤습니다 |
 
@@ -155,6 +158,20 @@ Codex에서 달라지는 점은 다음과 같습니다.
 | 근거 | 이오덕 『이오덕의 글쓰기』 원칙과 고친 예, 이수열 · 김정선 · 국립국어원 자료. 규칙마다 출처와 확인 수준을 적었습니다 |
 
 `han_gul`은 사용자가 직접 정한 이름이라, 명령을 `camelCase`로 짓는 규칙에서 예외로 두었습니다. Claude도 한국어 문서를 고칠 때 스스로 씁니다. 직접 비교에서 맞춤법 · 문체는 스킬 없이도 똑같이 잘했고, 군더더기 표현을 줄이는 데서만 차이가 났습니다(32/32 대 16/32). 그래서 그 부분을 이오덕의 다른 저서로 보완했습니다.
+
+### `/teachMe [궁금한 것 | 연습 <주제> | 이어서]` — 가르치기
+
+| | |
+|---|---|
+| 바로 답 (기본) | "이게 뭐지?"에 한두 문장으로 답하고, 내 설정이나 코드에서 보여 줍니다. 파일도 퀴즈도 만들지 않습니다 |
+| 연습 | 문제를 하나씩 내고, 틀리면 답 대신 힌트부터 줍니다 |
+| 이어 배우기 | `~/.orchestra/learning/<주제>.md`에 스스로 맞힌 것과 헷갈리는 것을 적어, 다음에 어느 폴더에서든 복습부터 이어 갑니다 |
+
+Claude도 스킬 없이 똑같이 잘 가르쳤습니다(직접 비교에서 켬 · 끔 모두 만점). 이 명령은 점수를 올리려는 것이 아니라, 파일을 잔뜩 만들지 않고 짧게 답하는 방식을 고정해 mattpocock의 `teach`를 대신하려고 둔 것입니다.
+
+### `/handoff [다음에 할 일]` — 다음 세션에 넘기기
+
+정한 것과 이유, 해 보고 버린 것, 남은 일, 허락받아야 할 것을 `~/.orchestra/handoff/`에 메모로 씁니다. 저장소에는 파일을 남기지 않고, 비밀값은 옮겨 적지 않습니다. 새 세션에서는 알려 준 경로를 읽고 이어서 하라고 하면 됩니다.
 
 ### Claude가 스스로 쓰는 스킬
 
@@ -285,6 +302,7 @@ flowchart LR
 | B4 | 정당화 주석 줄이기 | eval (채점 설계 다시) | $1.5 |
 | R1 | 재귀 개선 고리 `/retro` — 대화 기록의 반복 실패 → 사례 → 관문 → 스킬 수정 | 실사용 기록 | — |
 | C1 | 긴 세션(약 15만 토큰 이상)에서 품질이 떨어지는가 | 실사용 기록 (R1 위에서) | — |
+| U1 · N1 · N2 · N4 | UX 기능 줄이기 · 최소 변경 등 나중 후보 | [ROADMAP.md](ROADMAP.md) | — |
 
 API 예산은 누적 $80에 이르면 멈추고 사용자에게 묻고, $90은 넘기지 않습니다. 지금까지 $78.48을 썼습니다. 2026-12-22부터는 API 키를 쓰지 않고 Claude Code 세션에서 직접 비교합니다(표의 비용은 API로 잴 때의 추정값). 후보별 가설 · 통과 규칙 · 결과 전문과 예산 막대, 준비 상태는 [ROADMAP.md](ROADMAP.md)에서 볼 수 있습니다.
 
@@ -295,7 +313,7 @@ API 예산은 누적 $80에 이르면 멈추고 사용자에게 묻고, $90은 �
 | **README.md** (이 문서) | 처음 | 무엇이고 어떻게 쓰나, 검증 요약 |
 | [ROADMAP.md](ROADMAP.md) | 앞으로 무엇을 할지 | 한눈에(진행 · 예산) · 다음 후보 · 일하는 방식 · 후보 상세 · 출처 · 기록 |
 | [CHANGELOG.md](CHANGELOG.md) | 무엇이 바뀌었나 | 버전 목록 표, 버전별 변경과 그 버전의 성능 |
-| [BENCHMARKS.md](orchestra/evals/BENCHMARKS.md) | 숫자를 확인할 때 | 현재 성능 · 기능별 판정 · 사례 · 측정 22차례 상세 · 측정 방법과 한계 |
+| [BENCHMARKS.md](orchestra/evals/BENCHMARKS.md) | 숫자를 확인할 때 | 현재 성능 · 기능별 판정 · 사례 · 측정 37차례 상세 · 측정 방법과 한계 |
 
 README를 뺀 세 문서는 원본 YAML에서 자동으로 만듭니다. 고칠 때는 원본을 고친 뒤 `python3 scripts/render_docs.py`를 실행하세요(검사만 하려면 `--check`).
 
@@ -317,10 +335,10 @@ orchestra/
 ├── .claude-plugin/plugin.json
 ├── .codex-plugin/plugin.json   # Codex 플러그인 (세션 시작 훅 없음)
 ├── CODEX.md       # Codex 적용 규칙
-├── codex-skills/  # Codex용 연결 파일 4개 → skills/의 공통 절차를 읽음
+├── codex-skills/  # Codex용 연결 파일 6개 → skills/의 공통 절차를 읽음
 ├── agents/            # 역할 에이전트 8종
 ├── hooks/             # SessionStart
-├── evals/             # eval 사례 21개 · metrics.yml(지표 원본) · BENCHMARKS.md(생성 파일)
+├── evals/             # 사례 28개 · metrics.yml(지표 원본) · BENCHMARKS.md(생성 파일)
 └── skills/
     ├── inYourOwnWords/
     ├── cue/
@@ -328,6 +346,8 @@ orchestra/
     ├── pick_model/
     ├── team_build/
     ├── prove_it/      # PR 설명 · 검토 지적은 실행으로 증명
+    ├── teachMe/      # 가르치기 (메모는 ~/.orchestra/learning)
+    ├── handoff/       # 다음 세션에 넘길 메모
     ├── han_gul/       # 한국어 문체 · 교정. references/munche.md · rules.md · ioduk.md
     └── ux_verify/     # references/evidence.md · full-review.md · scripts/contrast.py
 ```
@@ -337,6 +357,8 @@ orchestra/
 [MIT](LICENSE) © 2026 1ncarnati0n
 
 `/inYourOwnWords`는 Lauren Tan([@poteto](https://x.com/poteto))의 pstack [`/in-your-own-words`](https://github.com/cursor/plugins/tree/main/pstack) 스킬(MIT)을 바탕으로, 성공 기준 · 가정 표시 · 의도 카드 · 에이전트 어긋남 검사를 더해 확장했습니다. 질문 라운드 방식은 Matt Pocock의 `grilling` 스킬을 참고했습니다.
+
+`/teachMe`는 Matt Pocock의 `teach`와 Lauren Tan의 pstack `teach`를, `/handoff`와 `/inYourOwnWords deep`은 Matt Pocock의 `handoff` · `grilling`을 바탕으로 새로 썼습니다(모두 MIT).
 
 `prove_it`과 0.7.0 후보들은 Lauren Tan의 발표(실행 · 검증 중심), Matt Pocock의 `pr` · `grilling` 스킬, 관련 영상 · 논문의 주장을 후보로 삼아 직접 측정한 뒤 넣었습니다. 출처별 주장과 측정 결과는 [ROADMAP.md](ROADMAP.md)의 출처 표에 있습니다.
 
