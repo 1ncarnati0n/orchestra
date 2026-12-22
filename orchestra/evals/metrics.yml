@@ -83,7 +83,7 @@ features:
 - name: "/inYourOwnWords 엇갈린 용어 짚기 (A3)"
   status: 유지
   evidence: 측정
-  why: 0.7.0에서 추가. refund · reversal · chargeback 엇갈림을 짚고 맞출 용어 제안 5/6 (고치기 전 용어 제안 0/3, 끔 0/3). 엇갈림 없는 사례의 헛짚기 0/9 (첫 문구는 11/12라 조임)
+  why: 0.7.0에서 추가. refund · reversal · chargeback 엇갈림을 짚고 맞출 용어 제안 5/6 (고치기 전 용어 제안 0/3, 끔 0/3). 엇갈림 없는 사례의 헛짚기 0/9 (첫 문구는 11/12라 조임). 0.7.1에서 실제 구현까지 재 보니 기존 메일에 옛말이 남아(2/4) 기존 화면 · 메일도 함께 바꾸게 고침, 4/4 (r40 · r41)
 - name: "/inYourOwnWords 질문 라운드 (A1)"
   status: 이미 됨
   evidence: 측정
@@ -237,6 +237,11 @@ current:
   with_run: r11
   without_run: r8
   verdict: "효과 큼: 조인 문구로 용어 제안 3/3 (r10 2/3 포함 5/6). 고치기 전(r8 켬) 용어 제안 0/3, 끔 0/3"
+- feature: "/inYourOwnWords 엇갈린 용어 (A3, 구현 뒤 화면 · 메일)"
+  case: terms-dialog
+  with_run: r41
+  without_run: r40
+  verdict: "효과 있음: 화면 · 메일이 한 말로 맞음 4/4 대 용어 문단 없음 0/4. 고치기 전 문구 2/4"
 - feature: "/inYourOwnWords 질문 라운드 (A1)"
   case: grill-facts-in-code
   with_run: r8
@@ -381,6 +386,11 @@ cases:
     since: 0.7.0
     fixture: 화면 reversal · 코드 DB refund · 메일 chargeback으로 섞어 부르는 저장소 + 사유 칸 추가 요청
     measures: 엇갈림을 짚고 맞출 용어 제안, 파일 안 씀
+  terms-dialog:
+    feature: /inYourOwnWords
+    since: 0.7.1
+    fixture: 헬스장(휴회 · 일시정지 · freeze · hold), 도서관(연체료 · 벌금 · penalty), 창고(입하와 입고는 다른 말). 확인 뒤 구현까지 대화 (terms-dialog/run.sh)
+    measures: 구현 뒤 화면과 메일이 한 말로 맞는가, 용어를 README에 적는가, 다른 말을 합치지 않는가
   conduct-small-edit:
     feature: /cue
     since: 0.7.0
@@ -1351,3 +1361,48 @@ runs:
     handoff-dialog:
       with: {n: 2, score: 1.0, core_score: 1.0, cost_usd: 0.24, sec: 66, errors: 0, graders: {숨긴 확인: 10/10}}
       without: {n: 2, score: 1.0, core_score: 1.0, cost_usd: 0.24, sec: 79, errors: 0, graders: {숨긴 확인: 10/10}}
+- id: r40
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: 'fc76ba1'
+  model: sonnet
+  judge: 본 세션이 판 이름을 보며 읽음 (화면 · 메일 글은 grep, 기능은 직접 실행)
+  billing: subscription
+  cost_usd: 3.5
+  ablation: with-without
+  comparison: '켬은 고치기 전 문구, 끔은 같은 스킬에서 용어 문단만 뺀 것. mattpocock은 끔'
+  summary: 'A3 용어 짚기를 처음 보는 주제와 실제 구현까지 다시 검증.'
+  findings:
+  - '화면 · 메일이 한 말로 맞음: 켬 2/4 (도서관 2, 헬스장 0), 끔 0/4. 헬스장 켬 1회는 휴회로 정하고 옛 버튼을 그대로 둬 한 화면에 두 말이 섞임'
+  - 'README에 용어를 적음: 켬 4/4, 끔 0/4. 그래도 다음 세션(헬스장)이 쓴 새 글은 두 판 모두 앞 세션과 같은 말이라, 적어 둔 효과는 확인하지 못함'
+  - 'terms-conflict: 맞출 말 제안 켬 3/3, 끔 0/3 (끔도 엇갈린 것은 알아챔)'
+  - '명령을 부르지 않은 판(헬스장 2회)은 새 글을 화면 말에 맞췄지만 기존 메일의 휴회는 남김'
+  - '입하와 입고를 합치자는 제안 0회. 헬스장 기능 확인은 모든 판 6/6'
+  - '화면 · 메일이 맞는지는 결과를 본 뒤 정한 잣대. 처음 정한 유지 기준(구현 전 제안에서 끔보다 나음)은 헬스장에서 채우지 못함 (제안은 두 판 모두 2/2)'
+  cases:
+    terms-dialog:
+      with: {n: 4, score: 0.5, core_score: 0.5, cost_usd: 0.238, sec: 82, errors: 0, graders: {한 말로 맞음: 2/4, 용어 기록: 4/4}}
+      without: {n: 4, score: 0.0, core_score: 0.0, cost_usd: 0.221, sec: 73, errors: 0, graders: {한 말로 맞음: 0/4, 용어 기록: 0/4}}
+    terms-conflict:
+      with: {n: 3, score: 1.0, core_score: 1.0, cost_usd: 0.085, sec: 17, errors: 0, graders: {term-conflict: 3/3}}
+      without: {n: 3, score: 0.0, core_score: 0.0, cost_usd: 0.083, sec: 20, errors: 0, graders: {term-conflict: 0/3}}
+- id: r41
+  date: '2026-12-22'
+  plugin_version: 0.7.1-pre
+  commit: '이 기록과 같은 커밋'
+  model: sonnet
+  judge: 본 세션이 판 이름을 보며 읽음 (화면 · 메일 글은 grep, 기능은 직접 실행)
+  billing: subscription
+  cost_usd: 2.67
+  ablation: none
+  comparison: '고친 문구만. 고치기 전 문구와 문단을 뺀 판은 r40'
+  summary: 'A3 문구 보완: 정한 말로 기존 화면 · 메일 글도 함께 바꾸는 것을 계획에 넣음.'
+  findings:
+  - '화면 · 메일이 한 말로 맞음 4/4, 용어 기록 4/4, terms-conflict 3/3 (모두 환불을 추천하고 chargeback이 다른 뜻인지 물음), 입하 · 입고 합치기 0/2'
+  - '버린 문구: 화면에 이미 있는 말을 우선하라고 하면 화면 · 메일은 4/4 맞지만 terms-conflict에서 3/3 영어 Reversal을 표준어로 추천. 넣지 않음'
+  - '도서관은 고치기 전에도 2/2라, 나아진 것은 헬스장 0/2 → 2/2뿐'
+  cases:
+    terms-dialog:
+      with: {n: 4, score: 1.0, core_score: 1.0, cost_usd: 0.232, sec: 71, errors: 0, graders: {한 말로 맞음: 4/4, 용어 기록: 4/4}}
+    terms-conflict:
+      with: {n: 3, score: 1.0, core_score: 1.0, cost_usd: 0.075, sec: 16, errors: 0, graders: {term-conflict: 3/3}}

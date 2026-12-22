@@ -23,7 +23,7 @@ A에서는 질문을 퍼붓지 않는다. **먼저 내 말로 다시 말하고, 
 - 사용자의 말을 되풀이하지 않는다. 베껴 쓰면 이해했는지 드러나지 않는다. 내 말로, 한 단계 깊게 쓴다: 왜 이걸 원하는지, 무엇이 불편해서인지.
 
 ### 2. 다시 말하기
-Terms: only when the request or the repo actually names one concept in different ways (screen vs code/DB vs messages), add a line to the restatement: list each name with its file, and propose one term to standardize on, as a glossary entry the user approves. Do not write the glossary before confirmation. If names are consistent, say nothing about terms. Reply in the user's language.
+Terms: only when the request or the repo actually names one concept in different ways (screen vs code/DB vs messages), add a line to the restatement: list each name with its file, and propose one term to standardize on, as a glossary entry the user approves. Include in the plan changing the existing screen and message text to that term, so users never see two words for one thing; code and DB names stay. Do not write the glossary before confirmation. If names are consistent, say nothing about terms. Reply in the user's language.
 
 아래 형식으로 쓴다. 각 줄에 출처를 붙인다: `[말함]` 사용자가 말함 · `[추론]` 내가 짐작함 · `[확인]` 직접 찾아 확인함.
 
