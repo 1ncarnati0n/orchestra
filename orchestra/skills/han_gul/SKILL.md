@@ -34,7 +34,7 @@ For generated documents, edit the **source**, not the output (for example a YAML
 
 - **Quotations, cited text, other people's sentences, dialogue, poems.** 이오덕: quote as written.
 - **Code, commands, paths, identifiers, URLs, version numbers, numbers and units.**
-- **Fixed strings other tools or graders look for.** In this plugin: `의도 카드 (확인됨)`, `[말함]` · `[추론]` · `[확인]`, `단독 처리:`, `에이전트 N개`, and the output of `contrast.py`. When unsure whether a string is matched by code, grep for it first.
+- **Fixed strings other tools or graders look for.** In this plugin: `의도 카드 (확인됨)`, `[말함]` · `[추론]` · `[확인]`, `단독 처리:`, `에이전트 N개`. When unsure whether a string is matched by code, grep for it first.
 - **Example output inside code blocks** (it shows what a program prints).
 - **Technical terms, proper nouns, established loanwords** (결혼, 약속, 모델, 에이전트). At most suggest an easier word, once, in 다듬기.
 - **Words the current 표준국어대사전 lists**, just because 이오덕 disliked them (`-었었-`, `불리다`, `접하다`, 부사 `보다`, `먹거리`). They are C at most.

@@ -533,7 +533,7 @@ candidates:
   - id: U1
     name: ux-researcher 폐기 · ux_verify는 시험 계획 규칙만 남기기
     phase: later
-    status: testing
+    status: adopted
     sources: [policy]
     claim: "UX 지적은 기본 모델도 거의 다 하고, 끔과 갈리는 것은 시험 계획뿐입니다"
     hypothesis: "시험 계획 규칙만 남겨도 test-plan 점수는 그대로이고 비용이 줍니다"
@@ -546,7 +546,7 @@ candidates:
     cost_est_usd: 0
     runs: [r43, r44]
     result: "시험 계획 줄인 판 6/6 · 지금 판 6/6 · 끔 0/6, 나머지는 모두 45/45. 비용 43% · 시간 절반 감소"
-    decision: "통과했습니다. 삭제는 사용자 승인을 기다립니다 (evals/ux-slim/slim.patch)"
+    decision: "채택. ux-researcher를 지우고 ux_verify를 줄였습니다 (사용자 승인)"
   - id: N1
     name: 시키지 않은 테스트 · 문서 · 리팩터링 하지 않기 (최소 변경)
     phase: later
@@ -702,3 +702,5 @@ log:
     note: "N1 · N2 · N4: 규칙을 넣기 전에 지금 플러그인부터 잼(20회). 문제가 나오지 않아 셋 다 이미 됨. 스킬은 바꾸지 않음. API 비용 $0"
   - date: 2026-12-22
     note: "U1 측정: 줄인 판이 지금 판과 점수가 같고 비용이 43% 적음. 삭제는 승인 대기. 끔 판에 claude.ai 동기화 사본이 실리던 것을 찾아 끄는 법을 고치고 앞선 기록(r35 · r37 · r39 · r40)에 표시. API 비용 $0"
+  - date: 2026-12-22
+    note: "U1 채택: ux-researcher 삭제, ux_verify는 시험 계획 규칙만 남김 (사용자 승인)"

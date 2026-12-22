@@ -44,8 +44,8 @@ Agent 도구를 부를 때마다 `subagent_type`, `model`, `effort`를 **셋 다
 | 문서 · 사례 조사, 차이표 | `researcher` | sonnet · medium (단순 비교 low) |
 | 정해진 패턴을 따르는 구현 · 테스트 수정 | `builder` | sonnet · medium |
 | UI 검수 | `ui-reviewer` | sonnet · medium |
-| UX 근거 조사 · 디자인 시스템 검토 · UX 제안 (읽기 전용) | `ux-researcher` | sonnet · medium (여러 시스템 깊은 비교면 high) |
-| 디자인 시스템 구조 결정 (토큰 층 개편 등 전체에 영향) | `ux-researcher` | opus · high |
+| UX 근거 조사 · 디자인 시스템 검토 · UX 제안 (읽기 전용) | `researcher` | sonnet · medium (여러 시스템 깊은 비교면 high) |
+| 디자인 시스템 구조 결정 (토큰 층 개편 등 전체에 영향) | `researcher` | opus · high |
 | 기획 · 설계 문서 | `researcher` 또는 본 세션 | opus · medium |
 | 원인 모를 버그 추적 | `builder-deep` | opus · high |
 | 새 상태 모델 · 여러 파일 구조 변경 · 까다로운 로직 | `builder-deep` | opus · medium |

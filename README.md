@@ -27,9 +27,9 @@ orchestra는 Claude Code와 Codex의 본 세션을 **지휘자**로 만듭니다
 | 항목 | 지금 |
 |---|---|
 | 버전 | **0.7.1** (릴리스 전) — [변경 기록](CHANGELOG.md) |
-| 구성 | 명령 5 · Claude가 쓰는 스킬 4 · 역할 에이전트 8 · SessionStart 훅 1 |
+| 구성 | 명령 5 · Claude가 쓰는 스킬 4 · 역할 에이전트 7 · SessionStart 훅 1 |
 | 검증 | 사례 35개 · 측정 47차례 · API $78.48 — [성능 지표](orchestra/evals/BENCHMARKS.md) |
-| 로드맵 | 후보 28개 중 20개 판정 끝 (✅ 채택 8 · ☑️ 이미 됨 10 · ⏸️ 보류 2), 📝 8개 남음 — [로드맵](ROADMAP.md) |
+| 로드맵 | 후보 28개 중 21개 판정 끝 (✅ 채택 9 · ☑️ 이미 됨 10 · ⏸️ 보류 2), 📝 7개 남음 — [로드맵](ROADMAP.md) |
 | 아직 못 잰 것 | 실제로 코드를 쓰는 병렬 군단(`team_build`), `/han_gul`이 고친 글을 사람이 더 좋아하는지 |
 
 새 기능은 **외부 주장을 후보로 두고 eval로 재 본 뒤, 효과가 확인된 것만** 넣습니다. 모델이 이미 잘하고 있는 일이라면 스킬에 문장을 더하지 않습니다.
@@ -177,7 +177,7 @@ Codex에서 달라지는 점은 다음과 같습니다.
 | `orchestra:pick_model` | model · effort 기준 원본: 띄울지 판단, 세 축, 표, 애매한 경우, 실패 원인별 조치 |
 | `orchestra:prove_it` | 실행으로 증명한 것만 말하기. PR 설명은 돌린 테스트 결과(실패 포함)와 되돌릴 수 없는 위험, 버그 검토는 실행으로 확인한 지적만 |
 | `orchestra:team_build` | 큰 변경(swarm 형태) 절차: 의도 확인 → 검토 팀 → 결정 문서 → P0 → 물결별 구현 → 통합 · 재검수 → 눈으로 확인 관문 |
-| `orchestra:ux_verify` | UX 검증: 숫자 직접 계산 · 출처 직접 열기 · 근거 없으면 시험 계획. 근거 세기 표, WCAG 대비 계산 스크립트, 큰 검토용 전체 절차 포함 |
+| `orchestra:ux_verify` | UX 검증: 근거가 없거나 엇갈리는 주장은 받아들이거나 버리지 않고, 실제 사용자 5~8명으로 정할 시험 계획을 냅니다 |
 
 ## 동작 방식
 
@@ -220,7 +220,7 @@ flowchart LR
 
 실패하면 원인부터 따집니다. 잘못 알아들었다면 브리프를 고치고, 추론이 부족했다면 effort, model 순서로 올립니다. 기준표 원본은 [`pick_model/SKILL.md`](orchestra/skills/pick_model/SKILL.md) 한 곳에만 있습니다.
 
-### 에이전트 8종
+### 에이전트 7종
 
 frontmatter에 적힌 model · effort는 기본값일 뿐이고, 실제로 띄울 때마다 세 축으로 다시 지정합니다.
 
@@ -231,7 +231,6 @@ frontmatter에 적힌 model · effort는 기본값일 뿐이고, 실제로 띄�
 | `orchestra:researcher` | sonnet · medium | 문서 · 사례 조사, 차이표 |
 | `orchestra:builder` | sonnet · medium | 정해진 패턴을 따르는 구현 |
 | `orchestra:ui-reviewer` | sonnet · medium | 앱을 띄워 UI 검수 (보고만) |
-| `orchestra:ux-researcher` | sonnet · medium | 디자인 시스템 · 문서 검토, 근거 세기를 붙인 UX 제안 (보고서만) |
 | `orchestra:logic-reviewer` | sonnet · medium | 업무 로직 검수 (읽기 전용) |
 | `orchestra:builder-deep` | opus · medium | 새 상태 모델 · 구조 변경 · 까다로운 로직 구현 |
 
@@ -260,7 +259,7 @@ frontmatter에 적힌 model · effort는 기본값일 뿐이고, 실제로 띄�
 | `/inYourOwnWords` 용어 맞추기, 구현까지 (0.7.1) | **4/4** | 0/4 | 구현 뒤 화면과 메일이 한 말로 맞음. 비교 대상은 용어 문단만 뺀 스킬 |
 | `/toMeMyAgents` 맞춤 구성 | **1.00** | 0.33 | 프로젝트에 안 맞는 에이전트를 뺌 |
 | `/cue` 비용 관문 | 같음 | 같음 | 결과는 같고 비용은 같거나 절반 (3,300 · 5,600 · 21,000줄 검토) |
-| `ux_verify` UX 검토 | 0.92~1.00 | 0.71~1.00 | 플러그인 없이도 이미 잘함. 차이는 '근거가 없으면 시험 계획을 냄' 하나 |
+| `ux_verify` UX 검토 (0.7.1에서 줄임) | **6/6** | 0/6 | 근거가 없을 때 시험 계획을 냄. 다른 UX 지적은 플러그인 없이도 45/45로 같음 |
 
 > [!IMPORTANT]
 > **한계가 있습니다.** 사례마다 대부분 3번씩만 돌렸기 때문에 3/3 대 0/3처럼 큰 차이만 의미 있는 신호로 봅니다. 사례가 프롬프트 한 번으로 끝나서 여러 차례 주고받는 대화 흐름은 재지 못합니다. 에이전트 군단이 단독 작업보다 결과를 낫게 만든 사례는 아직 없고, 실제로 코드를 쓰는 병렬 군단(`team_build`)은 재지 못했습니다.
@@ -300,7 +299,6 @@ flowchart LR
 | B4 | 정당화 주석 줄이기 | eval (채점 설계 다시) | $1.5 |
 | R1 | 재귀 개선 고리 `/retro` — 대화 기록의 반복 실패 → 사례 → 관문 → 스킬 수정 | 실사용 기록 | — |
 | C1 | 긴 세션(약 15만 토큰 이상)에서 품질이 떨어지는가 | 실사용 기록 (R1 위에서) | — |
-| U1 | UX 기능 줄이기 (나중 후보) | [ROADMAP.md](ROADMAP.md) | — |
 
 API 예산은 누적 $80에 이르면 멈추고 사용자에게 묻고, $90은 넘기지 않습니다. 지금까지 $78.48을 썼습니다. 2026-12-22부터는 API 키를 쓰지 않고 Claude Code 세션에서 직접 비교합니다(표의 비용은 API로 잴 때의 추정값). 후보별 가설 · 통과 규칙 · 결과 전문과 예산 막대, 준비 상태는 [ROADMAP.md](ROADMAP.md)에서 볼 수 있습니다.
 
@@ -334,7 +332,7 @@ orchestra/
 ├── .codex-plugin/plugin.json   # Codex 플러그인 (세션 시작 훅 없음)
 ├── CODEX.md       # Codex 적용 규칙
 ├── codex-skills/  # Codex용 연결 파일 5개 → skills/의 공통 절차를 읽음
-├── agents/            # 역할 에이전트 8종
+├── agents/            # 역할 에이전트 7종
 ├── hooks/             # SessionStart
 ├── evals/             # 사례 35개 · metrics.yml(지표 원본) · BENCHMARKS.md(생성 파일)
 └── skills/
@@ -346,7 +344,7 @@ orchestra/
     ├── prove_it/      # PR 설명 · 검토 지적은 실행으로 증명
     ├── teachMe/      # 가르치기 (메모는 ~/.orchestra/learning)
     ├── han_gul/       # 한국어 문체 · 교정. references/munche.md · rules.md · ioduk.md
-    └── ux_verify/     # references/evidence.md · full-review.md · scripts/contrast.py
+    └── ux_verify/     # 근거가 없으면 시험 계획
 ```
 
 ## 출처 · 라이선스
